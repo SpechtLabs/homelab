@@ -141,7 +141,7 @@ spec:
   tests:
     src: tag:k3s-node
     proto: tcp
-    accept: ['tag:k3s-node:10250', 'tag:k3s-node:8681']
+    accept: ['tag:k3s-node:10250', 'tag:k3s-node:8681', 'tag:k3s-node:4240']
     deny: ['tag:k3s-server:6443']
 ---
 apiVersion: specht-labs.de/v1alpha1
