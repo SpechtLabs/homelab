@@ -434,7 +434,7 @@ def main():
     ap.add_argument("--config", required=True, help="hosts.json: hosts, UniFi URL and pin, timings")
     ap.add_argument("--state", default="/var/lib/nut-wake/state.json")
     ap.add_argument("--dir", help="node_exporter textfile directory for nut-wake.prom")
-    ap.add_argument("--api-key-file", help="default: $CREDENTIALS_DIRECTORY/unifi-api-key")
+    ap.add_argument("--api-key-file", help="default: $CREDENTIALS_DIRECTORY/unifi-api-key, else /etc/nut-wake/unifi-api-key")
     ap.add_argument("--dry-run", action="store_true", help="decide, but neither cycle a port nor send a packet")
     ap.add_argument("--status", action="store_true", help="print what it sees and the state, change nothing")
     ap.add_argument("--wake", metavar="HOST", help="wake this host now, if it's down")
@@ -443,8 +443,10 @@ def main():
 
     with open(a.config) as f:
         cfg = json.load(f)
+    # The unit passes the key as a credential; by hand (sudo) it's read where
+    # Buckle puts it.
     key_file = a.api_key_file or (os.path.join(os.environ["CREDENTIALS_DIRECTORY"], "unifi-api-key")
-                                  if os.environ.get("CREDENTIALS_DIRECTORY") else None)
+                                  if os.environ.get("CREDENTIALS_DIRECTORY") else "/etc/nut-wake/unifi-api-key")
     key = read_key(key_file)
     unifi = Unifi(cfg["unifi_url"], key, cfg["unifi_cert_sha256"]) if key else None
     state = load_state(a.state)
