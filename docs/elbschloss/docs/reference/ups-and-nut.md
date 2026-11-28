@@ -99,6 +99,10 @@ pinned (`nut_wake_unifi_cert_sha256`, valid until 2029-02-26). Its legacy comman
 (`cmd/devmgr`, what `unifi ports cycle` uses) answers `api.err.NotFound` here; the Integration
 API's port action works.
 
+`mise run test-nut-wake` simulates its decisions through power cuts (short and long outages,
+mains flapping, a host that answers ping, no UniFi, no UPS status) with fakes, touching
+nothing; CI runs it on every push ([test_nut_wake.py](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/tests/test_nut_wake.py)).
+
 ## upsmon settings
 
 | Setting | Clients (`nut-client`) | isa (`nut-server`) |

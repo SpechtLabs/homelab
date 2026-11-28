@@ -8,6 +8,9 @@ yq = "4.54.3"
 # stay code blocks.
 "pipx:mkdocs" = { version = "1.6.1", uvx_args = "--with mkdocs-techdocs-core==1.7.1 --with mkdocs-roadmap==1.4.2" }
 uv = "0.12.23"
+# The Python on isa (Ubuntu 26.04), for the tests of the scripts it runs
+# (`mise run test-nut-wake`).
+python = "3.14.4"
 # Markdown checks (`mise run docs`): markdownlint-cli2 reads its globs and
 # rules from .markdownlint-cli2.yaml, markdown-link-check its config from
 # .markdown-link-check.json. Both are npm packages, run with this node.
@@ -24,6 +27,10 @@ run = "buckle validate --config . $(printf -- '--facts %s ' fixtures/facts/*.jso
 # linux-amd64 buckle under qemu's Nehalem model, so Renovate never automerges
 # a Buckle the NUC can't run. Needs qemu-x86_64 (qemu-user) and a linux-amd64
 # buckle from mise: CI (ubuntu-latest) has both; macOS has neither.
+[tasks.test-nut-wake]
+description = "Simulate nut-wake's state machine through power cuts (fake UPS, UniFi and ping; touches nothing)"
+run = "python3 -I modules/nut-server/tests/test_nut_wake.py"
+
 [tasks.validate-x86-64-v2]
 description = "The same validate with the linux-amd64 buckle on an emulated Nehalem CPU (the NUC's level; needs qemu-user, Linux only)"
 run = "qemu-x86_64 -cpu Nehalem \"$(mise which buckle)\" validate --config . $(printf -- '--facts %s ' fixtures/facts/*.json)"
