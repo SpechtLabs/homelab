@@ -12,7 +12,7 @@ From [`modules/k3s-server/files/config.yaml.j2`](https://github.com/SpechtLabs/h
 | `data-dir` | `/var/lib/rancher/k3s` | |
 | `node-ip` | the host's tailnet IPv4 | fact `host.facts.tailscale.ips[0]` |
 | `advertise-address` | `100.67.145.122` | var `k3s_service_ip`, `svc:labk3s`'s VIP |
-| `flannel-iface` | `tailscale0` | |
+| `flannel-backend` | `none` | Cilium is the CNI; agents take it from the server |
 | `tls-san` | `labk3s.sphinx-map.ts.net` | vars `k3s_service` + `tailnet` |
 | `disable` | `traefik` | var `k3s_disable` |
 | `disable-network-policy` | `true` | var `k3s_disable_network_policy` |
@@ -29,7 +29,6 @@ From [`modules/k3s-agent/files/config.yaml.j2`](https://github.com/SpechtLabs/ho
 | `token` | `K3S_TOKEN` |
 | `data-dir` | `/var/lib/rancher/k3s` |
 | `node-ip` | the host's tailnet IPv4 (`host.facts.tailscale.ips[0]`) |
-| `flannel-iface` | `tailscale0` |
 
 Unit: `/etc/systemd/system/k3s-agent.service` (`ExecStart=/usr/local/bin/k3s agent`).
 
@@ -76,3 +75,5 @@ From the modules' `health:` blocks; Buckle runs them after every apply and a fai
 | `argocd_seed_kustomize_version`, `_helm_version`, `_ksops_version` | in `vars/versions.yaml`; keep in step with k8s-deployment's `.mise.toml` |
 
 The seed applies only when the API answers that `argocd/argocd-server` doesn't exist. A failed or slow query counts as "leave it".
+
+Before Argo CD it seeds the CNI: `apps/cilium/cluster/labk3s` from the same checkout, only when the API answers that `kube-system/cilium` (the agent DaemonSet) doesn't exist. Argo CD's pods can't start without it ([Cilium as the CNI](../explanation/cilium.md)).

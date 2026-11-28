@@ -1,5 +1,5 @@
 name: argocd-seed
-description: Installs Argo CD on a cluster that has none, as k8s-deployment's first deployment does; Argo CD manages itself from then on.
+description: Installs Cilium and Argo CD on a cluster that has neither, as k8s-deployment's first deployment does; Argo CD manages both from then on.
 when: 'host.groups contains "k3s-server"'
 needs: [k3s-server]
 tags: [k3s, argocd]
@@ -7,6 +7,8 @@ vars:
   argocd_seed_repo: https://github.com/SpechtLabs/k8s-deployment.git
   argocd_seed_ref: main
   argocd_seed_overlay: apps/argocd/cluster/labk3s
+  # The CNI, seeded before Argo CD (task cilium-seed).
+  argocd_seed_cni_overlay: apps/cilium/cluster/labk3s
   argocd_seed_dir: /var/lib/argocd-seed
   argocd_seed_arch: '{{ "arm64" if host.facts.hardware.arch == "aarch64" else "amd64" }}'
   # Lists every per-version path under the seed dir that isn't a pinned one.
@@ -83,6 +85,30 @@ tasks:
       dest: '{{ vars.argocd_seed_dir }}/age.key'
       mode: "0600"
     id: seed-age-key
+
+  # ── The CNI first. Argo CD's pods can't start without one, so on a fresh
+  #    cluster Argo CD can't install Cilium itself. Same checkout and the same
+  #    rule as the Argo CD seed below: only when the API answers that the
+  #    agent DaemonSet is missing. Argo CD's `cilium` Application owns it after.
+  - command.run:
+      run:
+        - bash
+        - -c
+        - |
+          set -euo pipefail
+          d='{{ vars.argocd_seed_dir }}'
+          export PATH="$d/tools/kustomize-{{ vars.argocd_seed_kustomize_version }}:$d/tools/helm-{{ vars.argocd_seed_helm_version }}:$PATH"
+          export HOME="$d" XDG_CACHE_HOME="$d/cache"
+          cd "$d/k8s-deployment"
+          kustomize build --enable-helm '{{ vars.argocd_seed_cni_overlay }}' |
+            k3s kubectl apply --server-side --force-conflicts --field-manager=argocd-seed -f -
+      unless: >-
+        out=$(k3s kubectl -n kube-system get daemonset cilium
+        --ignore-not-found -o name --request-timeout=30s) || exit 0;
+        test -n "$out"
+      timeout: 20m
+    id: cilium-seed
+    removal: leave
 
   # ── The seed: render the cluster's Argo CD overlay with its SOPS secrets and
   #    apply it, only while the cluster has no Argo CD. Argo CD's own `argocd`

@@ -1,6 +1,6 @@
 # Restart pods after the nodes change address
 
-Use this after anything changes the nodes' addresses: a change to `node-ip`, `flannel-iface` or `advertise-address`, a node re-joining the tailnet with a new IP, or "Ceph CSI — node plugin missing" firing right after such a change.
+Use this after anything changes the nodes' addresses: a change to `node-ip` or `advertise-address`, a node re-joining the tailnet with a new IP, or "Ceph CSI — node plugin missing" firing right after such a change.
 
 **Before you start:** [kubectl access](get-kubectl-access.md). The only hostNetwork pods on labk3s are the ceph-csi node plugins (`ceph-csi-rbd-nodeplugin-*`, one per node). Their `csi-rbdplugin` container binds its metrics port 8681 to `POD_IP`, read once at container start. On a hostNetwork pod that's the node's address, so after a change it keeps listening on the old one and the scrape fails. Existing RBD mappings survive a restart.
 

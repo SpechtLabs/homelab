@@ -9,7 +9,7 @@ Use this when a new Raspberry Pi should join labk3s as a worker.
     | Tag | Why |
     |---|---|
     | `tag:buckle-agent` | the Buckle server accepts only agents carrying it (`allowed_tags` in `bootstrap/server.yaml`) |
-    | `tag:k3s-node` | the grants to `svc:labk3s` tcp:6443 and node to node udp:8472, tcp:10250, tcp:8681; SSH for admins and SREs |
+    | `tag:k3s-node` | the grants to `svc:labk3s` tcp:6443 and node to node udp:8472, tcp:4240, tcp:10250, tcp:8681; SSH for admins and SREs |
     | `tag:ceph-client` | ceph-csi on the node reaches the Ceph mons and OSDs |
 
     Do this before k3s starts: without `tag:k3s-node` the agent can't reach the API to join, and the other nodes drop its VXLAN traffic.
@@ -23,7 +23,7 @@ Use this when a new Raspberry Pi should join labk3s as a worker.
 
 4. **Add it to the catalog.** A `Resource` for the host in [`catalog/hardware.yaml`](https://github.com/SpechtLabs/homelab/blob/main/catalog/hardware.yaml) (`system: labk3s`, like `clusterpi-worker4`) and a `dependsOn` entry in [`modules/k3s-agent/catalog-info.yaml`](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-agent/catalog-info.yaml).
 
-Nothing changes in the policy or in k8s-deployment: the grants go by tag, and the DaemonSets (ceph-csi node plugin, Alloy logs, node-exporter) schedule onto the new node by themselves.
+Nothing changes in the policy or in k8s-deployment: the grants go by tag, and the DaemonSets (Cilium, ceph-csi node plugin, Alloy logs, node-exporter) schedule onto the new node by themselves.
 
 ## Check it worked
 
@@ -31,12 +31,15 @@ Nothing changes in the policy or in k8s-deployment: the grants go by tag, and th
 export KUBECONFIG=~/.kube/configs/labk3s
 kubectl --context labk3s get nodes -o wide
 kubectl --context labk3s -n ceph-csi-rbd get pods -l component=nodeplugin -o wide
-ssh pi@clusterpi-worker5 "bash -c 'ip -d link show flannel.1 | head -3'"
+cilium=$(kubectl --context labk3s -n kube-system get pods -l k8s-app=cilium \
+  --field-selector spec.nodeName=clusterpi-worker5 -o name)
+kubectl --context labk3s -n kube-system exec "$cilium" -c cilium-agent -- cilium-dbg status --brief
+kubectl --context labk3s -n kube-system exec "$cilium" -c cilium-agent -- cilium-dbg node list
 ```
 
-The node is `Ready` with its `100.x` address as `INTERNAL-IP`, a node plugin runs on it, and `flannel.1` shows `mtu 1230` and `dev tailscale0`. In Buckle, its `k3s-agent` checks (`unit`, `kubelet`) pass.
+The node is `Ready` with its `100.x` address as `INTERNAL-IP`, a Cilium agent and a node plugin run on it, `cilium-dbg status --brief` prints `OK`, and `cilium-dbg node list` shows all nodes with their `100.x` addresses. In Buckle, its `k3s-agent` checks (`unit`, `kubelet`) pass.
 
 ## If it didn't
 
 - **`k3s-agent` keeps restarting:** `journalctl -u k3s-agent` on the node. A timeout to `labk3s.sphinx-map.ts.net:6443` is a missing `tag:k3s-node`. An auth error means the token: `K3S_TOKEN` in the Buckle server's secret store must stay the cluster's token.
-- **`Ready`, but pods on it can't reach pods elsewhere:** VXLAN between this node and the others. Check its tags, then `tailscale ping` another node.
+- **`Ready`, but pods on it can't reach pods elsewhere:** VXLAN between this node and the others. Check its tags, then `tailscale ping` another node; `cilium-dbg status` in its agent shows which nodes' health checks fail.

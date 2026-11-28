@@ -24,7 +24,13 @@ The uninstall scripts from k3s's installer are on the nodes: `/usr/local/bin/k3s
    ssh root@clusterpi-leader /usr/local/bin/k3s-uninstall.sh
    ```
 
-3. Let Buckle bring k3s back, or start a rollout. On the empty API, `argocd-seed` installs Argo CD and `workloads/argocd-root` creates `1-meta-labk3s`.
+3. Remove the seed's checkout of k8s-deployment on the server. `argocd-seed` clones it once and never updates it, and the uninstall script leaves it, so the seed would render the k8s-deployment of the cluster's first install:
+
+   ```sh
+   ssh root@clusterpi-leader rm -rf /var/lib/argocd-seed/k8s-deployment
+   ```
+
+4. Let Buckle bring k3s back, or start a rollout. On the empty API, `argocd-seed` clones `main`, installs Cilium (the nodes stay `NotReady` until it runs) and Argo CD, and `workloads/argocd-root` creates `1-meta-labk3s`.
 
 ## Check it worked
 

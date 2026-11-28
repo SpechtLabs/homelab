@@ -10,6 +10,7 @@ The `k3s-server` group is `host.id == "clusterpi-leader"`, so a Pi enrolled unde
 
 - k3s at `k3s_version`, with `/etc/rancher/k3s/config.yaml` from [`config.yaml.j2`](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/files/config.yaml.j2): the same `K3S_TOKEN`, `node-ip` = its own tailnet IPv4, `advertise-address` = `k3s_service_ip`, `tls-san` = `labk3s.sphinx-map.ts.net`;
 - `tailscale serve --service=svc:labk3s --tcp=6443 tcp://localhost:6443`, which takes over `svc:labk3s` once the device carries `tag:k3s-server` (the Service's only autoApprover). The VIP belongs to the Service and stays `100.67.145.122`; the `svc-ip` check confirms it;
+- on an API with no Cilium DaemonSet, `argocd-seed` applies k8s-deployment's `apps/cilium/cluster/labk3s`, the CNI, which the nodes need to become `Ready`;
 - on an API with no `argocd-server` Deployment, `argocd-seed` renders k8s-deployment's `apps/argocd/cluster/labk3s` with ksops and `ARGOCD_AGE_KEY` and applies it, once;
 - the root Application `1-meta-labk3s` from `workloads/argocd-root`, after which Argo CD deploys every app in `argo-apps/labk3s/`.
 

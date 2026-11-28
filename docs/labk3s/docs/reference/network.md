@@ -20,7 +20,8 @@ Every node is a peer on its own tailnet address (`tag:k3s-node` to `tag:k3s-node
 
 | Port | What |
 |---|---|
-| udp 8472 | flannel VXLAN, the pod network (`flannel.1` on `tailscale0`, MTU 1230) |
+| udp 8472 | Cilium VXLAN, the pod network (`cilium_vxlan`, pods at MTU 1230) |
+| tcp 4240 | Cilium health checks (its ICMP probes pass without a grant) |
 | tcp 10250 | kubelet API: `exec`, `logs`, metrics-server, Alloy's scrapes |
 | tcp 8681 | ceph-csi-rbd node plugin metrics (hostNetwork) |
 
@@ -46,7 +47,7 @@ The nodes are Ceph clients (`tag:ceph-client` to `tag:ceph`, tcp 3300, 6789, 680
 
 | What | Value |
 |---|---|
-| Pod CIDR | 10.42.0.0/16 (k3s default), a /24 per node: leader 10.42.0.0, worker1 10.42.6.0, worker2 10.42.3.0, worker3 10.42.4.0, worker4 10.42.1.0 |
+| Pod CIDR | 10.42.0.0/16 (k3s default), a /24 per node that k3s assigns and Cilium uses (`ipam.mode: kubernetes`): leader 10.42.0.0, worker1 10.42.6.0, worker2 10.42.3.0, worker3 10.42.4.0, worker4 10.42.1.0 |
 | Service CIDR | 10.43.0.0/16 (k3s default; `kubernetes` is 10.43.0.1) |
 | CoreDNS `ts.net` forward | to `10.43.37.229`, the ClusterIP of Service `tailscale/nameserver`: in [`coredns-custom.cm.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/coredns/cluster/labk3s/coredns-custom.cm.yaml), and pinned on the Service by the DNSConfig's `nameserver.service.clusterIP` ([`dns-config.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/tailscale/cluster/labk3s/dns-config.yaml)); change both together |
 

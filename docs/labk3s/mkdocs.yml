@@ -31,6 +31,7 @@ nav:
   - Explanation:
       - explanation/index.md
       - k3s over the tailnet: explanation/k3s-over-the-tailnet.md
+      - Cilium as the CNI: explanation/cilium.md
       - Buckle and Argo CD: explanation/buckle-and-argo-cd.md
       - History: explanation/history.md
 validation:

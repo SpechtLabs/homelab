@@ -30,3 +30,22 @@ All in one night and the following afternoon, in this order:
 The one surprise came after the switch: "Ceph CSI — node plugin missing" fired because the node plugin, a hostNetwork pod, had read its node's LAN address at start and kept serving metrics there. Deleting the plugin pods one node at a time fixed it; RBD mappings survived. Buckle, even with no drains and `parallel: 4`, still moved about one node every 2 minutes, so the cluster ran mixed for roughly 10 minutes without visible harm.
 
 Why the design ended up this way: [k3s over the tailnet](k3s-over-the-tailnet.md).
+
+## From flannel to Cilium, 2026-11-28/29
+
+The cluster's pod network moved from k3s's flannel to Cilium 1.20.5 in one night, with downtime planned in. Cilium runs as the CNI only: Envoy can't start on the Pi 4 kernel, and kube-proxy stays ([Cilium as the CNI](cilium.md)). Times are UTC.
+
+| Time | Commit | Change |
+|---|---|---|
+| 23:30 | k8s-deployment `b639627c` | `apps/cilium/cluster/labk3s` and the `cilium` Application, synced by hand only |
+| 23:36 | `61bd32b`, `6740114` | tcp:4240 in `api:labk3s-node-mesh`; `flannel-backend: none` |
+| 23:40-23:47 | | Buckle restarts k3s on the leader, worker4 and worker1; each goes `NotReady` (`cni plugin not initialized`). Pods keep running on flannel's leftover state, and Argo CD ends up `Pending` |
+| 23:47 | | Cilium applied from the Mac (`kubectl apply --server-side --field-manager=argocd-controller`); the leader's agent can't create `cilium_vxlan` while `flannel.1` holds udp 8472 |
+| 23:57 | | worker2's drain times out (no node can take its pods) and the rollout pauses; the four online nodes reboot |
+| 00:10 | k8s-deployment `5f182070` | Nodes still `NotReady`: containerd uses `/etc/cni/net.d` without flannel, Cilium had written to k3s's paths. Fixed. worker2's agent then segfaults in its `config` init: one file of the image's unpacked layer on its SD card differs from worker1's. Its image is removed and pulled again |
+| 00:50 | same | worker1's `config` init times out reaching `10.43.0.1` (a LAN source address on `tailscale0`); the agents now reach the API through `svc:labk3s`. All four online nodes `Ready`, every pod on a `10.42.x` address from Cilium, and the `cilium` Application synced automatically from here |
+| 00:57 | `fc2f5a4` | Backstage's policy PR with tcp:4240 merged; Cilium's node health checks pass |
+
+The downtime ran from about 23:40 to 00:50: an hour and ten minutes, most of it the two surprises in Cilium's Helm values. Both are written up in [Cilium as the CNI](cilium.md).
+
+`clusterpi-worker3` was off the whole time (its PoE HAT is dead) and picks Cilium up when it comes back.
