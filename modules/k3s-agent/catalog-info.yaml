@@ -7,7 +7,7 @@ metadata:
   title: k3s agent
   description: >-
     k3s on clusterpi-worker1..4, reaching the server only through svc:labk3s;
-    node addresses and flannel on the tailnet.
+    node addresses and Cilium's VXLAN on the tailnet.
     Rolled one worker at a time after the server, each drained first.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
