@@ -38,6 +38,48 @@ vars:
   # commands load.off, load.on, shutdown.reboot, test.battery.start; no
   # ups.delay.shutdown), so cutting the load would cut the NAS mid-shutdown.
   # So upsmon.conf.j2 sets no POWERDOWNFLAG.
+  #
+  # ── Waking the early hosts after a short outage (nut-wake) ──
+  # The early hosts power off 60 s into an outage. If the mains come back
+  # before the battery is flat, the outlets never drop and they stay off. So
+  # isa wakes the ones that were up when the UPS went on battery: a Pi by
+  # power-cycling its PoE port through UniFi (a halted Pi keeps drawing PoE;
+  # tested on blade-pi1 2026-11-28), the NUC by Wake-on-LAN (modules/
+  # wake-on-lan; needs its BIOS too). A long outage needs none of this: the
+  # outlets drop, the switch and the Pis boot with the mains.
+  # Name and LAN MAC of each early host; the switch port comes from UniFi.
+  # Not the late hosts: they only go down with isa, on FSD.
+  nut_wake_hosts:
+    - { name: blade-pi1,         mac: 'e4:5f:01:46:20:ff', wake: poe }
+    - { name: blade-pi2,         mac: 'd8:3a:dd:bb:0f:44', wake: poe }
+    - { name: blade-pi3,         mac: 'd8:3a:dd:bb:10:9e', wake: poe }
+    - { name: blade-pi4,         mac: 'd8:3a:dd:bb:10:16', wake: poe }
+    - { name: storagepi-ceph1,   mac: '2c:cf:67:8b:09:44', wake: poe }
+    - { name: storagepi-ceph2,   mac: '2c:cf:67:5f:c8:75', wake: poe }
+    - { name: storagepi-ceph3,   mac: '2c:cf:67:8a:d3:95', wake: poe }
+    - { name: clusterpi-leader,  mac: '2c:cf:67:6d:3d:75', wake: poe }
+    - { name: clusterpi-worker1, mac: 'd8:3a:dd:47:fb:9c', wake: poe }
+    - { name: clusterpi-worker2, mac: 'e4:5f:01:6f:40:fe', wake: poe }
+    - { name: clusterpi-worker3, mac: 'dc:a6:32:fa:cf:0d', wake: poe }
+    - { name: clusterpi-worker4, mac: 'dc:a6:32:fa:cf:41', wake: poe }
+    - { name: nuc,               mac: 'fc:aa:14:a2:51:a7', wake: wol }
+  # UniFi OS on the UCG Ultra. Its certificate is self-signed (CN=unifi.local,
+  # until 2029-02-26), so it's pinned; a new one makes nut_wake_unifi_up 0.
+  # The API key (secret UNIFI_API_KEY) acts as the UniFi user who created it.
+  nut_wake_unifi_url: https://192.168.0.1
+  nut_wake_unifi_cert_sha256: 63805c95aee99f7258a9841bff15b21d5b55b09b3217e004b17f10333a56da99
+  nut_wake_wol_broadcast: 192.168.0.255
+  # Seconds. Up within seen_window before the outage: woken. settle after the
+  # mains return, for hosts that never got as far as powering off; a host
+  # still down gets `attempts` wakes, `retry` apart. max_restore: give up
+  # waiting for a host nobody can tell is up or down; max_event: forget an
+  # outage the state file says is older (isa was off).
+  nut_wake_seen_window: 120
+  nut_wake_settle: 120
+  nut_wake_retry: 300
+  nut_wake_attempts: 2
+  nut_wake_max_restore: 1800
+  nut_wake_max_event: 43200
 tasks:
   - apt.package: { name: nut }
 
@@ -84,6 +126,22 @@ tasks:
     notify: [daemon-reload]
   - systemd.unit: { name: ups-metrics.timer, enabled: true, active: true, daemon_reload: true }
     when: 'vars.o11y_textfile_dir != ""'
+
+  # ── Waking the early hosts after a short outage ──
+  # See nut_wake_hosts above. Every 15 s: on battery it notes which hosts were
+  # up; once the mains are back for nut_wake_settle, it wakes those still down.
+  - file.copy: { src: nut-wake.py, dest: /usr/local/sbin/nut-wake, mode: "0755" }
+  - file.directory: { path: /etc/nut-wake, mode: "0700", owner: root, group: root }
+  - file.template: { src: nut-wake.json.j2, dest: /etc/nut-wake/hosts.json, mode: "0644", owner: root, group: root }
+  - file.template: { src: nut-wake-api-key.j2, dest: /etc/nut-wake/unifi-api-key, mode: "0600", owner: root, group: root }
+  - file.template:
+      src: nut-wake.service.j2
+      dest: /etc/systemd/system/nut-wake.service
+      mode: "0644"
+    notify: [daemon-reload]
+  - file.copy: { src: nut-wake.timer, dest: /etc/systemd/system/nut-wake.timer, mode: "0644" }
+    notify: [daemon-reload]
+  - systemd.unit: { name: nut-wake.timer, enabled: true, active: true, daemon_reload: true }
 
 handlers:
   restart-server:  { systemd.restart: { name: nut-server } }
@@ -133,4 +191,12 @@ health:
       path: '{{ vars.o11y_textfile_dir }}/ups.prom'
       max_age: 3m
       contains: 'ups_metrics_up{ups="{{ vars.nut_ups_name }}"} 1'
+    required: false
+  # Informational: the wake-up only matters after an outage, and Grafana
+  # alerts when it can't reach UniFi (ups-wake-broken).
+  - name: wake
+    file:
+      path: '{{ vars.o11y_textfile_dir }}/nut-wake.prom'
+      max_age: 2m
+      contains: 'nut_wake_unifi_up 1.0'
     required: false

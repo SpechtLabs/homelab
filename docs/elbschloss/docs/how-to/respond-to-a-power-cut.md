@@ -45,10 +45,16 @@ either; these steps assume you can get to isa, over the tailnet or on the LAN
 2. Find hosts that didn't come back. Buckle's host list shows each host's agent as connected
     or not; from your machine, `tailscale status` shows the same per device.
 
-    Hosts that powered off stay off if the mains came back before the battery ran flat:
-    nothing tells this UPS to cut its outlets after a shutdown (no kill-power, see
-    [the explanation](../explanation/power-loss-shutdown.md#why-theres-no-kill-power)). Cycle
-    their power by hand: pull and re-plug the supply, or the PoE port for a blade.
+    If the mains came back before the battery ran flat, the outlets never lost power, and the
+    early hosts that powered off stay off by themselves (no kill-power, see
+    [the explanation](../explanation/power-loss-shutdown.md#why-theres-no-kill-power)). `nut-wake`
+    on isa brings back the ones that were up before the outage, 2 minutes after the mains
+    return: it power-cycles their PoE ports, and sends the NUC a magic packet. Give it 5
+    minutes. A host still off after that raises `UPS — host still off after a power cut`
+    ([runbook](respond-to-a-ups-alert.md#ups-wake-gave-up)).
+
+    If isa went down too (FSD), nothing wakes anyone: power-cycle the hosts by hand, the PoE
+    ports in the UniFi app (Lab-TOR) and the supply for isa, the NUC and timepi.
 
 3. Check the NAS: `https://nas.sphinx-map.ts.net` loads DSM, and
 

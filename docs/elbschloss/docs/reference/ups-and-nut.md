@@ -62,6 +62,43 @@ The FSD flag lives in isa's upsd, not in the UPS: `upsc ups@localhost ups.status
 `FINALDELAY`. There's no FSD on a timer and no kill-power; why is in
 [How power-loss shutdown is ordered](../explanation/power-loss-shutdown.md).
 
+## Waking the early hosts
+
+If the mains come back before the battery is flat, the outlets never lose power and the early
+hosts stay off. `nut-wake` on isa (every 15 s, `nut-wake.timer`) brings back the ones that were
+up when the UPS went on battery:
+
+| Phase | What `nut-wake` does |
+|---|---|
+| on mains | notes every host in `nut_wake_hosts` that is up: its switch port linked up (UniFi `stat/device`, by MAC), or, if UniFi doesn't say so, answering ping at its last IP |
+| `OB` seen (from the UPS Tower directly) | the hosts up in the last `nut_wake_seen_window` (120 s) are the ones to bring back; a host already off stays off |
+| `OL` again for `nut_wake_settle` (120 s) | each of those hosts that is neither linked up nor answering ping is woken: its Lab-TOR PoE port power-cycled through the UniFi Integration API (`POWER_CYCLE`), or a magic packet to 192.168.0.255 for the NUC (`wake: wol`). `nut_wake_attempts` (2) tries, `nut_wake_retry` (300 s) apart, then it gives up |
+| `OB` again before that | back to waiting for the mains |
+
+| Host | Wakes by |
+|---|---|
+| blade-pi1..4 | PoE, Lab-TOR ports 1–4 |
+| storagepi-ceph1..3 | PoE, ports 6–8 |
+| clusterpi-leader, clusterpi-worker1..4 | PoE, ports 9–13 (worker3's PoE HAT is dead) |
+| nuc | Wake-on-LAN (port 18 has no PoE); module `wake-on-lan` arms the NIC, the BIOS must allow it |
+
+The ports are what UniFi reported on 2026-11-28; `nut-wake` looks them up each run, so recabling
+needs no change. A halted Pi keeps drawing PoE (about 3 W on a blade), which is why the port can
+be cycled; tested on blade-pi1 the same day: back 40 s after the cycle. jumphost, timepi and isa
+aren't in the list: they only go down on FSD, with isa, and nothing is left to wake them.
+
+By hand, on isa:
+
+```sh
+sudo nut-wake --config /etc/nut-wake/hosts.json --status          # what it sees, and its state
+sudo nut-wake --config /etc/nut-wake/hosts.json --wake blade-pi1   # wake one host now (refuses if it's up)
+```
+
+The UniFi controller is the UCG Ultra at `https://192.168.0.1`; its self-signed certificate is
+pinned (`nut_wake_unifi_cert_sha256`, valid until 2029-02-26). Its legacy command endpoint
+(`cmd/devmgr`, what `unifi ports cycle` uses) answers `api.err.NotFound` here; the Integration
+API's port action works.
+
 ## upsmon settings
 
 | Setting | Clients (`nut-client`) | isa (`nut-server`) |
@@ -89,6 +126,12 @@ The FSD flag lives in isa's upsd, not in the UPS: `upsc ups@localhost ups.status
 | isa | `/etc/nut/upsmon.conf` | [nut-server/files/upsmon.conf.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/upsmon.conf.j2) |
 | isa | `/usr/local/sbin/ups-metrics`, `ups-metrics.service`, `ups-metrics.timer` | [ups-metrics.py](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/ups-metrics.py) |
 | isa | `/var/lib/prometheus/node-exporter/ups.prom` | written by `ups-metrics` |
+| isa | `/usr/local/sbin/nut-wake`, `nut-wake.service`, `nut-wake.timer` | [nut-wake.py](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/nut-wake.py) |
+| isa | `/etc/nut-wake/hosts.json` (hosts, UniFi URL and pin, timings) | [nut-wake.json.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/nut-wake.json.j2) |
+| isa | `/etc/nut-wake/unifi-api-key` (root, 0600; the unit reads it as a credential) | secret `UNIFI_API_KEY` |
+| isa | `/var/lib/nut-wake/state.json` | written by `nut-wake`: phase, outage, attempts |
+| isa | `/var/lib/prometheus/node-exporter/nut-wake.prom` | written by `nut-wake` |
+| isa, nuc | `/etc/systemd/system/wake-on-lan.service` (`ethtool -s <iface> wol g` at boot) | [wake-on-lan.service.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/wake-on-lan/files/wake-on-lan.service.j2) |
 | clients | `/etc/nut/nut.conf` (`MODE=netclient`) | [nut-client/files/nut.conf.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-client/files/nut.conf.j2) |
 | clients | `/etc/nut/upsmon.conf` | [nut-client/files/upsmon.conf.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-client/files/upsmon.conf.j2) |
 | clients | `/etc/nut/upssched.conf` | [upssched.conf.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-client/files/upssched.conf.j2) |
@@ -98,7 +141,7 @@ The FSD flag lives in isa's upsd, not in the UPS: `upsc ups@localhost ups.status
 
 The NUT files are `root:nut`, mode 0640 (`upssched-cmd` 0750): read them with `sudo`.
 
-Units: `nut-server`, `nut-monitor`, `nut-driver@ups` and `ups-metrics.timer` on isa;
+Units: `nut-server`, `nut-monitor`, `nut-driver@ups`, `ups-metrics.timer` and `nut-wake.timer` on isa;
 `nut-monitor` and `nut-client-metrics.timer` on the clients.
 
 ## Users and secrets
@@ -107,6 +150,9 @@ Units: `nut-server`, `nut-monitor`, `nut-driver@ups` and `ups-metrics.timer` on 
 |---|---|---|---|
 | `admin` (`nut_admin_user`) | `actions = set, fsd`, `instcmds = all`, `upsmon primary` | isa's upsmon | `NUT_ADMIN_PASSWORD` |
 | `monuser` (`nut_monitor_user`) | `upsmon secondary` | the Pis and the NUC | `NUT_MONITOR_PASSWORD` |
+
+`UNIFI_API_KEY` (same directory) is a UniFi Network API key for `nut-wake`. It acts as the UniFi
+user who created it; today that's the key from the admin's own `unifi-cli` config.
 
 Rotating the NUT passwords changes both ends; they're in the same revision, so one rollout does
 it ([bootstrap/README.md](https://github.com/SpechtLabs/homelab/blob/main/bootstrap/README.md)).
@@ -124,6 +170,11 @@ it ([bootstrap/README.md](https://github.com/SpechtLabs/homelab/blob/main/bootst
 | `nut_finaldelay` | `5` | nut-server |
 | `nut_shutdown_affinity` | `early`; `late` for group `nut-late` | nut-client; buckle.yaml |
 | `nut_onbatt_grace` | `60` | nut-client |
+| `nut_wake_hosts` | the 13 early hosts: name, LAN MAC, `wake: poe` or `wol` | nut-server |
+| `nut_wake_unifi_url`, `nut_wake_unifi_cert_sha256` | `https://192.168.0.1`, the controller's certificate SHA-256 | nut-server |
+| `nut_wake_wol_broadcast` | `192.168.0.255` | nut-server |
+| `nut_wake_seen_window` / `nut_wake_settle` / `nut_wake_retry` / `nut_wake_attempts` | `120` / `120` / `300` / `2` | nut-server |
+| `nut_wake_max_restore` / `nut_wake_max_event` | `1800` (give up on hosts nobody can see) / `43200` (forget an older outage in the state file) | nut-server |
 
 ## Health checks
 
@@ -135,6 +186,8 @@ it ([bootstrap/README.md](https://github.com/SpechtLabs/homelab/blob/main/bootst
 | nut-server | `primary` | `nut-monitor` active, and this boot's last upsd log line for `admin@` is `logged into UPS [ups]` | yes |
 | nut-server | `svc-nut` | `upsc ups@nut.sphinx-map.ts.net ups.status` exits 0 | no (a fresh host can beat the policy that approves it) |
 | nut-server | `metrics` | `ups.prom` younger than 3 min with `ups_metrics_up{ups="ups"} 1` | no |
+| nut-server | `wake` | `nut-wake.prom` younger than 2 min with `nut_wake_unifi_up 1.0` | no |
+| wake-on-lan | `armed` | `ethtool <iface>` shows `Wake-on: g` | no |
 | nut-client | `monitor` | `nut-monitor` active for 30 s | yes |
 | nut-client | `ups-reachable` | `upsc ups@nut.sphinx-map.ts.net ups.status` exits 0 | yes |
 
@@ -169,6 +222,19 @@ behind `svc:nut`, so these are what name a missing host.
 | `nut_client_onbatt_grace_seconds` | `nut_onbatt_grace`, early hosts only |
 | `nut_client_finaldelay_seconds` | upsmon's `FINALDELAY` |
 | `nut_client_metrics_timestamp_seconds` | when the file was written |
+
+From `nut-wake` on isa, every 15 s (`job="integrations/unix"`, `instance="isa:9100"`):
+
+| Metric | From |
+|---|---|
+| `nut_wake_ups_read_ok` | `upsc ups@192.168.0.154 ups.status` answered |
+| `nut_wake_unifi_up` | UniFi's `stat/device` answered with the pinned certificate; 0 means PoE hosts can't be woken |
+| `nut_wake_phase` | 0 on mains, 1 on battery, 2 mains back and waking |
+| `nut_wake_host_up{host}` | 1 linked up or answering ping, 0 neither; absent when unknown |
+| `nut_wake_host_pending{host}` | to be woken in the current outage |
+| `nut_wake_host_gave_up{host}` | the last outage ended with it still down; cleared once it's back |
+| `nut_wake_attempts_total{host, method}`, `nut_wake_failures_total{host}` | PoE cycles and magic packets sent; sends that failed |
+| `nut_wake_last_event_timestamp_seconds`, `nut_wake_timestamp_seconds` | when the last outage's wake-up finished; when the file was written |
 
 ## `ups.status` values you'll see
 

@@ -1,0 +1,13 @@
+# {{ buckle_managed }}
+[Unit]
+Description=Arm Wake-on-LAN (magic packet) on {{ host.facts.script.ptp.interface }}
+BindsTo=sys-subsystem-net-devices-{{ host.facts.script.ptp.interface }}.device
+After=sys-subsystem-net-devices-{{ host.facts.script.ptp.interface }}.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ethtool -s {{ host.facts.script.ptp.interface }} wol g
+
+[Install]
+WantedBy=multi-user.target

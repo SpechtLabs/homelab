@@ -1,0 +1,25 @@
+# {{ buckle_managed }}
+[Unit]
+Description=Wake the early hosts once the mains are back (PoE port power-cycle, Wake-on-LAN)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nut-wake --config /etc/nut-wake/hosts.json --dir {{ vars.o11y_textfile_dir }}
+LoadCredential=unifi-api-key:/etc/nut-wake/unifi-api-key
+StateDirectory=nut-wake
+StateDirectoryMode=0700
+TimeoutStartSec=60s
+# Root for the textfile directory and the credential; it only talks to upsd
+# on the UPS Tower, the UniFi controller, ping and a UDP broadcast.
+ReadWritePaths={{ vars.o11y_textfile_dir }}
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryMax=64M

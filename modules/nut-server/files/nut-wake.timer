@@ -1,0 +1,11 @@
+# Managed by Buckle. Local changes will be overwritten.
+[Unit]
+Description=Wake the early hosts after a power cut, checked every 15 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=15s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

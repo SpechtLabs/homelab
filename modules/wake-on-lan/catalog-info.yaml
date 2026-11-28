@@ -1,0 +1,20 @@
+# Backstage catalog entry for Wake-on-LAN on the x86 hosts. Not read by Buckle:
+# Backstage reads it through the Location in the repo-root catalog-info.yaml.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: wake-on-lan
+  title: Wake-on-LAN (x86 hosts)
+  description: >-
+    Arms magic-packet Wake-on-LAN on isa's and the NUC's LAN interface at
+    every boot, so nut-wake on isa can power the NUC on again after a short
+    outage. The BIOS has to allow it as well.
+  annotations:
+    github.com/project-slug: SpechtLabs/homelab
+spec:
+  type: service
+  owner: group:spechtlabs
+  system: elbschloss
+  lifecycle: production
+  dependsOn:
+    - resource:home-lan

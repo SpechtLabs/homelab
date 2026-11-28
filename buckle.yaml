@@ -48,6 +48,9 @@ fleet:
     nut-server: 'host.id == "isa"'
     nut-client: 'host.facts.hardware.raspberry_pi.version != null || host.id == "nuc"'
     nut-late:   'host.id in ["jumphost", "timepi"]'
+    # Wake-on-LAN armed in the OS: the x86 hosts on the home LAN (isa, the
+    # NUC). Pis can't wake on LAN; isa wakes them over PoE instead.
+    wake-on-lan: 'host.facts.hardware.arch == "x86_64" && host.facts.script.ptp.lan == true'
 
   # The k3s cluster as a Buckle target. The executor is the k3s server and
   # uses its own admin kubeconfig (/etc/rancher/k3s/k3s.yaml): identity local.
@@ -114,6 +117,9 @@ secrets:
   JITSI_JVB_PASSWORD:     { file: /etc/buckle/secrets/JITSI_JVB_PASSWORD }
   JITSI_FOCUS_PASSWORD:   { file: /etc/buckle/secrets/JITSI_FOCUS_PASSWORD }
   JITSI_TURN_SECRET:      { file: /etc/buckle/secrets/JITSI_TURN_SECRET }
+  # UniFi Network API key on isa (modules/nut-server, nut-wake): power-cycles
+  # the PoE port of an early host that stayed off after a short outage.
+  UNIFI_API_KEY:          { file: /etc/buckle/secrets/UNIFI_API_KEY }
 
 rollout:
   trigger: auto            # every valid revision on main starts a rollout

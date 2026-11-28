@@ -66,6 +66,8 @@ Infrastructure, every minute), on `ups-metrics` from isa
 | `ups-battery-low` | `UPS — battery low` | critical | `ups_status{flag="LB"}` |
 | `ups-forced-shutdown` | `UPS — forced shutdown (FSD) set` | critical | `ups_status{flag="FSD"}` |
 | `ups-upstream-unreachable` | `UPS — UPS Tower unreachable from isa` | critical | `ups_upstream_up` 0 for 3m: isa's proxy serves stale data |
+| `ups-wake-gave-up` | `UPS — host still off after a power cut` | warning | `nut_wake_host_gave_up` for 1m: two wake attempts after the mains returned didn't bring the host back |
+| `ups-wake-broken` | `UPS — isa can't wake hosts after a power cut` | warning | `nut_wake_unifi_up` 0, or `nut-wake.prom` older than 300 s, for 30m |
 | `ups-metrics-stale` | `UPS — metrics stale` | warning | last successful read older than 300 s, for 5m |
 | `ups-metrics-missing` | `UPS — no metrics recorded` | warning | no `ups_metrics_last_success_timestamp_seconds` for 15m |
 | `ups-replace-battery` | `UPS — replace the battery` | warning | `ups_status{flag="RB"}` or `ups_test_failed`, for 1h |

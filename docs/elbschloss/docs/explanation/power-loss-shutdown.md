@@ -90,6 +90,30 @@ classic power race: if the mains return after the hosts have shut down but befor
 is empty, the outlets never lose power and the hosts that powered off stay off. Waiting for LB
 makes that window short. If it happens, cycle their power by hand.
 
+## Waking the early hosts after a short outage
+
+The same race hits the early hosts much more often: any outage longer than their 60 s and
+shorter than the battery leaves them halted on live outlets. isa is still up then, so it fixes
+it. `nut-wake` notes which hosts are up while the UPS is on mains, takes that list when the UPS
+goes on battery, and once the mains have been back for 2 minutes wakes each of them that is
+still down.
+
+None of the Pis can wake on LAN, but every early Pi is powered over PoE from Lab-TOR, and a
+halted Pi keeps drawing PoE. Cycling its switch port is a power cut to a host that's already
+halted, so it boots. The NUC isn't on PoE; it gets a Wake-on-LAN packet, which needs the NUC's
+BIOS to allow it.
+
+Cutting power to a running host is the failure to avoid, so a host counts as down only if its
+switch port has no link *and* it doesn't answer ping. Hosts that were already off before the
+outage aren't touched. The UPS status comes from the UPS Tower directly, not through the proxy.
+A host that doesn't come back after two tries, 5 minutes apart, raises an alert instead of
+being cycled forever.
+
+A long outage needs none of this: the battery runs flat, the outlets drop, and the switch, the
+Pis and the NUC boot when the mains return. isa's BIOS has to power on after AC loss for it to
+rejoin. What's left is a short window: the mains returning after isa itself shut down on FSD but
+before the battery was empty. Nothing is up to wake anyone then.
+
 ## Why a proxy at all
 
 The catalog's reason is that the fifteen clients shouldn't all poll the UPS. The proxy also
@@ -101,4 +125,5 @@ Home Assistant stays on the LAN because `tag:smarthome` has no grant to `svc:nut
 !!! warning "No full power cut has happened under this config"
     The NUT journals on isa (10 days) and a Pi (30 days, as of 2026-11-26) show no power
     event. The sequence above is what the config and NUT's documented upsmon behaviour say,
-    not something anyone has watched end to end.
+    not something anyone has watched end to end. `nut-wake` was tested by hand on blade-pi1
+    (halted, then its port cycled from isa; back in 40 s), not yet after a real outage.

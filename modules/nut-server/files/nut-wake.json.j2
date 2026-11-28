@@ -1,0 +1,14 @@
+{
+  "ups": {{ vars.nut_ups_name | to_json }},
+  "upstream": {{ vars.nut_upstream_host | to_json }},
+  "unifi_url": {{ vars.nut_wake_unifi_url | to_json }},
+  "unifi_cert_sha256": {{ vars.nut_wake_unifi_cert_sha256 | to_json }},
+  "wol_broadcast": {{ vars.nut_wake_wol_broadcast | to_json }},
+  "seen_window": {{ vars.nut_wake_seen_window }},
+  "settle": {{ vars.nut_wake_settle }},
+  "retry": {{ vars.nut_wake_retry }},
+  "attempts": {{ vars.nut_wake_attempts }},
+  "max_restore": {{ vars.nut_wake_max_restore }},
+  "max_event": {{ vars.nut_wake_max_event }},
+  "hosts": {{ vars.nut_wake_hosts | to_json }}
+}

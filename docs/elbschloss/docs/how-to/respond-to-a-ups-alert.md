@@ -80,6 +80,54 @@ on 2026-11-28, when the UPS Tower's DHCP lease moved it from .156 to .154.
 3. The answer differs from `upsc ups@localhost ups.status`: restart the proxy with
     `sudo systemctl restart nut-driver@ups` on isa.
 
+## UPS — host still off after a power cut {#ups-wake-gave-up}
+
+The UPS was on battery long enough for the early hosts to power off, and the mains came back
+before the battery was flat, so their outlets never lost power. `nut-wake` on isa tried to wake
+the named host twice, 5 minutes apart: a power-cycle of its PoE port, or a magic packet for the
+NUC. It's still neither linked up on its switch port nor answering ping. The alert resolves
+once the host is back.
+
+1. See what `nut-wake` saw and tried:
+
+    ```sh
+    ssh cedi@isa "bash -c 'journalctl -u nut-wake --since -1h -o cat --no-pager | grep -v ^$ | tail -n 20'"
+    ```
+
+    `woke <host> (poe), try 2` lines mean the cycle went out; `wake <host> (poe) failed: ...`
+    says why it didn't (UniFi refused, no PoE on the port).
+
+2. Cycle the port once more by hand, or from the UniFi app (Lab-TOR, the host's port, Power
+    Cycle):
+
+    ```sh
+    ssh cedi@isa "bash -c 'sudo nut-wake --config /etc/nut-wake/hosts.json --wake <host>'"
+    ```
+
+3. Still nothing after 2 minutes: the host is broken, not just off. A Pi whose port shows 0 W
+    with PoE on has a dead PoE HAT or cable (clusterpi-worker3's HAT, 2026-11-28). The NUC
+    doesn't wake from a magic packet unless its BIOS allows it: press its power button.
+
+## UPS — isa can't wake hosts after a power cut {#ups-wake-broken}
+
+`nut-wake` on isa hasn't been able to read the switch ports from UniFi for 30 minutes, or has
+stopped running. Nothing is wrong now, but after the next short power cut the early hosts
+would stay off until someone power-cycles them.
+
+```sh
+ssh cedi@isa "bash -c 'systemctl status nut-wake.timer --no-pager; journalctl -u nut-wake -n 5 -o cat --no-pager'"
+```
+
+- `certificate sha256 ..., expected ...`: the controller has a new certificate. Check that
+    `https://192.168.0.1` is still the UCG Ultra, then put the new fingerprint from the message
+    into `nut_wake_unifi_cert_sha256` (modules/nut-server) and push.
+- `HTTP 401`: the API key was revoked or its user removed. Create a key in UniFi OS (Settings →
+    Control Plane → Integrations), write it to `/etc/buckle/secrets/UNIFI_API_KEY` on isa and run
+    the `nut-server` module on isa again (or push).
+- A timeout or `No route to host`: the controller is down or isa lost the LAN.
+- The timer isn't active: `sudo systemctl enable --now nut-wake.timer`, and check why Buckle
+    didn't keep it running.
+
 ## UPS — metrics stale {#ups-metrics-stale}
 
 isa hasn't read the UPS through its own upsd for over 5 minutes. If isa shut down in a power

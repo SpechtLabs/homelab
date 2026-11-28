@@ -1,0 +1,31 @@
+name: wake-on-lan
+description: Arms Wake-on-LAN (magic packet) on the LAN interface of the x86 hosts at every boot, so isa's nut-wake can power the NUC back on after a short outage.
+# isa and the NUC (buckle.yaml): the Pis have no Wake-on-LAN; nut-wake
+# power-cycles their PoE ports instead.
+when: 'host.groups contains "wake-on-lan"'
+needs: [ptp-facts]         # the LAN interface: host.facts.script.ptp.interface
+tags: [base, hardware, power]
+# The OS half only. The BIOS must allow waking from S5 too (on the NUC and
+# isa: Wake-on-LAN on, ErP / "S5 maximum power savings" off), which nothing
+# here can check. The NIC forgets the setting at every boot, hence a unit.
+tasks:
+  - apt.package: { name: ethtool }
+  - file.template:
+      src: wake-on-lan.service.j2
+      dest: /etc/systemd/system/wake-on-lan.service
+      mode: "0644"
+    notify: [daemon-reload, rearm]
+  - systemd.unit: { name: wake-on-lan.service, enabled: true, active: true, daemon_reload: true }
+
+handlers:
+  daemon-reload: { systemd.daemon_reload: {} }
+  rearm: { systemd.restart: { name: wake-on-lan.service } }
+
+health:
+  # Informational: a NIC or driver without magic-packet wake can't be fixed
+  # from here, and it must not hold a rollout.
+  - name: armed
+    command:
+      run: "ethtool {{ host.facts.script.ptp.interface }} | grep -Eq '^\\s*Wake-on: .*g'"
+      expect: { exit: 0 }
+    required: false
