@@ -4,3 +4,4 @@ bootstrap/server.env
 # NAS compose secrets: they stay on the NAS (nas/README.md)
 nas/**/.env
 nas/backup/github-backup/config.yaml
+__pycache__/
