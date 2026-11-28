@@ -13,6 +13,9 @@ metadata:
     here, tested on PRs and applied on main.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
+    # For the specht-labs network policy (k8s-deployment): a node reaches its
+    # peers, DERP and the control plane anywhere, on any port (WireGuard over UDP).
+    specht-labs.de/cilium-dst: entity:world
   links:
     - url: https://login.tailscale.com/admin/machines
       title: Tailscale admin console

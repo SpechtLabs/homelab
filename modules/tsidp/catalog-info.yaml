@@ -43,6 +43,9 @@ metadata:
     specht-labs.de/tailnet-ports: tcp:443
     specht-labs.de/tailnet-client-tag: tag:tsidp-client
     specht-labs.de/tailnet-allow: autogroup:member
+    # From specht-labs' pods, through Funnel: the public address, not the tailnet.
+    specht-labs.de/cilium-dst: fqdn:idp.sphinx-map.ts.net
+    specht-labs.de/cilium-ports: tcp:443
 spec:
   type: openapi
   owner: group:spechtlabs
