@@ -1,0 +1,86 @@
+#!/bin/sh
+# Grow the root partition over unallocated space directly behind it, then grow
+# its ext4 filesystem to fill the partition. Both work with root mounted.
+#
+# What Raspberry Pi OS does on its first boot, for disks that never got it: a
+# copied or cloned image keeps the source's partition table, and its first
+# boot has already happened. clusterpi-leader ran on a 29 GiB root on a
+# 250 GB NVMe until 2026-11-29.
+#
+#   grow-root --check   exit 0 if there is something to grow, 1 if not; changes nothing
+#   grow-root           grow (needs growpart, package cloud-guest-utils)
+#
+# GROW_ROOT_MOUNT=<dir> works on another mounted filesystem instead of / (for
+# testing on a loop device).
+#
+# Leaves alone: root that isn't ext4 or isn't a plain partition (LVM, dm),
+# a logical MBR partition, and hosts set up to split their disk for Ceph
+# (modules/ceph-disk): the space behind their root belongs to the OSD.
+# Installed by Buckle, modules/base.
+set -eu
+
+mnt=${GROW_ROOT_MOUNT:-/}
+check=0
+[ "${1:-}" = --check ] && check=1
+
+# Ignore less than this: partition alignment, the GPT backup header.
+MIN=$((64 * 1024 * 1024))
+
+skip() {
+	echo "grow-root: $*; nothing to do"
+	[ $check -eq 1 ] && exit 1
+	exit 0
+}
+
+[ ! -e /etc/initramfs-tools/scripts/local-premount/shrinkroot ] ||
+	skip "this host splits its disk for Ceph (modules/ceph-disk)"
+
+fstype=$(findmnt -no FSTYPE "$mnt")
+[ "$fstype" = ext4 ] || skip "root is $fstype, not ext4"
+
+dev=$(readlink -f "$(findmnt -no SOURCE "$mnt")")
+name=${dev##*/}
+sys=/sys/class/block/$name
+[ -r "$sys/partition" ] || skip "root ($dev) is not a disk partition"
+part=$(cat "$sys/partition")
+diskdir=$(readlink -f "$sys/..")
+disk=/dev/${diskdir##*/}
+
+pttype=$(blkid -p -o value -s PTTYPE "$disk" 2>/dev/null || true)
+case $pttype in
+gpt) ;;
+dos) [ "$part" -le 4 ] || skip "root ($dev) is a logical partition" ;;
+*) skip "no MBR or GPT partition table on $disk ('$pttype')" ;;
+esac
+
+# Sectors of 512 bytes, as sysfs counts them whatever the disk's sector size.
+start=$(cat "$sys/start")
+size=$(cat "$sys/size")
+end=$((start + size))
+limit=$(cat "$diskdir/size")
+[ "$pttype" = gpt ] && limit=$((limit - 34))
+for f in "$diskdir"/*/partition; do
+	s=$(cat "${f%/partition}/start")
+	if [ "$s" -gt "$start" ] && [ "$s" -lt "$limit" ]; then limit=$s; fi
+done
+free=$(((limit - end) * 512))
+
+sb=$(dumpe2fs -h "$dev" 2>/dev/null)
+blocks=$(echo "$sb" | sed -n 's/^Block count: *//p')
+bsize=$(echo "$sb" | sed -n 's/^Block size: *//p')
+[ -n "$blocks" ] && [ -n "$bsize" ] || skip "cannot read the ext4 superblock of $dev"
+slack=$((size * 512 - blocks * bsize))
+
+mib() { echo "$(($1 / 1024 / 1024)) MiB"; }
+
+[ "$free" -ge "$MIN" ] || [ "$slack" -ge "$MIN" ] ||
+	skip "$dev fills $disk up to the next partition or the end"
+
+echo "grow-root: $dev is $(mib $((size * 512))) with $(mib "$free") free behind it; ext4 is $(mib "$slack") smaller than the partition"
+[ $check -eq 1 ] && exit 0
+
+if [ "$free" -ge "$MIN" ]; then
+	growpart "$disk" "$part"
+fi
+resize2fs "$dev"
+df -h "$mnt"

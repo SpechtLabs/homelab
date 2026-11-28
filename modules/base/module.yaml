@@ -25,7 +25,26 @@ tasks:
 
   - apt.update: { max_age: 6h }
   - apt.package:
-      names: [git, curl, sudo, locales]
+      names: [git, curl, sudo, locales, cloud-guest-utils]
+
+  # Root over the whole disk. Raspberry Pi OS grows root on its first boot,
+  # but a copied or cloned image keeps the source's partition table: from
+  # 2026-11-19 clusterpi-leader ran k3s on a 29 GiB root with 218 GB of its
+  # NVMe unallocated, until the fleet dashboard showed it 82 % full
+  # (2026-11-29). Grows only into free space directly behind root (never past
+  # another partition), only ext4 on a plain partition, and never on a host
+  # set up to split its disk for Ceph (modules/ceph-disk).
+  - file.copy:
+      src: grow-root
+      dest: /usr/local/sbin/grow-root
+      mode: "0755"
+      owner: root
+      group: root
+  - command.run:
+      run: [/usr/local/sbin/grow-root]
+      only_if: [/usr/local/sbin/grow-root, --check]
+    id: grow-root
+    removal: leave
 
   - file.line:
       path: /etc/locale.gen

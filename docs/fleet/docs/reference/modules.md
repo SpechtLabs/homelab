@@ -7,7 +7,7 @@ against each `module.yaml` on 2026-11-26. "Selected by" is the module's `when` (
 
 | Module | Selected by | Hosts | Does |
 |---|---|---|---|
-| `base` | `debian` | all | Hostname = host id, locale, `git curl sudo locales`, masks PackageKit, repairs a half-configured dpkg first |
+| `base` | `debian` | all | Hostname = host id, locale, `git curl sudo locales cloud-guest-utils`, masks PackageKit, repairs a half-configured dpkg first, grows an ext4 root partition over free space behind it (`grow-root`; not on hosts with `ceph-disk`) |
 | `dotfiles` | `debian` | all | cedi/dotfiles at `dotfiles_ref` for the login account (`admin_user`), fish as its login shell |
 | `tailscale` | `debian` | all | Keeps tailscaled installed and current, `--ssh`, an exit node where `tailscale_exit_node` is set; never touches tags |
 | `alloy` | `debian` | all | Grafana Alloy: own exporters and logs to Loki/Mimir/Tempo (homelab, or spechtlabs on meet); OTLP receiver and remote scrapes on the collector |
