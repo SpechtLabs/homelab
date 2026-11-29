@@ -13,8 +13,10 @@ fleet:
     pi5:    'host.facts.hardware.raspberry_pi.version == 5'
 
     # What the machine is for
-    k3s-server: 'host.id == "clusterpi-leader"'
-    k3s-agent:  'host.id like "clusterpi-worker*"'
+    # labk3s: three servers (etcd needs an odd number; two blades joined
+    # clusterpi-leader on 2026-11-29) and the workers, two of them blades.
+    k3s-server: 'host.id in ["clusterpi-leader", "blade-pi1", "blade-pi2"]'
+    k3s-agent:  'host.id like "clusterpi-worker*" || host.id in ["blade-pi3", "blade-pi4"]'
     # The server that started labk3s's etcd (cluster-init): every other server
     # joins through svc:labk3s. It also runs the nightly etcd backup and the
     # Argo CD seed. Never a second one: a server that starts with cluster-init
@@ -149,17 +151,11 @@ rollout:
   stragglers:
     parallel: 1
     approval: auto
-  # A host belongs to the first phase that selects it. The blades prove a
-  # revision, then core (everything else leans on these), then the rest in one
-  # phase, ordered and limited by the modules themselves.
+  # A host belongs to the first phase that selects it. Core first (everything
+  # else leans on these), then the rest in one phase, ordered and limited by
+  # the modules themselves. No canary phase since 2026-11-29: the blades it
+  # held became labk3s nodes and roll with the others.
   phases:
-    # No approval: the blades' health checks are the gate. A failure pauses
-    # the rollout (on_failure: pause) before any other host. All four at once:
-    # the blades carry nothing else depends on.
-    - name: canary
-      select: 'host.groups contains "blades"'
-      parallel: 4
-      approval: auto
     # isa runs the Buckle server, tsidp, the NUT proxy and the o11y collector
     # (Buckle upgrades the server before its agents this way), timepi serves
     # the LAN's time, jumphost is the way in. Two at a time: none of them
@@ -168,17 +164,19 @@ rollout:
       select: 'host.id in ["nuc", "isa", "timepi", "jumphost"]'
       parallel: 2
       approval: auto
-    # Everything else, hosts and labk3s: the k3s server and agents, the Ceph
-    # hosts and meet. The modules set the order and the limits, not phases:
+    # Everything else, hosts and labk3s: the k3s servers and agents (the
+    # blades among them), the Ceph hosts and meet. The modules set the order
+    # and the limits, not phases:
     #  - a module's parallel counts every host that runs it while that host's
     #    plan changes anything, whichever module changes it (a reboot from
     #    base or pi-firmware included). So ceph (parallel: 1) is one Ceph host
-    #    at a time and k3s-agent (parallel: 1) one worker at a time;
-    #  - k3s-agent needs group:k3s-server: the workers follow the server;
+    #    at a time, k3s-server (parallel: 1) one server, so etcd keeps quorum,
+    #    and k3s-agent (parallel: 1) one worker;
+    #  - k3s-agent needs group:k3s-server: the workers follow the servers;
     #  - labk3s drains a node around a run that disrupts it (maintenance), and
     #    the drain holds the host's slot until the node is back.
-    # 4 is what those limits leave room for: the k3s server or a worker, a
-    # Ceph host and meet at once.
+    # 4 is what those limits leave room for: a k3s server, a worker, a Ceph
+    # host and meet at once.
     - name: fleet
       select: 'true'
       parallel: 4

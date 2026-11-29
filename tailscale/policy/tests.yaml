@@ -152,7 +152,10 @@ apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
   name: test-compute-blades
-  title: The compute blades are neither Ceph clients nor labk3s nodes
+  title: tag:compute-blade alone reaches neither Ceph nor labk3s
+  description: >-
+    The blades are labk3s nodes through tag:k3s-node and tag:ceph-client;
+    the blade tag itself grants none of that.
 spec:
   type: test
   target: tailscale:sphinx-map

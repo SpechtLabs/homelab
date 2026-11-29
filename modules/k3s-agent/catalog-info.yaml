@@ -6,9 +6,10 @@ metadata:
   name: k3s-agent
   title: k3s agent
   description: >-
-    k3s on clusterpi-worker1..4, reaching the server only through svc:labk3s;
+    k3s on clusterpi-worker1..4, blade-pi3 and blade-pi4, reaching the
+    servers only through svc:labk3s;
     node addresses and Cilium's VXLAN on the tailnet.
-    Rolled one worker at a time after the server, each drained first.
+    Rolled one worker at a time after the servers, each drained first.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
     # The tags its traffic comes from on the tailnet (the workers').
@@ -29,4 +30,6 @@ spec:
     - resource:clusterpi-worker2
     - resource:clusterpi-worker3
     - resource:clusterpi-worker4
+    - resource:blade-pi3
+    - resource:blade-pi4
     - resource:tailnet

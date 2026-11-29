@@ -34,6 +34,8 @@ spec:
     - api:labk3s-node-mesh
   dependsOn:
     - resource:clusterpi-leader
+    - resource:blade-pi1
+    - resource:blade-pi2
     - resource:tailnet
 ---
 apiVersion: backstage.io/v1alpha1
@@ -70,7 +72,9 @@ kind: Resource
 metadata:
   name: labk3s
   description: >-
-    The k3s cluster at home: clusterpi-leader and clusterpi-worker1..4.
+    The k3s cluster at home: three servers (clusterpi-leader, blade-pi1,
+    blade-pi2; embedded etcd) and the workers clusterpi-worker1..4,
+    blade-pi3 and blade-pi4.
     Buckle brings up k3s, seeds Argo CD once and owns the root Application
     (1-meta-labk3s); Argo CD deploys everything else from k8s-deployment.
     Volumes from Ceph (StorageClass ceph-rbd).

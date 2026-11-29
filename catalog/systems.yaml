@@ -136,7 +136,8 @@ metadata:
   title: Compute blades
   description: >-
     blade-pi1..4, CM4s on compute blades, with compute-blade-agent for fans,
-    LEDs and power. Buckle's canary phase. Offers bladectl's API.
+    LEDs and power. All four are labk3s nodes (blade-pi1/2 servers,
+    blade-pi3/4 workers). Offers bladectl's API.
   annotations:
     # TechDocs (Diátaxis): docs/compute-blades/ in this repo (mise run docs).
     backstage.io/techdocs-ref: url:https://github.com/SpechtLabs/homelab/tree/main/docs/compute-blades

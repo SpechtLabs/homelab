@@ -227,14 +227,14 @@ spec:
   system: tailnet
   tag: tag:ceph-client
   owners: [group:admins]
-  appliesTo: [resource:clusterpi-leader, resource:clusterpi-worker1, resource:clusterpi-worker2, resource:clusterpi-worker3, resource:clusterpi-worker4]
+  appliesTo: [resource:clusterpi-leader, resource:blade-pi1, resource:blade-pi2, resource:clusterpi-worker1, resource:clusterpi-worker2, resource:clusterpi-worker3, resource:clusterpi-worker4, resource:blade-pi3, resource:blade-pi4]
 ---
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
   name: tag-compute-blade
   title: Compute blades
-  description: blade-pi1..4.
+  description: blade-pi1..4 (also labk3s nodes, with tag:k3s-node).
 spec:
   type: tag
   target: tailscale:sphinx-map
@@ -250,7 +250,8 @@ metadata:
   name: tag-k3s-node
   title: labk3s nodes
   description: >-
-    clusterpi-leader and clusterpi-worker1..4: k3s runs over the tailnet.
+    clusterpi-leader, clusterpi-worker1..4 and blade-pi1..4: k3s runs over
+    the tailnet.
 spec:
   type: tag
   target: tailscale:sphinx-map
@@ -258,7 +259,7 @@ spec:
   system: tailnet
   tag: tag:k3s-node
   owners: [group:admins]
-  appliesTo: [resource:clusterpi-leader, resource:clusterpi-worker1, resource:clusterpi-worker2, resource:clusterpi-worker3, resource:clusterpi-worker4]
+  appliesTo: [resource:clusterpi-leader, resource:blade-pi1, resource:blade-pi2, resource:clusterpi-worker1, resource:clusterpi-worker2, resource:clusterpi-worker3, resource:clusterpi-worker4, resource:blade-pi3, resource:blade-pi4]
 ---
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
@@ -366,7 +367,8 @@ metadata:
   name: tag-k3s-server
   title: labk3s's k3s server
   description: >-
-    clusterpi-leader: hosts svc:labk3s.
+    The k3s servers clusterpi-leader, blade-pi1 and blade-pi2: each hosts
+    svc:labk3s and runs an etcd member.
 spec:
   type: tag
   target: tailscale:sphinx-map
@@ -374,4 +376,4 @@ spec:
   system: tailnet
   tag: tag:k3s-server
   owners: [group:admins]
-  appliesTo: [resource:clusterpi-leader]
+  appliesTo: [resource:clusterpi-leader, resource:blade-pi1, resource:blade-pi2]

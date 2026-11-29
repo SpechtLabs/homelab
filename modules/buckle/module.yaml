@@ -21,8 +21,8 @@ tasks:
   # `buckle update` fetches the release, verifies GitHub's SHA-256 digest and
   # renames the new binary into place; the running agent keeps the old one
   # until the restart handler moves it over. isa (server) is in the core
-  # phase right after the canary, so the server upgrades before most agents,
-  # as Buckle recommends. One GitHub API call per host per upgrade.
+  # phase, the first, so the server upgrades before the fleet's agents, as
+  # Buckle recommends. One GitHub API call per host per upgrade.
   - command.run:
       run: [ '{{ vars.buckle_bin }}', update, --to, '{{ vars.buckle_version }}' ]
       unless: '{{ vars.buckle_bin }} --version | grep -qx "buckle {{ vars.buckle_version }}"'

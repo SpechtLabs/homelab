@@ -224,8 +224,10 @@ apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: blade-pi1
-  description: Compute Module 4 on a compute blade (PoE+, smart fan unit).
-  tags: [cm4, compute-blade]
+  description: >-
+    Compute Module 4 (8 GB) on a compute blade (PoE+, smart fan unit, NVMe
+    root). labk3s server (etcd member).
+  tags: [cm4, compute-blade, k3s]
 spec:
   type: host
   owner: group:spechtlabs
@@ -237,8 +239,10 @@ apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: blade-pi2
-  description: Compute Module 4 on a compute blade (PoE+, smart fan unit).
-  tags: [cm4, compute-blade]
+  description: >-
+    Compute Module 4 (8 GB) on a compute blade (PoE+, smart fan unit, NVMe
+    root). labk3s server (etcd member).
+  tags: [cm4, compute-blade, k3s]
 spec:
   type: host
   owner: group:spechtlabs
@@ -250,8 +254,10 @@ apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: blade-pi3
-  description: Compute Module 4 on a compute blade (PoE+, smart fan unit).
-  tags: [cm4, compute-blade]
+  description: >-
+    Compute Module 4 (8 GB) on a compute blade (PoE+, smart fan unit, NVMe
+    root). labk3s worker.
+  tags: [cm4, compute-blade, k3s]
 spec:
   type: host
   owner: group:spechtlabs
@@ -263,8 +269,10 @@ apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
   name: blade-pi4
-  description: Compute Module 4 on a compute blade (PoE+, smart fan unit).
-  tags: [cm4, compute-blade]
+  description: >-
+    Compute Module 4 (8 GB) on a compute blade (PoE+, smart fan unit, NVMe
+    root). labk3s worker.
+  tags: [cm4, compute-blade, k3s]
 spec:
   type: host
   owner: group:spechtlabs
