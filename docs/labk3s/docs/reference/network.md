@@ -6,7 +6,7 @@ The tailnet is `sphinx-map.ts.net`. Grants live in [`tailscale/policy.hujson`](h
 
 | Service | Name | VIP (2026-11-26) | Ports | Served by | Who may reach it |
 |---|---|---|---|---|---|
-| `svc:labk3s` | `labk3s.sphinx-map.ts.net` | 100.67.145.122 | tcp:6443 (passed through, k3s terminates TLS) | `clusterpi-leader` (`tailscale serve`, task `svc-k3s` in `modules/k3s-server`) | `group:admins`, `tag:o11y-collector` (isa's probe), `tag:k3s-node` |
+| `svc:labk3s` | `labk3s.sphinx-map.ts.net` | 100.67.145.122 | tcp:6443 (passed through, k3s terminates TLS) | `clusterpi-leader` (`tailscale serve`, task `svc-k3s` in `modules/k3s-server`) | `group:admins`, `group:sre`, `tag:o11y-collector` (isa's probe), `tag:k3s-node` |
 | `svc:lab-argocd` | `lab-argocd.sphinx-map.ts.net` | 100.112.213.104 | tcp:443 (Tailscale terminates TLS) | ProxyGroup `tailnet-ingress` (Ingress `argocd/argocd-server`) | `group:admins`, `group:sre` |
 | `svc:labk3s-argocd-api` | `labk3s-argocd-api.sphinx-map.ts.net` | 100.126.137.0 | tcp:443 (argocd-server terminates TLS) | ProxyGroup `tailnet-ingress` (Service `argocd/argocd-server-tailnet-svc`) | `tag:backstage` |
 

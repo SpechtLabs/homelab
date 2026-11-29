@@ -58,22 +58,12 @@ apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
   name: ssh-sre-infra
-  title: SREs SSH to Ceph, the compute blades and labk3s
-spec:
-  type: ssh
-  target: tailscale:sphinx-map
-  owner: group:spechtlabs
-  system: tailnet
-  action: accept
-  src: [group:sre]
-  dst: [tag:ceph, tag:compute-blade, tag:k3s-node]
-  users: [autogroup:nonroot]
----
-apiVersion: specht-labs.de/v1alpha1
-kind: Tailscale
-metadata:
-  name: ssh-sre-infra-root
-  title: SREs are root on Ceph, the compute blades and labk3s in check mode
+  title: SREs SSH to the infra hosts in check mode
+  description: >-
+    The Ceph hosts, the compute blades, the labk3s nodes and every Buckle
+    host (isa, nuc, timepi, the jumphost, meet), as any user including root,
+    always after a fresh sign-in, at most every 8 hours. Not the Home
+    Assistant boxes.
 spec:
   type: ssh
   target: tailscale:sphinx-map
@@ -82,8 +72,8 @@ spec:
   action: check
   checkPeriod: 8h
   src: [group:sre]
-  dst: [tag:ceph, tag:compute-blade, tag:k3s-node]
-  users: [root]
+  dst: [tag:ceph, tag:compute-blade, tag:k3s-node, tag:buckle-agent]
+  users: [autogroup:nonroot, root]
 ---
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale

@@ -14,10 +14,10 @@ exists, whichever host serves it.
 | `svc:node-exporter` | 100.118.146.244 | nas-elbschloss | tcp:9100 | `tag:o11y-collector` |
 | `svc:nfs` | 100.123.239.59 | nas-elbschloss | tcp:2049 (NFS v4.1) | `tag:buckle-server`, `tag:k3s-server` (nightly backups, [`modules/nas-backup`](https://github.com/SpechtLabs/homelab/blob/main/modules/nas-backup/module.yaml)) |
 | `svc:hass` | 100.81.129.181 | hass-elbschloss (Home Assistant add-on's `services:`) | tcp:443 (HTTPS), tcp:8123 (plain HTTP) | `group:hass-users`, `tag:o11y-collector` |
-| `svc:labk3s` | 100.67.145.122 | clusterpi-leader | tcp:6443 (k3s API, passed through) | `tag:k3s-node`, `tag:o11y-collector` |
+| `svc:labk3s` | 100.67.145.122 | clusterpi-leader | tcp:6443 (k3s API, passed through) | `group:sre`, `tag:k3s-node`, `tag:o11y-collector` |
 | `svc:lgtm` | 100.102.186.94 | specht-labs `tailnet-ingress` (specht-labs-ingress-0/1) | tcp:80 | `tag:buckle-agent`, `tag:o11y-agent`, `tag:o11y-collector`, `tag:smarthome` |
-| `svc:argocd` | 100.93.249.30 | specht-labs `tailnet-ingress` | tcp:443 (TLS passthrough) | admins only |
-| `svc:backstage` | 100.93.117.9 | specht-labs `tailnet-ingress` | tcp:443 | admins only |
+| `svc:argocd` | 100.93.249.30 | specht-labs `tailnet-ingress` | tcp:443 (TLS passthrough) | `group:sre` |
+| `svc:backstage` | 100.93.117.9 | specht-labs `tailnet-ingress` | tcp:443 | `group:sre` |
 | `svc:labk3s-argocd-api` | 100.126.137.0 | labk3s `tailnet-ingress` (labk3s-ingress-0/1) | tcp:443 | `tag:backstage` |
 | `svc:lab-argocd` | 100.112.213.104 | labk3s `tailnet-ingress` (an Ingress, Tailscale terminates TLS) | tcp:443 | `group:sre` |
 

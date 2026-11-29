@@ -10,8 +10,7 @@ every `checkPeriod` (the members' root rule sets none).
 | `ssh-admins-infra-root` | `group:admins`, `tag:jumphost` | `tag:ceph`, `tag:k3s-node`, `tag:compute-blade`, `tag:smarthome` | `autogroup:nonroot`, `root` | accept |
 | `ssh-admins-buckle-hosts` | `group:admins`, `tag:jumphost` | `tag:buckle-agent` | `autogroup:nonroot` | accept |
 | `ssh-admins-buckle-hosts-root` | `group:admins` | `tag:buckle-agent` | `root` | check, 8h |
-| `ssh-sre-infra` | `group:sre` | `tag:ceph`, `tag:compute-blade`, `tag:k3s-node` | `autogroup:nonroot` | accept |
-| `ssh-sre-infra-root` | `group:sre` | `tag:ceph`, `tag:compute-blade`, `tag:k3s-node` | `root` | check, 8h |
+| `ssh-sre-infra` | `group:sre` | `tag:ceph`, `tag:compute-blade`, `tag:k3s-node`, `tag:buckle-agent` | `autogroup:nonroot`, `root` | check, 8h |
 | `ssh-members-own-devices` | `autogroup:member` | `autogroup:self` | `autogroup:nonroot` | accept |
 | `ssh-members-own-devices-root` | `autogroup:member` | `autogroup:self` | `root` | check |
 

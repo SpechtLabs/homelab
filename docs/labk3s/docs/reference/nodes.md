@@ -20,7 +20,7 @@ As of 2026-11-26 every node ran k3s `v1.37.2+k3s1` on Debian 12 (bookworm), kern
 
 ## Login
 
-SSH as `pi@<node>` over Tailscale SSH; the login shell is fish, so wrap POSIX commands in `bash -c '...'`. `group:admins` and the jumphost may log in as any user including root; `group:sre` as non-root, and as root in check mode (re-authenticate every 8 h).
+SSH as `pi@<node>` over Tailscale SSH; the login shell is fish, so wrap POSIX commands in `bash -c '...'`. `group:admins` and the jumphost may log in as any user including root; `group:sre` as any user including root, always in check mode (re-authenticate every 8 h).
 
 ## Buckle actions on the nodes
 
