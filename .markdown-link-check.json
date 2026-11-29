@@ -13,6 +13,9 @@
       "pattern": "^https?://[^/]*\\.k8s\\.specht-labs\\.de"
     },
     {
+      "pattern": "^https?://([^/]*\\.)?lab\\.specht-labs\\.de"
+    },
+    {
       "pattern": "^https?://(localhost|127\\.0\\.0\\.1|192\\.168\\.|100\\.)"
     },
     {
