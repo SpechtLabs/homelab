@@ -12,7 +12,7 @@ kubeconfig for the cluster (`KUBECONFIG=~/.kube/configs/specht-labs`, or
 | Cluster | ProxyGroup host tag | Tag for the Service | Examples |
 |---|---|---|---|
 | specht-labs | `tag:specht-labs-ingress` | `tag:k8s` | `svc:lgtm`, `svc:argocd`, `svc:backstage` in [`apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml) |
-| labk3s | `tag:labk3s-ingress` | `tag:k3s` | `svc:labk3s-argocd-api` in [`apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml), `svc:lab-argocd` (an Ingress) |
+| labk3s | `tag:labk3s-ingress` | `tag:k3s` | `svc:lab-gateway` in [`apps/envoy-gateway/cluster/labk3s/tailnet-service.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/envoy-gateway/cluster/labk3s/tailnet-service.yaml), the only one |
 
 !!! danger "Never re-create these Services"
     Don't delete or rename a Kubernetes Service or Ingress that carries

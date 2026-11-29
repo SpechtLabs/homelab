@@ -46,7 +46,7 @@ Both show `100.67.145.122`. The first is MagicDNS answering for the Service; the
 kubectl --context labk3s -n argocd get applications
 ```
 
-You'll see `1-meta-labk3s` (the root, owned by Buckle) and one Application per file in k8s-deployment's [`argo-apps/labk3s/`](https://github.com/SpechtLabs/k8s-deployment/tree/main/argo-apps/labk3s): `argocd`, `ceph-csi-rbd`, `cert-manager`, `cilium`, `coredns`, `grafana-k8s-monitoring`, `prometheus-operator-crds`, `tailscale`, `tka`. Now open the same list in a browser at <https://lab-argocd.sphinx-map.ts.net> and sign in with **Tailscale** (tsidp).
+You'll see `1-meta-labk3s` (the root, owned by Buckle) and one Application per file in k8s-deployment's [`argo-apps/labk3s/`](https://github.com/SpechtLabs/k8s-deployment/tree/main/argo-apps/labk3s): `argocd`, `ceph-csi-rbd`, `cert-manager`, `cilium`, `coredns`, `grafana-k8s-monitoring`, `prometheus-operator-crds`, `tailscale`, `tka`. Now open the same list in a browser at <https://argo.lab.specht-labs.de> and sign in with **Tailscale** (tsidp).
 
 ## 5. Find the tailnet ingress
 
@@ -55,7 +55,7 @@ kubectl --context labk3s get proxygroup
 kubectl --context labk3s -n tailscale get pods -o wide
 ```
 
-`tailnet-ingress` should be `ProxyGroupReady`, with pods `tailnet-ingress-0` and `-1` on different nodes. Those two pods serve `svc:lab-argocd`, the UI you just opened.
+`tailnet-ingress` should be `ProxyGroupReady`, with pods `tailnet-ingress-0` and `-1` on different nodes. Those two pods serve `svc:lab-gateway`, the lab Gateway in front of the UI you just opened.
 
 ## 6. Check storage
 

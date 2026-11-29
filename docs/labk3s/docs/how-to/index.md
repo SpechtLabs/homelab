@@ -2,7 +2,7 @@
 
 - [Get kubectl access](get-kubectl-access.md): the admin kubeconfig or a TKA session, and the `KUBECONFIG` trap inside k8s-deployment.
 - [Deploy or change an app](deploy-or-change-an-app.md): through k8s-deployment, because Argo CD reverts live edits.
-- [Reach the labk3s Argo CD](reach-the-labk3s-argo-cd.md): the UI at `lab-argocd` and the API Backstage uses.
+- [Reach the labk3s Argo CD](reach-the-labk3s-argo-cd.md): the UI at `argo.lab.specht-labs.de` and the API Backstage uses, both behind the lab Gateway.
 - [Respond to a labk3s alert](respond-to-a-labk3s-alert.md): one section per labk3s rule and the API availability SLO; Cilium's alerts have their own runbook.
 - [Upgrade k3s](upgrade-k3s.md): merge the renovate bump; the servers first, then the workers, one drained node at a time.
 - [Drain and reboot a node](drain-and-reboot-a-node.md): by hand, or let a Buckle rollout do it.

@@ -18,11 +18,10 @@ flowchart LR
   b1 <-->|etcd| b2
   b2 <-->|etcd| leader
   mesh["between all nine nodes:<br>udp:8472 VXLAN, tcp:4240, tcp:10250, tcp:8681"]
-  users["tailnet: admins, SREs"] -->|"*.lab.specht-labs.de, tcp:443"| gw["svc:lab-gateway<br>100.125.172.162"]
+  users["tailnet: admins, SREs,<br>Backstage on specht-labs"] -->|"*.lab.specht-labs.de, tcp:443"| gw["svc:lab-gateway<br>100.125.172.162"]
   gw --> pg["ProxyGroup tailnet-ingress"]
   pg --> envoy["Envoy Gateway, Gateway lab"]
   envoy --> argo["Argo CD<br>argo.lab.specht-labs.de"]
-  pg --> api["svc:labk3s-argocd-api (Backstage)"]
   csi["ceph-csi-rbd"] --> ceph["storagepi-ceph1..3<br>pool k3s"]
 ```
 

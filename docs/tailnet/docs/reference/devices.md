@@ -28,8 +28,8 @@ not listed here.
 | tailscale-operator-1 | 100.78.81.102 | k8s-operator | the specht-labs operator |
 | lab-tailscale-operator | 100.90.219.50 | k3s-operator | the labk3s operator |
 | specht-labs-ingress-0, -1 | 100.112.226.15, 100.68.69.67 | specht-labs-ingress | specht-labs `tailnet-ingress` ProxyGroup |
-| labk3s-ingress-0, -1 | 100.104.47.26, 100.101.54.99 | labk3s-ingress | labk3s `tailnet-ingress` ProxyGroup |
-| backstage-lab-argocd | 100.122.178.57 | backstage | Backstage's egress to `svc:labk3s-argocd-api` |
+| labk3s-ingress-0, -1 | 100.104.47.26, 100.101.54.99 | labk3s-ingress | labk3s `tailnet-ingress` ProxyGroup, serves `svc:lab-gateway` |
+| `backstage-lab-gateway` | 100.123.241.73 | backstage | Backstage's egress to `svc:lab-gateway`, for the labk3s Argo CD API (since 2026-11-29; it replaced backstage-lab-argocd, the egress to the retired `svc:labk3s-argocd-api`) |
 | monitoring-lab-lgtm-egress | 100.64.181.8 | o11y-agent | labk3s's egress to `svc:lgtm` |
 | tailscale-k3s-idp-egress | 100.105.71.45 | tsidp-client | labk3s's egress to idp (labk3s Argo CD's OIDC) |
 

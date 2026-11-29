@@ -13,7 +13,7 @@ flowchart LR
 
 ## Why one entry point
 
-Before, every app that the tailnet reached had a Tailscale Service of its own (`svc:lab-argocd` for the Argo CD UI, `svc:labk3s-argocd-api` for its API), each with a VIP, an autoApprovers entry and grants. Every new app meant a tailnet policy change, a new VIP and, for an Ingress, a certificate per Tailscale name.
+Until 2026-11-29, every app that the tailnet reached had a Tailscale Service of its own (`svc:lab-argocd` for the Argo CD UI, `svc:labk3s-argocd-api` for its API), each with a VIP, an autoApprovers entry and grants. Every new app meant a tailnet policy change, a new VIP and, for an Ingress, a certificate per Tailscale name.
 
 With one Gateway:
 
@@ -54,7 +54,7 @@ The records are public, and point at a tailnet address: only tailnet members can
 
 | Entry point | Since | Behind the Gateway |
 |---|---|---|
-| Argo CD UI, `svc:lab-argocd` (`https://lab-argocd.sphinx-map.ts.net`) | 2026-11-25 | `https://argo.lab.specht-labs.de` since 2026-11-29, as an additional URL; Dex's callback stays on the old name until tsidp's client knows the new one |
-| Argo CD API for Backstage, `svc:labk3s-argocd-api` | 2026-11-25 | not yet: Backstage reaches it from specht-labs through an egress proxy, which needs the right SNI to use the Gateway |
+| Argo CD UI, `svc:lab-argocd` (`https://lab-argocd.sphinx-map.ts.net`) | 2026-11-25 | Done 2026-11-29: the UI is `https://argo.lab.specht-labs.de`. Argo CD's `url` and Dex's callback use that name, and tsidp's client "Lab ArgoCD" lists only `https://argo.lab.specht-labs.de/api/dex/callback`. The Tailscale Ingress `argocd-server` and with it `svc:lab-argocd` were deleted (k8s-deployment `3bedd01c`), and its autoApprovers entry went (homelab `37a34b8`) |
+| Argo CD API for Backstage, `svc:labk3s-argocd-api` | 2026-11-25 | Done 2026-11-29: Backstage on specht-labs goes through its egress proxy `backstage/lab-gateway` to `svc:lab-gateway` and sends `host: argo.lab.specht-labs.de`, so the Gateway routes it by SNI and the Let's Encrypt certificate verifies (k8s-deployment `aa2280e1`). `svc:labk3s-argocd-api` and its Service `argocd/argocd-server-tailnet-svc` are retired |
 
-Once nothing uses them, the old Services go, with their autoApprovers entries and grants.
+The labk3s `tailnet-ingress` ProxyGroup (`tag:labk3s-ingress`) now serves only `svc:lab-gateway`. `argocd-server` is reached in the cluster only by the lab Gateway's Envoy: the component `argocd-labk3s` has `dependsOn: resource:lab-gateway`, and Cilium's policy follows from it.

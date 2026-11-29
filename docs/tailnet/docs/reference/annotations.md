@@ -55,8 +55,9 @@ The annotations Backstage's tailnet plugin reads
 | `loki-push`, `mimir-remote-write`, `tempo-otlp` | `svc:lgtm` | tcp:80 | | k8s-deployment `apps/{loki,mimir,tempo}/cluster/specht-labs/catalog-info.yaml` |
 | `argocd-api` | `svc:argocd` | tcp:443 | group:admins, group:sre | k8s-deployment `apps/argocd/cluster/specht-labs/catalog-info.yaml` |
 | `backstage-web` | `svc:backstage` | tcp:443 | group:admins, group:sre | k8s-deployment `apps/backstage/cluster/specht-labs/catalog-info.yaml` |
-| `argocd-labk3s-api` | `svc:labk3s-argocd-api` | tcp:443 | | k8s-deployment `apps/argocd/cluster/labk3s/catalog-info.yaml` |
-| `argocd-labk3s-web` | `svc:lab-argocd` | tcp:443 | group:admins, group:sre | same |
+| `lab-gateway-https` | `svc:lab-gateway` | tcp:443 | group:admins, group:sre | k8s-deployment `apps/envoy-gateway/cluster/labk3s/catalog-info.yaml` |
+| `argocd-labk3s-api` | `svc:lab-gateway` | tcp:443 | | k8s-deployment `apps/argocd/cluster/labk3s/catalog-info.yaml` |
+| `argocd-labk3s-web` | `svc:lab-gateway` | tcp:443 | group:admins, group:sre | same |
 
 Components with `tailnet-src`: in homelab `alloy`, `buckle-agent` and
 `nut-client` (`tag:buckle-agent`), `o11y-collector` (`tag:o11y-collector`),

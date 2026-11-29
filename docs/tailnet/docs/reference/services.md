@@ -18,8 +18,7 @@ exists, whichever host serves it.
 | `svc:lgtm` | 100.102.186.94 | specht-labs `tailnet-ingress` (specht-labs-ingress-0/1) | tcp:80 | `tag:buckle-agent`, `tag:o11y-agent`, `tag:o11y-collector`, `tag:smarthome` |
 | `svc:argocd` | 100.93.249.30 | specht-labs `tailnet-ingress` | tcp:443 (TLS passthrough) | `group:sre` |
 | `svc:backstage` | 100.93.117.9 | specht-labs `tailnet-ingress` | tcp:443 | `group:sre` |
-| `svc:labk3s-argocd-api` | 100.126.137.0 | labk3s `tailnet-ingress` (labk3s-ingress-0/1) | tcp:443 | `tag:backstage` |
-| `svc:lab-argocd` | 100.112.213.104 | labk3s `tailnet-ingress` (an Ingress, Tailscale terminates TLS) | tcp:443 | `group:sre` |
+| `svc:lab-gateway` | 100.125.172.162 | labk3s `tailnet-ingress` (labk3s-ingress-0/1) | tcp:443 (the lab Gateway's Envoy; `*.lab.specht-labs.de` points here) | `group:sre`, `tag:backstage` |
 
 ## Where each one is defined
 
@@ -31,7 +30,7 @@ exists, whichever host serves it.
 | `svc:hass` | admin console | `approve-hass`: `tag:hass-server` | the Home Assistant Tailscale add-on | `api:home-assistant-api` ([`catalog/home-assistant.yaml`](https://github.com/SpechtLabs/homelab/blob/main/catalog/home-assistant.yaml)) |
 | `svc:labk3s` | admin console | `approve-labk3s`: `tag:k3s-server` | [`modules/k3s-server`](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) on each server; `k3s-svc` advertises it once the local `/readyz` is ok and drains it when k3s stops | `api:labk3s-kubernetes-api` |
 | `svc:lgtm`, `svc:argocd`, `svc:backstage` | the operator, from the Kubernetes Service | `approve-specht-labs-ingress`: `tag:specht-labs-ingress` | [`tailnet-services.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml) | `api:loki-push`, `mimir-remote-write`, `tempo-otlp`, `argocd-api`, `backstage-web` |
-| `svc:labk3s-argocd-api`, `svc:lab-argocd` | the operator | `approve-labk3s-ingress`: `tag:labk3s-ingress` | [`argocd-api-tailnet.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml), the `argocd-server` Ingress | `api:argocd-labk3s-api`, `api:argocd-labk3s-web` |
+| `svc:lab-gateway` | the operator, from the Kubernetes Service | `approve-labk3s-ingress`: `tag:labk3s-ingress` | [`tailnet-service.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/envoy-gateway/cluster/labk3s/tailnet-service.yaml) | `api:lab-gateway-https`, `api:argocd-labk3s-api`, `api:argocd-labk3s-web` |
 
 Auto approvers are in [`tailscale/policy/auto-approvers.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/auto-approvers.yaml).
 
@@ -53,5 +52,8 @@ Auto approvers are in [`tailscale/policy/auto-approvers.yaml`](https://github.co
   refuses new ones. On a server,
   `tailscale debug prefs | grep -A3 AdvertiseServices` lists `svc:labk3s`
   while it's advertised.
+- `svc:lab-argocd` and `svc:labk3s-argocd-api`, the labk3s Argo CD's UI and
+  API, were retired on 2026-11-29. Both are behind `svc:lab-gateway` now, at
+  `https://argo.lab.specht-labs.de`.
 - The specht-labs Services map only the VIP's IPv4 address (the cluster is
   IPv4-only), so their DNS records are A records only.

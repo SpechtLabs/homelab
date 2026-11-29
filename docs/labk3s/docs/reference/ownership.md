@@ -21,7 +21,7 @@ Every Application below lives in `argo-apps/labk3s/<name>.yaml`, renders `apps/<
 
 | Application | Namespace | What |
 |---|---|---|
-| `argocd` | `argocd` | Argo CD itself (chart `argo-cd` 10.20.0), Dex to tsidp, the `lab-argocd` Ingress and `argocd-server-tailnet-svc` |
+| `argocd` | `argocd` | Argo CD itself (chart `argo-cd` 10.20.0), Dex to tsidp, the TLSRoute for `argo.lab.specht-labs.de` on the lab Gateway and its Let's Encrypt certificate (`argocd-server-tls`) |
 | `cilium` | `kube-system` | Cilium 1.20.5, the CNI ([Cilium as the CNI](../explanation/cilium.md)); `argocd-seed` applies it first on a fresh cluster |
 | `ceph-csi-rbd` | `ceph-csi-rbd` | ceph-csi 3.18.2, StorageClass `ceph-rbd` (pool `k3s`, `client.k3s`) |
 | `cert-manager` | `cert-manager` | cert-manager |

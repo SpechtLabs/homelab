@@ -65,7 +65,7 @@ Without any snapshot, labk3s is a new cluster with the same name. The first serv
     - **The workers.** They hold the old cluster's CA and node credentials under `/var/lib/rancher/k3s/agent`. Whether they rejoin with the same `K3S_TOKEN` or need a [reset](reset-k3s.md) first isn't known.
     - **TKA.** `caData` in [`tka-config.patch.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/tka/cluster/labk3s/tka-config.patch.yaml) is the old cluster's CA (`k3s-server-ca@1730506209`); put the new one there. The `apiEndpoint`, `svc:labk3s`, stays.
     - **Backstage's Argo CD cards.** The labk3s `backstage` account's token (`ARGOCD_LABK3S_TOKEN`, `apps/backstage/cluster/specht-labs/argocd.secret.yaml` in k8s-deployment) belongs to the old Argo CD.
-    - **The Tailscale operator's devices.** Its proxies' state lived in Secrets in the old cluster. New proxies join as new devices; whether `svc:lab-argocd` and `svc:labk3s-argocd-api` keep their VIPs isn't known.
+    - **The Tailscale operator's devices.** Its proxies' state lived in Secrets in the old cluster. New proxies join as new devices; whether `svc:lab-gateway` keeps its VIP isn't known. If it doesn't, the `*.lab.specht-labs.de` records must follow: the VIP is pinned in `external-dns.kubernetes.io/target` on `envoy-gateway-system/lab-gateway-tailnet`.
     - **Volumes.** The RBD images stay in Ceph's `k3s` pool, but the PV objects that pointed at them are gone, and `ceph-rbd` has `reclaimPolicy: Delete`.
     - **Your admin kubeconfig.** A new datastore means a new CA and new client certificates ([Get kubectl access](get-kubectl-access.md)).
 

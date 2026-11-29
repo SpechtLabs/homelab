@@ -61,6 +61,16 @@ device destination, `tag:k3s-server` to `tag:k3s-server` on tcp:2379 and
 2380, carries etcd between the servers (`api:labk3s-etcd`), and
 `test-labk3s` denies those ports to `tag:k3s-node`.
 
+**2026-11-29, evening.** labk3s gets one entry point for its apps,
+`svc:lab-gateway` (Envoy Gateway, `*.lab.specht-labs.de`), served by its
+`tailnet-ingress` ProxyGroup (9ced868). The labk3s Argo CD moves behind it,
+to `https://argo.lab.specht-labs.de`: `svc:lab-argocd` is deleted
+(k8s-deployment 3bedd01c) and its autoApprovers entry goes (37a34b8,
+20:58). Backstage reaches the Argo CD API through a new egress proxy to
+`svc:lab-gateway` (k8s-deployment aa2280e1), and `svc:labk3s-argocd-api`
+is retired. `group:admins`, `group:sre` and `tag:backstage` get tcp:443 to
+`svc:lab-gateway`; the ProxyGroup serves nothing else.
+
 ## Retired tags
 
 | Tag | Retired | Notes |

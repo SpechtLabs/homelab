@@ -87,7 +87,7 @@ A PVC that isn't on `ceph-rbd` has under 10 % free. Those are `local-path` volum
 
 An Application has been Degraded, Missing or Unknown for 30 minutes.
 
-1. Open it at <https://lab-argocd.sphinx-map.ts.net> ([Reach the labk3s Argo CD](reach-the-labk3s-argo-cd.md)); the resource tree marks the unhealthy resource.
+1. Open it at <https://argo.lab.specht-labs.de> ([Reach the labk3s Argo CD](reach-the-labk3s-argo-cd.md)); the resource tree marks the unhealthy resource.
 2. Or from the shell: `kubectl --context labk3s -n argocd get application <name> -o yaml` and look at `.status.resources` for the one that isn't `Healthy`.
 3. Fix it in git; a live edit gets reverted.
 

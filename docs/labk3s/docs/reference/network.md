@@ -7,13 +7,11 @@ The tailnet is `sphinx-map.ts.net`. Grants live in [`tailscale/policy.hujson`](h
 | Service | Name | VIP (2026-11-26) | Ports | Served by | Who may reach it |
 |---|---|---|---|---|---|
 | `svc:labk3s` | `labk3s.sphinx-map.ts.net` | 100.67.145.122 | tcp:6443 (passed through, k3s terminates TLS) | each k3s server: `clusterpi-leader`, `blade-pi1`, `blade-pi2` (`tailscale serve`, task `svc-k3s` in `modules/k3s-server`) | `group:admins`, `group:sre`, `tag:o11y-collector` (isa's probe), `tag:k3s-node` |
-| `svc:lab-gateway` | `*.lab.specht-labs.de`, `lab.specht-labs.de` (Cloudflare A records), `lab-gateway.sphinx-map.ts.net` | 100.125.172.162 | tcp:443 (Envoy terminates TLS with the wildcard certificate, or passes it through by SNI) | ProxyGroup `tailnet-ingress` (Service `envoy-gateway-system/lab-gateway-tailnet`) | `group:admins`, `group:sre` |
-| `svc:lab-argocd` | `lab-argocd.sphinx-map.ts.net` | 100.112.213.104 | tcp:443 (Tailscale terminates TLS) | ProxyGroup `tailnet-ingress` (Ingress `argocd/argocd-server`) | `group:admins`, `group:sre` |
-| `svc:labk3s-argocd-api` | `labk3s-argocd-api.sphinx-map.ts.net` | 100.126.137.0 | tcp:443 (argocd-server terminates TLS) | ProxyGroup `tailnet-ingress` (Service `argocd/argocd-server-tailnet-svc`) | `tag:backstage` |
+| `svc:lab-gateway` | `*.lab.specht-labs.de`, `lab.specht-labs.de` (Cloudflare A records), `lab-gateway.sphinx-map.ts.net` | 100.125.172.162 | tcp:443 (Envoy terminates TLS with the wildcard certificate, or passes it through by SNI) | ProxyGroup `tailnet-ingress` (Service `envoy-gateway-system/lab-gateway-tailnet`) | `group:admins`, `group:sre`, `tag:backstage` (Backstage on specht-labs, for the Argo CD API) |
 
 Admins also have a grant to `*` on every port, so they reach all of these and the nodes directly.
 
-`svc:labk3s`'s VIP is also the API's `advertise-address` (`k3s_service_ip`) on every server, so the in-cluster `kubernetes` endpoint is `100.67.145.122:6443`, and agents and pods reach whichever server Tailscale picks. Each Service has one autoApprover: `tag:k3s-server` for `svc:labk3s`, `tag:labk3s-ingress` for the other two. Every server carries `tag:k3s-server`, so every server is one of `svc:labk3s`'s hosts.
+`svc:labk3s`'s VIP is also the API's `advertise-address` (`k3s_service_ip`) on every server, so the in-cluster `kubernetes` endpoint is `100.67.145.122:6443`, and agents and pods reach whichever server Tailscale picks. Each Service has one autoApprover: `tag:k3s-server` for `svc:labk3s`, `tag:labk3s-ingress` for `svc:lab-gateway`. Every server carries `tag:k3s-server`, so every server is one of `svc:labk3s`'s hosts.
 
 Tailscale doesn't health-check a Service's hosts. So each server's `k3s.service` drains it from `svc:labk3s` before k3s stops and after it dies, and advertises it again once its local `/readyz` says `ok` (`/usr/local/sbin/k3s-svc`, [k3s configuration](k3s-configuration.md#files-and-units)). A drained host keeps the connections it has and gets no new ones.
 
@@ -47,7 +45,7 @@ Policy tests accept `tag:k3s-server` to `tag:k3s-server:2379` and `:2380`, and d
 
 | Device | Tag | What for |
 |---|---|---|
-| `labk3s-ingress-0`, `labk3s-ingress-1` | `tag:labk3s-ingress` | the ProxyGroup replicas |
+| `labk3s-ingress-0`, `labk3s-ingress-1` | `tag:labk3s-ingress` | the ProxyGroup replicas; they serve only `svc:lab-gateway` |
 | `lab-tailscale-operator` | `tag:k3s-operator` | the Tailscale operator |
 | `lab-tka` | `tag:tka` | TKA on tcp:8123; admins get `cluster-admin` for 1 h through the capability grant `specht-labs.de/cap/tka` |
 | `tailscale-k3s-idp-egress` | `tag:tsidp-client` | egress to tsidp (`idp.sphinx-map.ts.net`) for Argo CD's Dex |

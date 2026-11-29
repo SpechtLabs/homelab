@@ -33,7 +33,7 @@ Persistent volumes come from `ceph-rbd`, the cluster's default class, so a PVC n
 KUBECONFIG=~/.kube/configs/labk3s kubectl --context labk3s -n argocd get applications
 ```
 
-Run it from outside the k8s-deployment checkout ([why](get-kubectl-access.md#the-kubeconfig-trap)). Your app should reach `Synced` and `Healthy` within a few minutes. The Argo CD UI at <https://lab-argocd.sphinx-map.ts.net> shows the diff and sync errors.
+Run it from outside the k8s-deployment checkout ([why](get-kubectl-access.md#the-kubeconfig-trap)). Your app should reach `Synced` and `Healthy` within a few minutes. The Argo CD UI at <https://argo.lab.specht-labs.de> shows the diff and sync errors.
 
 ## If it didn't
 

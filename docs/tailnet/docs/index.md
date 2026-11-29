@@ -29,7 +29,7 @@ flowchart LR
 | Part | What it is | Where it lives |
 |---|---|---|
 | The policy | grants, SSH rules, tags, auto approvers, tests | rendered into `tailscale/policy.hujson`; source in [`tailscale/policy/`](https://github.com/SpechtLabs/homelab/tree/main/tailscale/policy) and the catalog's annotations |
-| Tailscale Services | `svc:buckle`, `svc:nas`, `svc:labk3s`, `svc:lgtm` and nine more | definitions in the admin console; served by hosts and by the clusters' `tailnet-ingress` ProxyGroups |
+| Tailscale Services | `svc:buckle`, `svc:nas`, `svc:labk3s`, `svc:lgtm` and eight more | definitions in the admin console; served by hosts and by the clusters' `tailnet-ingress` ProxyGroups |
 | tsidp | the tailnet's OIDC provider, device `idp` on isa, public through Funnel | [`modules/tsidp`](https://github.com/SpechtLabs/homelab/tree/main/modules/tsidp) |
 | TKA | cluster sign-in for both clusters (devices `tka`, `lab-tka`) | SpechtLabs/k8s-deployment `apps/tka` |
 | The jumphost | a Pi 5 allowed to open Tailscale SSH sessions to the rest | `tag:jumphost` |
