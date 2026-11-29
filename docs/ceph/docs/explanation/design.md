@@ -41,7 +41,9 @@ flowchart LR
   csi -- "1. cluster map, auth (client.k3s)" --> mon
   csi -- "2. reads and writes, to each OSD directly" --> osd
   osd <-- "replication between hosts" --> osd
-``` So the Ceph grants are among the few left that name tags as destinations: `tag:ceph` for the hosts, with `tag:ceph-client` as the client attribute.
+```
+
+So the Ceph grants are among the few left that name tags as destinations: `tag:ceph` for the hosts, with `tag:ceph-client` as the client attribute.
 
 The ports have one wrinkle. OSDs and the mgr bind anywhere in 6800-7568 (`ms_bind_port_max`), and RGW's 7480 sits inside that range. RGW has no tailnet consumer, so the grants split the range (6800-7479, 7481-7568) and the policy tests deny 7480, 8443 and 9283 to clients explicitly.
 
