@@ -287,7 +287,7 @@ metadata:
   name: tag-labk3s-ingress
   title: labk3s tailnet ingress
   description: >-
-    The tailnet-ingress ProxyGroup on labk3s: hosts svc:labk3s-argocd-api and svc:lab-argocd. The operator owns it too: it mints the proxies' keys.
+    The tailnet-ingress ProxyGroup on labk3s: hosts svc:lab-gateway, the lab Gateway (*.lab.specht-labs.de). The operator owns it too: it mints the proxies' keys.
 spec:
   type: tag
   target: tailscale:sphinx-map

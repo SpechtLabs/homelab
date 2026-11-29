@@ -115,10 +115,10 @@ metadata:
   title: The labk3s ingress serves the lab Gateway
   description: >-
     svc:lab-gateway, the lab Gateway's Envoy for *.lab.specht-labs.de
-    (k8s-deployment apps/envoy-gateway/cluster/labk3s, tcp:443). The Argo CD
-    API's own Service (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml)
-    stays until Backstage's path through the Gateway is verified. The UI's
-    svc:lab-argocd went on 2026-11-29 (https://argo.lab.specht-labs.de).
+    (k8s-deployment apps/envoy-gateway/cluster/labk3s, tcp:443): labk3s's one
+    entry point. The labk3s Argo CD's own Services (svc:lab-argocd for the UI,
+    svc:labk3s-argocd-api for Backstage) went on 2026-11-29; both are behind
+    the Gateway at https://argo.lab.specht-labs.de.
 spec:
   type: autoApprovers
   target: tailscale:sphinx-map
@@ -127,4 +127,3 @@ spec:
   appliesTo: [component:argocd-labk3s, resource:lab-gateway]
   services:
     svc:lab-gateway: [tag:labk3s-ingress]
-    svc:labk3s-argocd-api: [tag:labk3s-ingress]
