@@ -1,4 +1,4 @@
-// Homelab tailnet (sphinx-map.ts.net). Rendered by Backstage from 63 Tailscale
+// Homelab tailnet (sphinx-map.ts.net). Rendered by Backstage from 66 Tailscale
 // entities and the catalog's users and groups; change those, not this file.
 // https://backstage.k8s.specht-labs.de/catalog/default/tailscale/sphinx-map
 {
@@ -14,7 +14,6 @@
 		],
 		// Tailnet SREs
 		"group:sre": [
-			"cedi@github",
 			"heiko.borchers@gmail.com",
 		],
 		// Synology users
@@ -220,20 +219,16 @@
 			"dst":    ["autogroup:self"],
 			"users":  ["root"],
 		},
-		// SREs SSH to Ceph, the compute blades and labk3s
-		{
-			"action": "accept",
-			"src":    ["group:sre"],
-			"dst":    ["tag:ceph", "tag:compute-blade", "tag:k3s-node"],
-			"users":  ["autogroup:nonroot"],
-		},
-		// SREs are root on Ceph, the compute blades and labk3s in check mode
+		// SREs SSH to the infra hosts in check mode
+		// The Ceph hosts, the compute blades, the labk3s nodes and every Buckle host
+		// (isa, nuc, timepi, the jumphost, meet), as any user including root, always
+		// after a fresh sign-in, at most every 8 hours. Not the Home Assistant boxes.
 		{
 			"action":      "check",
 			"checkPeriod": "8h",
 			"src":         ["group:sre"],
-			"dst":         ["tag:ceph", "tag:compute-blade", "tag:k3s-node"],
-			"users":       ["root"],
+			"dst":         ["tag:ceph", "tag:compute-blade", "tag:k3s-node", "tag:buckle-agent"],
+			"users":       ["autogroup:nonroot", "root"],
 		},
 	],
 
@@ -249,6 +244,23 @@
 		// hour at a time. Both instances (tka, lab-tka) listen on tcp:8123.
 		{
 			"src": ["group:admins"],
+			"dst": ["tag:tka"],
+			"ip": ["tcp:8123"],
+			"app": {
+				"specht-labs.de/cap/tka": [
+					{
+						"role":   "cluster-admin",
+						"period": "1h",
+					},
+				],
+			},
+		},
+		// SREs get cluster-admin through TKA
+		// group:sre sign in to both clusters through TKA as cluster-admin, for an hour
+		// at a time, like admins. lab-tka's kubeconfig points at svc:labk3s, which
+		// api:labk3s-kubernetes-api opens to group:sre.
+		{
+			"src": ["group:sre"],
 			"dst": ["tag:tka"],
 			"ip": ["tcp:8123"],
 			"app": {
@@ -281,7 +293,27 @@
 				],
 			},
 		},
-		// SREs sign in to Argo CD through tsidp
+		// Admins are Argo CD admins
+		// group:admins get groups ["argocd-admins"] in their tsidp tokens; both Argo
+		// CDs' policy.csv map it to role:org-admin.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:tsidp"],
+			"ip": ["tcp:443"],
+			"app": {
+				"tailscale.com/cap/tsidp": [
+					{
+						"extraClaims": {
+							"groups": ["argocd-admins"],
+						},
+						"includeInUserInfo": true,
+					},
+				],
+			},
+		},
+		// SREs sign in to Argo CD through tsidp, read only
+		// group:sre get groups ["argocd-viewers"] in their tsidp tokens; both Argo CDs'
+		// policy.csv map it to role:readonly.
 		{
 			"src": ["group:sre"],
 			"dst": ["tag:tsidp"],
@@ -291,6 +323,31 @@
 					{
 						"users":     ["group:sre"],
 						"resources": ["argocd"],
+					},
+					{
+						"extraClaims": {
+							"groups": ["argocd-viewers"],
+						},
+						"includeInUserInfo": true,
+					},
+				],
+			},
+		},
+		// SREs read Buckle
+		// group:sre get groups ["buckle-readers"] in their tsidp tokens, which Buckle's
+		// user_acl lets read and its admin_acl doesn't: they see the fleet, but don't
+		// approve, roll back or manage hosts.
+		{
+			"src": ["group:sre"],
+			"dst": ["tag:tsidp"],
+			"ip": ["tcp:443"],
+			"app": {
+				"tailscale.com/cap/tsidp": [
+					{
+						"extraClaims": {
+							"groups": ["buckle-readers"],
+						},
+						"includeInUserInfo": true,
 					},
 				],
 			},
@@ -308,6 +365,25 @@
 					{
 						"extraClaims": {
 							"groups": ["grafana-admins"],
+						},
+						"includeInUserInfo": true,
+					},
+				],
+			},
+		},
+		// SREs are Grafana viewers
+		// group:sre get groups ["grafana-viewers"] in their tsidp tokens; Grafana maps
+		// it to its Viewer role, read only. A member of both group:admins and group:sre
+		// carries grafana-admins too, and Grafana checks that first.
+		{
+			"src": ["group:sre"],
+			"dst": ["tag:tsidp"],
+			"ip": ["tcp:443"],
+			"app": {
+				"tailscale.com/cap/tsidp": [
+					{
+						"extraClaims": {
+							"groups": ["grafana-viewers"],
 						},
 						"includeInUserInfo": true,
 					},
@@ -362,16 +438,16 @@
 			},
 		},
 		// From the catalog: argocd-api
-		// Used by group:admins (tailnet-allow).
+		// Used by group:admins, group:sre (tailnet-allow).
 		{
-			"src": ["group:admins"],
+			"src": ["group:admins", "group:sre"],
 			"dst": ["svc:argocd"],
 			"ip":  ["tcp:443"],
 		},
 		// From the catalog: backstage-web
-		// Used by group:admins (tailnet-allow).
+		// Used by group:admins, group:sre (tailnet-allow).
 		{
-			"src": ["group:admins"],
+			"src": ["group:admins", "group:sre"],
 			"dst": ["svc:backstage"],
 			"ip":  ["tcp:443"],
 		},
@@ -404,10 +480,10 @@
 			"ip":  ["tcp:443"],
 		},
 		// From the catalog: labk3s-kubernetes-api
-		// Consumed by k3s-agent, k3s-server, o11y-collector. Used by group:admins
-		// (tailnet-allow).
+		// Consumed by k3s-agent, k3s-server, o11y-collector. Used by group:admins,
+		// group:sre (tailnet-allow).
 		{
-			"src": ["group:admins", "tag:k3s-node", "tag:o11y-collector"],
+			"src": ["group:admins", "group:sre", "tag:k3s-node", "tag:o11y-collector"],
 			"dst": ["svc:labk3s"],
 			"ip":  ["tcp:6443"],
 		},
