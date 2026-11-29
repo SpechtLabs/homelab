@@ -15,6 +15,7 @@
 		// Tailnet SREs
 		"group:sre": [
 			"cedi@github",
+			"heiko.borchers@gmail.com",
 		],
 		// Synology users
 		"group:synology-users": [
@@ -56,7 +57,7 @@
 		// The labk3s nodes, where ceph-csi maps RBD volumes.
 		"tag:ceph-client": ["group:admins"],
 		// Compute blades
-		// blade-pi1..4.
+		// blade-pi1..4 (also labk3s nodes, with tag:k3s-node).
 		"tag:compute-blade": ["group:admins"],
 		// Home Assistant at home
 		// hass-elbschloss: hosts svc:hass. Its own tag because tag:smarthome is on
@@ -69,12 +70,14 @@
 		// Services the labk3s operator exposes
 		"tag:k3s": ["tag:k3s-operator"],
 		// labk3s nodes
-		// clusterpi-leader and clusterpi-worker1..4: k3s runs over the tailnet.
+		// clusterpi-leader, clusterpi-worker1..4 and blade-pi1..4: k3s runs over the
+		// tailnet.
 		"tag:k3s-node": ["group:admins"],
 		// Tailscale operator on labk3s
 		"tag:k3s-operator": ["group:admins"],
 		// labk3s's k3s server
-		// clusterpi-leader: hosts svc:labk3s.
+		// The k3s servers clusterpi-leader, blade-pi1 and blade-pi2: each hosts
+		// svc:labk3s and runs an etcd member.
 		"tag:k3s-server": ["group:admins"],
 		// Services the specht-labs operator exposes
 		"tag:k8s": ["tag:k8s-operator"],
@@ -577,7 +580,9 @@
 			"accept": ["tag:ceph:3300", "tag:ceph:6789", "tag:ceph:6800", "tag:ceph:7568"],
 			"deny":   ["tag:ceph:2222", "tag:ceph:8443", "tag:ceph:7480", "tag:ceph:9283"],
 		},
-		// The compute blades are neither Ceph clients nor labk3s nodes
+		// tag:compute-blade alone reaches neither Ceph nor labk3s
+		// The blades are labk3s nodes through tag:k3s-node and tag:ceph-client; the
+		// blade tag itself grants none of that.
 		{
 			"src":   "tag:compute-blade",
 			"proto": "tcp",
