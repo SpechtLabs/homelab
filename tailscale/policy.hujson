@@ -494,6 +494,13 @@
 				"udp:8472",
 			],
 		},
+		// From the catalog: labk3s-etcd
+		// Consumed by k3s-etcd.
+		{
+			"src": ["tag:k3s-server"],
+			"dst": ["tag:k3s-server"],
+			"ip":  ["tcp:2379", "tcp:2380"],
+		},
 		// From the catalog: tsidp-oidc
 		// Consumed by argocd, argocd-labk3s, backstage, buckle-server, synology-dsm.
 		// Used by autogroup:member (tailnet-allow).
@@ -587,7 +594,12 @@
 				"tag:k3s-node:9962",
 				"tag:k3s-node:9965",
 			],
-			"deny":   ["tag:k3s-server:6443"],
+			"deny":   ["tag:k3s-server:6443", "tag:k3s-server:2379", "tag:k3s-server:2380"],
+		},
+		{
+			"src":    "tag:k3s-server",
+			"proto":  "tcp",
+			"accept": ["tag:k3s-server:2379", "tag:k3s-server:2380"],
 		},
 		// The NAS only through its Services
 		// Synology users get DSM and Drive only through svc:nas and Home Assistant not
