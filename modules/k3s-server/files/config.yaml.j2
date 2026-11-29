@@ -24,6 +24,12 @@ advertise-address: {{ vars.k3s_service_ip }}
 # not k3s's flannel. Server-wide: agents take it from the server. k3s still
 # hands each node its podCIDR, and its kube-proxy stays.
 flannel-backend: none
+# The apiserver reaches the kubelets (logs, exec, port-forward, metrics)
+# directly on tcp:10250 (api:labk3s-node-mesh), not through k3s's agent
+# tunnels. Each agent opens its tunnel to the servers it knows, and it knows
+# only svc:labk3s: with three servers, an apiserver got 502 for every node
+# whose agent tunnelled to another one.
+egress-selector-mode: disabled
 tls-san:
   - {{ vars.k3s_service }}.{{ vars.tailnet }}
 {%- if vars.k3s_disable %}
