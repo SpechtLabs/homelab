@@ -401,10 +401,16 @@
 			"ip":  ["tcp:443"],
 		},
 		// From the catalog: labk3s-kubernetes-api
-		// Consumed by k3s-agent, k3s-server, o11y-collector. Used by group:admins
-		// (tailnet-allow).
+		// Consumed by ceph-csi-rbd, grafana-k8s-monitoring-labk3s, k3s-agent,
+		// k3s-server, o11y-collector. Used by group:admins (tailnet-allow).
 		{
-			"src": ["group:admins", "tag:k3s-node", "tag:o11y-collector"],
+			"src": [
+				"group:admins",
+				"tag:ceph-client",
+				"tag:k3s-node",
+				"tag:o11y-agent",
+				"tag:o11y-collector",
+			],
 			"dst": ["svc:labk3s"],
 			"ip":  ["tcp:6443"],
 		},
@@ -484,7 +490,15 @@
 		{
 			"src": ["tag:k3s-node"],
 			"dst": ["tag:k3s-node"],
-			"ip":  ["tcp:4240", "tcp:8681", "tcp:10250", "udp:8472"],
+			"ip": [
+				"tcp:4240",
+				"tcp:8681",
+				"tcp:9962",
+				"tcp:9963",
+				"tcp:9965",
+				"tcp:10250",
+				"udp:8472",
+			],
 		},
 		// From the catalog: tsidp-oidc
 		// Consumed by argocd, argocd-labk3s, backstage, buckle-server, synology-dsm.
@@ -572,7 +586,13 @@
 		{
 			"src":    "tag:k3s-node",
 			"proto":  "tcp",
-			"accept": ["tag:k3s-node:10250", "tag:k3s-node:8681", "tag:k3s-node:4240"],
+			"accept": [
+				"tag:k3s-node:10250",
+				"tag:k3s-node:8681",
+				"tag:k3s-node:4240",
+				"tag:k3s-node:9962",
+				"tag:k3s-node:9965",
+			],
 			"deny":   ["tag:k3s-server:6443"],
 		},
 		// The NAS only through its Services
