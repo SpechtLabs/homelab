@@ -96,7 +96,7 @@ Envoy needs a 48-bit address space and the Pi 4/CM4 kernel has 39 bits, so Ciliu
 | 19:17 | homelab `9b869ec` | k3s's packaged Gateway API CRDs disabled: their admission policy refused Envoy Gateway's experimental channel |
 | 19:42 | k8s-deployment `fce833f6` | external-dns filters on the zone; `*.lab.specht-labs.de` points at `svc:lab-gateway` |
 | 19:50 | k8s-deployment `5d27d32d` | the labk3s Argo CD at `https://argo.lab.specht-labs.de`, TLS passthrough with a Let's Encrypt certificate |
-| 19:52 | k8s-deployment `826ba83f` | labk3s's network policy renders `toFQDNs` (`l7Proxy: true`) |
+| 19:52 | k8s-deployment `826ba83f` | labk3s's network policy set to render `toFQDNs` (`l7Proxy: true`) |
 | 19:52 | k8s-deployment `750b2c0a` | Argo CD's `url` and Dex's callback move to `argo.lab.specht-labs.de`, after tsidp's client "Lab ArgoCD" learned the new callback |
 | 19:54 | k8s-deployment `3bedd01c` | login through tsidp works on the new name; the Tailscale Ingress `argocd-server` goes, and `svc:lab-argocd` with it |
 | 19:56 | k8s-deployment `aa2280e1` | Backstage reaches the labk3s Argo CD API through a new egress proxy to `svc:lab-gateway` (`host: argo.lab.specht-labs.de`, `secure: true`) |
@@ -104,3 +104,5 @@ Envoy needs a 48-bit address space and the Pi 4/CM4 kernel has 39 bits, so Ciliu
 | 20:25 | k8s-deployment `a4948131` | `svc:labk3s-argocd-api` (Service `argocd-server-tailnet-svc`) is retired, after Backstage's Argo CD cards loaded through the Gateway; the `tailnet-ingress` ProxyGroup serves only `svc:lab-gateway` |
 
 Why one entry point and how it's built: [The lab Gateway](lab-gateway.md). The kernel: [The 48-bit kernel](kernel-va48.md).
+
+**The DNS proxy outage.** The `toFQDNs` render applied at 20:27 sent every pod's DNS through Cilium's DNS proxy, which got no answers back: DNS was down in labk3s from 20:27 to 20:39, Argo CD included. Both commits were reverted and the old policies applied by hand ([Cilium as the CNI](cilium.md#dns-proxy-outage)). labk3s's policy stays at `l7Proxy: false`; Cilium's L7 proxy itself stays on.

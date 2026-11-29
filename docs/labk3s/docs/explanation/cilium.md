@@ -12,7 +12,7 @@ Its L7 proxy needed more. Envoy's allocator, tcmalloc, needs a 48-bit virtual ad
 
 `l7Proxy: true` and `envoy.enabled: true`: `cilium-envoy` runs as a DaemonSet on every node (its metrics on hostNetwork :9964, scraped over the tailnet). What it brings:
 
-- **DNS-aware policies.** The network policy renders an `fqdn:` destination (Cloudflare's API, Let's Encrypt, the Helm chart repositories) as a `toFQDNs` rule, and every pod's DNS goes through Cilium's DNS proxy so it can learn the addresses. Before, those destinations were `entity:world` on the same ports.
+- **DNS-aware policies, in principle.** With the proxy, the network policy can render an `fqdn:` destination (Cloudflare's API, Let's Encrypt, the Helm chart repositories) as a `toFQDNs` rule, with every pod's DNS going through Cilium's DNS proxy. On labk3s that broke DNS for the whole cluster on 2026-11-29 (below), so its policy still renders `fqdn:` destinations as `entity:world` on their ports (`l7Proxy: false` in the policy definition, which is separate from the Helm value).
 - **HTTP-aware policies**, should a rule need one.
 - **Hubble's HTTP metrics** for traffic the proxy sees.
 
@@ -44,7 +44,15 @@ Envoy Gateway's Envoy (the [lab Gateway](lab-gateway.md)) is a separate deployme
 
 Metrics are on as on specht-labs: agent, operator and Hubble, each with a ServiceMonitor that Alloy reads, so the shared Cilium dashboards and alerts cover labk3s too. The ServiceMonitor CRDs come from the `prometheus-operator-crds` Application; no Prometheus Operator runs. Alloy scrapes the agents on the nodes' tailnet addresses, so tcp 9962, 9963 and 9965 are in the node mesh.
 
-Network policy for both clusters comes from the Backstage catalog through the Cilium plugin, rolled out in audit mode before anything is denied (labk3s's since 2026-11-29). How that works, how to allow a flow, and the runbook for Cilium's alerts are in the [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/). labk3s's policy rendered FQDN destinations as the world until its L7 proxy was on; since the evening of 2026-11-29 (k8s-deployment `826ba83f`, `l7Proxy: true` in its policy definition) they are `toFQDNs` rules as on specht-labs. The page [labk3s: a policy without an L7 proxy](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/explanation/labk3s-without-an-l7-proxy/) describes the time before.
+Network policy for both clusters comes from the Backstage catalog through the Cilium plugin, rolled out in audit mode before anything is denied (labk3s's since 2026-11-29). How that works, how to allow a flow, and the runbook for Cilium's alerts are in the [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/). labk3s's policy renders FQDN destinations as the world ([labk3s: a policy without an L7 proxy](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/explanation/labk3s-without-an-l7-proxy/)).
+
+## The DNS outage of 2026-11-29 {#dns-proxy-outage}
+
+With the L7 proxy running, the policy definition was switched to `l7Proxy: true` (k8s-deployment `826ba83f`) and the render applied at 20:27 UTC (#1995): `default-deny` sent every pod's DNS through Cilium's DNS proxy (`rules.dns`, `matchPattern: "*"`), even in audit mode. Hubble showed the queries reaching the proxy (`to-proxy FORWARDED`) and nothing after: no answer came back, and every lookup in the cluster timed out, `kubernetes.default` included. Argo CD's repo server couldn't resolve anything either, so Argo couldn't sync the fix.
+
+Recovery, 20:35 to 20:40: both commits reverted on main (`113c1204`, `c1a48230`), the reverted policies applied by hand (`kustomize build apps/cilium-network-policies/cluster/labk3s | kubectl apply --server-side --field-manager=argocd-controller --force-conflicts`), and in parallel the Cilium docs' break-glass (the two Argo apps' sync paused, `default-deny` deleted). DNS answered again from 20:39.
+
+Not the kernel: the stock Pi 5 kernel on `clusterpi-leader` failed the same way, and both kernels have the TPROXY and socket-match modules loaded. Open: why the proxy's upstream answers don't come back on this cluster (transparent mode with k3s's kube-proxy is the first suspect). Until that is understood on a single test policy, labk3s's policy stays at `l7Proxy: false`.
 
 ## Bootstrapping a new cluster
 

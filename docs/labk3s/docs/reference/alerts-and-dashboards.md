@@ -54,7 +54,7 @@ What to do: [Respond to a labk3s alert](../how-to/respond-to-a-labk3s-alert.md),
 
 ## Cilium
 
-Cilium's agent (:9962), operator (:9963) and Hubble (:9965) metrics come through their ServiceMonitors, which Alloy reads (`prometheusOperatorObjects`), with `cluster="labk3s"` and the same metric list as specht-labs. The Cilium dashboards, SLOs and alert rules cover both clusters and are documented with the Cilium component: [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/), with the runbook *Respond to a Cilium alert*. Since the evening of 2026-11-29 labk3s has Cilium's L7 and DNS proxy too, so its DNS and HTTP series fill as specht-labs's do.
+Cilium's agent (:9962), operator (:9963) and Hubble (:9965) metrics come through their ServiceMonitors, which Alloy reads (`prometheusOperatorObjects`), with `cluster="labk3s"` and the same metric list as specht-labs. The Cilium dashboards, SLOs and alert rules cover both clusters and are documented with the Cilium component: [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/), with the runbook *Respond to a Cilium alert*. labk3s runs Cilium's L7 proxy since 2026-11-29, but its network policy doesn't send DNS through the DNS proxy ([the DNS outage](../explanation/cilium.md#dns-proxy-outage)), so its DNS series stay empty.
 
 ## Dashboards
 
