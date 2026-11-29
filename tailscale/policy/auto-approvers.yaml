@@ -112,16 +112,20 @@ apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
   name: approve-labk3s-ingress
-  title: The labk3s ingress serves the labk3s Argo CD
+  title: The labk3s ingress serves the lab Gateway and the labk3s Argo CD
   description: >-
-    The API (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml, tcp:443) and
-    the UI (Ingress argocd-server, https://lab-argocd.<tailnet>).
+    svc:lab-gateway, the lab Gateway's Envoy for *.lab.specht-labs.de
+    (k8s-deployment apps/envoy-gateway/cluster/labk3s, tcp:443), and until
+    the move behind it is done the Argo CD API
+    (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml, tcp:443) and UI
+    (Ingress argocd-server, https://lab-argocd.<tailnet>).
 spec:
   type: autoApprovers
   target: tailscale:sphinx-map
   owner: group:spechtlabs
   system: tailnet
-  appliesTo: [component:argocd-labk3s]
+  appliesTo: [component:argocd-labk3s, resource:lab-gateway]
   services:
+    svc:lab-gateway: [tag:labk3s-ingress]
     svc:labk3s-argocd-api: [tag:labk3s-ingress]
     svc:lab-argocd: [tag:labk3s-ingress]
