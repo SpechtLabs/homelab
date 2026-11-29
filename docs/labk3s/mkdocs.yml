@@ -16,6 +16,8 @@ nav:
       - Upgrade k3s: how-to/upgrade-k3s.md
       - Drain and reboot a node: how-to/drain-and-reboot-a-node.md
       - Restart pods after the nodes change address: how-to/restart-pods-after-the-nodes-change-address.md
+      - Check the pod network: how-to/check-the-pod-network.md
+      - Take a node out of service: how-to/take-a-node-out-of-service.md
       - Expose an app on the tailnet: how-to/expose-an-app-on-the-tailnet.md
       - Add a worker: how-to/add-a-worker.md
       - Replace or re-create the server: how-to/replace-or-re-create-the-server.md

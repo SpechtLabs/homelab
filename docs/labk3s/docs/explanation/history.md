@@ -31,7 +31,7 @@ The one surprise came after the switch: "Ceph CSI — node plugin missing" fired
 
 Why the design ended up this way: [k3s over the tailnet](k3s-over-the-tailnet.md).
 
-## From flannel to Cilium, 2026-11-28/29
+## From flannel to Cilium, 2026-11-28/29 {#flannel-to-cilium}
 
 The cluster's pod network moved from k3s's flannel to Cilium 1.20.5 in one night, with downtime planned in. Cilium runs as the CNI only: Envoy can't start on the Pi 4 kernel, and kube-proxy stays ([Cilium as the CNI](cilium.md)). Times are UTC.
 

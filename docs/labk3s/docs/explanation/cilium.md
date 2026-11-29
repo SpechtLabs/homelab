@@ -30,7 +30,15 @@ So `l7Proxy: false` and `envoy.enabled: false`. What that rules out: L7 (HTTP, K
 - **One more port between the nodes.** tcp 4240, Cilium's health checks, in `api:labk3s-node-mesh`. Its ICMP probes already pass the tailnet.
 - **NetworkPolicies are enforced now.** k3s's policy controller was off (`disable-network-policy: true`), so the Argo CD chart's NetworkPolicies in `argocd` were never enforced. Cilium enforces them. They allow what Argo CD needs and leave metrics ports open.
 - **Interfaces.** `cilium_vxlan`, `cilium_host` and one `lxc*` per pod, where flannel had `flannel.1` and `cni0`.
-- **Debugging.** `cilium-dbg status` and `hubble observe` run inside the agent pod on a node (Hubble over its unix socket; it has no TCP listener).
+- **VLAN frames.** The LAN delivers 802.1Q-tagged frames to `eth0` (mDNS from another VLAN). Cilium's datapath drops those by default; `bpf.vlanBypass: [0]` hands them to the kernel as before.
+- **Out-of-service nodes.** The agent tolerates every NoSchedule taint but only the usual NoExecute ones, so it skips a node tainted `node.kubernetes.io/out-of-service` ([Take a node out of service](../how-to/take-a-node-out-of-service.md)).
+- **Debugging.** `cilium-dbg status` and `hubble observe` run inside the agent pod on a node (Hubble over its unix socket; it has no TCP listener): [Check the pod network](../how-to/check-the-pod-network.md).
+
+## Metrics and network policy
+
+Metrics are on as on specht-labs: agent, operator and Hubble, each with a ServiceMonitor that Alloy reads, so the shared Cilium dashboards and alerts cover labk3s too. The ServiceMonitor CRDs come from the `prometheus-operator-crds` Application; no Prometheus Operator runs. Alloy scrapes the agents on the nodes' tailnet addresses, so tcp 9962, 9963 and 9965 are in the node mesh.
+
+Network policy for both clusters comes from the Backstage catalog through the Cilium plugin, rolled out in audit mode before anything is denied (being set up for labk3s since 2026-11-29; until then the only enforced policies are the Argo CD chart's own in `argocd`). How that works, how to allow a flow, and the runbook for Cilium's alerts are in the [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/). On labk3s the plugin renders L3/L4 rules only: with no L7 or DNS proxy, an FQDN destination becomes "the world on these ports".
 
 ## Bootstrapping a new cluster
 

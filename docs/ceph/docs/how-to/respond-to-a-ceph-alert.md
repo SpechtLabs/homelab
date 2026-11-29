@@ -215,11 +215,11 @@ While the cluster is unhealthy, Buckle won't touch the next Ceph host: the `clus
 
 ## Ceph CSI — node plugin missing {#ceph-csi-node-plugin-missing}
 
-**Fires:** fewer live node plugins than labk3s nodes for 10 minutes. Warning. Pods with `ceph-rbd` volumes can't start on the node without one (no mount or unmount).
+**Fires:** fewer live node plugins than labk3s nodes for 10 minutes. Nodes tainted `node.kubernetes.io/out-of-service` (down on purpose, see the labk3s docs' *Take a node out of service*) don't count. Warning. Pods with `ceph-rbd` volumes can't start on the node without one (no mount or unmount).
 
 Since labk3s moved to the tailnet (2026-11-26), the usual cause is a node plugin pod that's running but listening for metrics on an old address: it binds port 8681 to `POD_IP` once, at container start. Follow [Recover a ceph-csi node plugin](recover-a-ceph-csi-node-plugin.md).
 
-**Check:** *Node plugins live* on *Ceph CSI (RBD)* equals the number of nodes (5 today).
+**Check:** *Node plugins live* on *Ceph CSI (RBD)* equals the number of nodes in service (4 on 2026-11-29, with `clusterpi-worker3` out of service).
 
 ## Ceph CSI — volume operations failing {#ceph-csi-volume-operations-failing}
 

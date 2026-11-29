@@ -20,18 +20,20 @@ Every Application below lives in `argo-apps/labk3s/<name>.yaml`, renders `apps/<
 | Application | Namespace | What |
 |---|---|---|
 | `argocd` | `argocd` | Argo CD itself (chart `argo-cd` 10.20.0), Dex to tsidp, the `lab-argocd` Ingress and `argocd-server-tailnet-svc` |
+| `cilium` | `kube-system` | Cilium 1.20.5, the CNI ([Cilium as the CNI](../explanation/cilium.md)); `argocd-seed` applies it first on a fresh cluster |
 | `ceph-csi-rbd` | `ceph-csi-rbd` | ceph-csi 3.18.2, StorageClass `ceph-rbd` (pool `k3s`, `client.k3s`) |
 | `cert-manager` | `cert-manager` | cert-manager |
 | `coredns` | `kube-system` | only `coredns-custom`: the `ts.net` forward. CoreDNS itself is k3s's bundled one |
 | `grafana-k8s-monitoring` | `monitoring` | Alloy, kube-state-metrics, node-exporter, shipping to `svc:lgtm` (tenant `homelab`, `cluster="labk3s"`) |
+| `prometheus-operator-crds` | (cluster) | the `monitoring.coreos.com` CRDs (chart 33.0.2), so Alloy can read ServiceMonitors; no operator runs |
 | `tailscale` | `tailscale` | Tailscale operator 1.104.7 (`lab-tailscale-operator`), ProxyGroup `tailnet-ingress`, egress `k3s-idp-egress`, nameserver |
 | `tka` | `tka-system` | TKA (`lab-tka`) |
 
-Chart versions as of 2026-11-26; they're pinned in each `kustomization.yaml` and Renovate bumps them.
+Chart versions as of 2026-11-29; they're pinned in each `kustomization.yaml` and Renovate bumps them.
 
 ## k3s itself
 
-k3s ships CoreDNS, metrics-server and local-path-provisioner, with manifests under `/var/lib/rancher/k3s/server/manifests`; Traefik is off. Since 2026-11-27 `ceph-rbd` is the **default** StorageClass (its Helm values in k8s-deployment). k3s's `local-storage.yaml` would mark `local-path` default again on every start, so [modules/k3s-server](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) puts a `local-storage.yaml.skip` next to it (k3s then ignores that manifest) and unmarks `local-path`. The provisioner keeps running, but k3s no longer upgrades it. The only `local-path` PVCs are TKA's two `tsnet-state` volumes.
+k3s ships CoreDNS, metrics-server and local-path-provisioner, with manifests under `/var/lib/rancher/k3s/server/manifests`; Traefik and flannel are off, kube-proxy is k3s's own. Since 2026-11-27 `ceph-rbd` is the **default** StorageClass (its Helm values in k8s-deployment). k3s's `local-storage.yaml` would mark `local-path` default again on every start, so [modules/k3s-server](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) puts a `local-storage.yaml.skip` next to it (k3s then ignores that manifest) and unmarks `local-path`. The provisioner keeps running, but k3s no longer upgrades it. The only `local-path` PVCs are TKA's two `tsnet-state` volumes.
 
 ## Leftovers, removed
 

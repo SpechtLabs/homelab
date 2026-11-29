@@ -24,25 +24,29 @@ Group `labk3s-platform`, folder *Infrastructure > Kubernetes Platform*, label `s
 | Rule | For | Severity | Fires when |
 |---|---|---|---|
 | labk3s — telemetry missing | 10m | critical | no kubelet scrape from labk3s (`up{job="integrations/kubernetes/kubelet"}`), or the query fails |
-| labk3s — node NotReady | 10m | warning | a node's `Ready` condition isn't true |
+| labk3s — node NotReady | 10m | warning | a node's `Ready` condition isn't true; nodes tainted `node.kubernetes.io/out-of-service` don't count |
 | labk3s — pod restarting repeatedly | 0s | warning | a container restarted more than 3 times in 6 h |
-| labk3s — pod not ready | 15m | warning | a pod that hasn't finished is Pending or not Ready |
+| labk3s — pod not ready | 15m | warning | a pod that hasn't finished is Pending or not Ready, except on an out-of-service node |
 | labk3s — volume almost full | 30m | warning | a PVC not on `ceph-rbd` has under 10 % free (for `local-path`, the node's disk) |
 | labk3s — Argo CD app unhealthy | 30m | warning | `argocd_app_info` health is Degraded, Missing or Unknown |
 | labk3s — Argo CD app out of sync | 1h | warning | `argocd_app_info` sync status is OutOfSync |
 
-The Argo CD rules read the application controller's metrics, which k8s-monitoring scrapes through pod annotations (`controller-metrics.patch.yaml` in [`apps/argocd/cluster/labk3s`](https://github.com/SpechtLabs/k8s-deployment/tree/main/apps/argocd/cluster/labk3s)); labk3s has no prometheus-operator CRDs, so the chart's ServiceMonitors are deleted there. No certificate rule: cert-manager on labk3s issues nothing that matters (one leftover CAPI webhook cert).
+The Argo CD rules read the application controller's metrics, which k8s-monitoring scrapes through pod annotations (`controller-metrics.patch.yaml` in [`apps/argocd/cluster/labk3s`](https://github.com/SpechtLabs/k8s-deployment/tree/main/apps/argocd/cluster/labk3s)); the chart's ServiceMonitors stay deleted there: since 2026-11-29 labk3s has the CRDs (Application `prometheus-operator-crds`), and keeping both would scrape the controller twice. No certificate rule: cert-manager on labk3s issues nothing that matters (one leftover CAPI webhook cert).
 
 Group `ceph-health`, folder *Infrastructure > Ceph*, label `service: ceph-csi`, in [`grafanaalertrules-ceph.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/grafana-operator/cluster/specht-labs/grafanaalertrules-ceph.yaml):
 
 | Rule | For | Severity | Fires when |
 |---|---|---|---|
 | Ceph CSI — no provisioner | 5m | critical | `sum(csi_liveness{cluster="labk3s", job="ceph-csi-rbd/provisioner"})` is below 1 |
-| Ceph CSI — node plugin missing | 10m | warning | fewer live node plugins than `kube_node_info{cluster="labk3s"}` nodes |
+| Ceph CSI — node plugin missing | 10m | warning | fewer live node plugins than labk3s nodes that aren't out of service |
 | Ceph CSI — volume operations failing | 15m | warning | CSI sidecar operations return a non-OK gRPC status |
 | Ceph CSI — PVC over 85% full | 15m | warning | a `ceph-rbd` PVC uses more than 85 % of its capacity |
 
 What to do: [Respond to a labk3s alert](../how-to/respond-to-a-labk3s-alert.md), one section per rule; each rule's `runbook_url` links there (the Ceph CSI ones to the Ceph docs).
+
+## Cilium
+
+Cilium's agent (:9962), operator (:9963) and Hubble (:9965) metrics come through their ServiceMonitors, which Alloy reads (`prometheusOperatorObjects`), with `cluster="labk3s"` and the same metric list as specht-labs. The Cilium dashboards, SLOs and alert rules cover both clusters and are documented with the Cilium component: [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/), with the runbook *Respond to a Cilium alert*. labk3s has no L7 or DNS proxy, so its DNS, HTTP and flows-to-world series stay empty.
 
 ## Dashboards
 

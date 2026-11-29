@@ -31,7 +31,7 @@ Critical. No kubelet scrape from labk3s reached the homelab Mimir tenant for 10 
 
 ## labk3s — node NotReady {#node-notready}
 
-A node's kubelet hasn't reported Ready for 10 minutes. A drained reboot normally takes a few minutes, so this one didn't come back.
+A node's kubelet hasn't reported Ready for 10 minutes. A drained reboot normally takes a few minutes, so this one didn't come back. Nodes tainted `node.kubernetes.io/out-of-service` don't count: if the node is dead and stays dead, [take it out of service](take-a-node-out-of-service.md).
 
 1. `kubectl --context labk3s get nodes -o wide`, then on the node:
 
@@ -41,7 +41,8 @@ A node's kubelet hasn't reported Ready for 10 minutes. A drained reboot normally
 
    (`k3s` instead of `k3s-agent` on `clusterpi-leader`.) No `100.x` address on `tailscale0` means tailscaled is the problem; k3s waits for it.
 2. The host's page in Buckle shows whether a rollout is holding it (drained, failed check).
-3. Reboot it if it's hung: [Drain and reboot a node](drain-and-reboot-a-node.md).
+3. `Ready=False` with `cni plugin not initialized`: the node's Cilium agent. [Check the pod network](check-the-pod-network.md).
+4. Reboot it if it's hung: [Drain and reboot a node](drain-and-reboot-a-node.md).
 
 ## labk3s — pod restarting repeatedly {#pod-restarting-repeatedly}
 
