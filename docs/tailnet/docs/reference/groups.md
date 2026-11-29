@@ -19,10 +19,14 @@ Every member also gets what `autogroup:member` gets: tsidp sign-in
 (`tag:tsidp` tcp:443), Tailscale SSH to their own devices (root in check
 mode) and their own devices' web UI on 5252.
 
-Members today: `cedi@github` is in all five. Two more people's logins are
-in `group:vpn` and `group:synology-users`, one of them also in
-`group:hass-users`; see `org.yaml` or the Groups section of Backstage's
-Tailscale page for names.
+Members today: `cedi@github` is in every group but `group:sre`, and one
+more person is in `group:sre`. Two more people's logins are in `group:vpn`
+and `group:synology-users`, one of them also in `group:hass-users`; see
+`org.yaml` or the Groups section of Backstage's Tailscale page for names.
+
+Don't put an admin in `group:sre`. Admins already get everything SREs do,
+and when an admins' accept rule and `ssh-sre-infra` (check mode) both match,
+Tailscale picks check: `test-ssh-nuc` fails.
 
 The policy's tests name Users as `user:<name>` (`user:cedi`, `user:moritz`):
 renaming a User breaks them.
