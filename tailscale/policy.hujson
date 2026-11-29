@@ -153,9 +153,13 @@
 			// The k3s server serves svc:labk3s
 			// The labk3s API (modules/k3s-server), tcp:6443 passed through to k3s.
 			"svc:labk3s": ["tag:k3s-server"],
-			// The labk3s ingress serves the labk3s Argo CD
-			// The API (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml, tcp:443) and the
-			// UI (Ingress argocd-server, https://lab-argocd.<tailnet>).
+			// The labk3s ingress serves the lab Gateway and the labk3s Argo CD
+			// svc:lab-gateway, the lab Gateway's Envoy for *.lab.specht-labs.de
+			// (k8s-deployment apps/envoy-gateway/cluster/labk3s, tcp:443), and until the
+			// move behind it is done the Argo CD API
+			// (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml, tcp:443) and UI (Ingress
+			// argocd-server, https://lab-argocd.<tailnet>).
+			"svc:lab-gateway": ["tag:labk3s-ingress"],
 			"svc:labk3s-argocd-api": ["tag:labk3s-ingress"],
 			"svc:lab-argocd": ["tag:labk3s-ingress"],
 			// The NAS serves svc:nas, svc:stream, svc:node-exporter and svc:nfs
@@ -568,6 +572,7 @@
 				"tcp:8681",
 				"tcp:9962",
 				"tcp:9963",
+				"tcp:9964",
 				"tcp:9965",
 				"tcp:10250",
 				"udp:8472",
@@ -673,6 +678,7 @@
 				"tag:k3s-node:8681",
 				"tag:k3s-node:4240",
 				"tag:k3s-node:9962",
+				"tag:k3s-node:9964",
 				"tag:k3s-node:9965",
 			],
 			"deny":   ["tag:k3s-server:6443", "tag:k3s-server:2379", "tag:k3s-server:2380"],
