@@ -17,7 +17,13 @@ vars:
   # svc:labk3s's IPv4 (stable while the Service exists), the API's advertise-address.
   # The svc-ip health check fails when the name points elsewhere.
   k3s_service_ip: 100.67.145.122
-  k3s_disable: [traefik]
+  # traefik: Envoy Gateway is the ingress (k8s-deployment apps/envoy-gateway/
+  # cluster/labk3s). gateway-api-crd: k3s 1.37 ships the standard-channel
+  # Gateway API CRDs with a ValidatingAdmissionPolicy (safe-upgrades) that
+  # refuses the experimental channel Envoy Gateway installs (TLSRoute for the
+  # Argo CD passthrough). Disabling deletes k3s's chart and that policy; the
+  # CRDs carry helm.sh/resource-policy: keep and stay for Envoy Gateway's.
+  k3s_disable: [traefik, gateway-api-crd]
   k3s_disable_network_policy: true
 tasks:
   - sysctl.param: { name: net.ipv4.ip_forward, value: 1 }

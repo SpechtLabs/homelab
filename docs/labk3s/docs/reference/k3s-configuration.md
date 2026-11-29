@@ -17,7 +17,7 @@ From [`modules/k3s-server/files/config.yaml.j2`](https://github.com/SpechtLabs/h
 | `flannel-backend` | `none` | Cilium is the CNI; agents take it from the server |
 | `egress-selector-mode` | `disabled` | the apiserver dials kubelets directly on tcp:10250 instead of through k3s's agent tunnels ([why](../explanation/control-plane.md#kubelet-traffic-goes-direct)) |
 | `tls-san` | `labk3s.sphinx-map.ts.net` | vars `k3s_service` + `tailnet` |
-| `disable` | `traefik` | var `k3s_disable` |
+| `disable` | `traefik`, `gateway-api-crd` | var `k3s_disable`; k3s's Gateway API CRDs (standard channel, with a policy that refuses the experimental one) make way for Envoy Gateway's |
 | `disable-network-policy` | `true` | var `k3s_disable_network_policy` |
 
 `cluster-init` started etcd on `clusterpi-leader` on 2026-11-29 and is a no-op on every start since, because the member's data is there. A server with `server:` joins through `svc:labk3s` on its first start; after that it starts from its own member data and `server:` only says where to ask. Never set `cluster-init` on a second server: one that starts with it and no data founds a new, empty cluster ([The control plane](../explanation/control-plane.md#the-k3s-init-server)).
