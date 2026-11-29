@@ -86,6 +86,10 @@ metadata:
     # range skips 7480, RGW's port.
     specht-labs.de/tailnet-dst: tag:ceph
     specht-labs.de/tailnet-ports: tcp:3300,tcp:6789,tcp:6800-7479,tcp:7481-7568
+    # From labk3s's pods (k8s-deployment's cilium:labk3s policy): the same
+    # hosts and ports, which Cilium sees as world (vars/group-ceph.yaml).
+    specht-labs.de/cilium-dst: cidr:100.105.212.35/32, cidr:100.107.71.68/32, cidr:100.118.224.54/32
+    specht-labs.de/cilium-ports: tcp:3300, tcp:6789, tcp:6800-7479, tcp:7481-7568
 spec:
   type: ceph-rbd
   owner: group:spechtlabs

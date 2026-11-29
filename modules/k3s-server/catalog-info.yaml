@@ -48,6 +48,11 @@ metadata:
     specht-labs.de/tailnet-dst: svc:labk3s
     specht-labs.de/tailnet-ports: tcp:6443
     specht-labs.de/tailnet-allow: group:admins
+    # From labk3s's pods (k8s-deployment's cilium:labk3s policy): kubernetes.default
+    # is translated to the kubernetes endpoint, the svc:labk3s VIP
+    # 100.67.145.122:6443, which Cilium identifies as kube-apiserver.
+    specht-labs.de/cilium-dst: entity:kube-apiserver
+    specht-labs.de/cilium-ports: tcp:6443
 spec:
   type: kubernetes
   owner: group:spechtlabs
