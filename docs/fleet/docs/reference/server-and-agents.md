@@ -44,7 +44,8 @@ installed by hand ([why](../explanation/why-the-server-config-is-installed-by-ha
 | `agents.minimum_agent_version` | `2.13.0` |
 | `web.base_url` | `https://buckle.sphinx-map.ts.net` |
 | `web.oidc` | tsidp at `https://idp.sphinx-map.ts.net`, scopes `openid profile email offline_access` |
-| `web.user_acl`, `web.admin_acl` | `"buckle-admins" in claims.groups` |
+| `web.user_acl` | `"buckle-admins" in claims.groups \|\| "buckle-readers" in claims.groups` (admins and SREs read) |
+| `web.admin_acl` | `"buckle-admins" in claims.groups` (only admins act) |
 | `secrets.providers.file.root` | `/etc/buckle/secrets` |
 | `telemetry.otlp_endpoint` | `http://127.0.0.1:4317` (isa's Alloy) |
 

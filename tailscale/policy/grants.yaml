@@ -97,6 +97,29 @@ spec:
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
+  name: grant-tka-sre
+  title: SREs get cluster-admin through TKA
+  description: >-
+    group:sre sign in to both clusters through TKA as cluster-admin, for an
+    hour at a time, like admins. lab-tka's kubeconfig points at svc:labk3s,
+    which api:labk3s-kubernetes-api opens to group:sre.
+spec:
+  type: grant
+  target: tailscale:sphinx-map
+  owner: group:spechtlabs
+  system: tailnet
+  appliesTo: [component:tka, component:tka-labk3s]
+  src: [group:sre]
+  dst: [tag:tka]
+  ip: ['tcp:8123']
+  app:
+    specht-labs.de/cap/tka:
+      - role: cluster-admin
+        period: 1h
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Tailscale
+metadata:
   name: grant-tsidp-admins
   title: Admins manage tsidp and administer Buckle
   description: >-
@@ -118,6 +141,53 @@ spec:
         allow_dcr: true
         extraClaims:
           groups: [buckle-admins]
+        includeInUserInfo: true
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Tailscale
+metadata:
+  name: grant-tsidp-argocd-admins
+  title: Admins are Argo CD admins
+  description: >-
+    group:admins get groups ["argocd-admins"] in their tsidp tokens; both
+    Argo CDs' policy.csv map it to role:org-admin.
+spec:
+  type: grant
+  target: tailscale:sphinx-map
+  owner: group:spechtlabs
+  system: tailnet
+  appliesTo: [component:tsidp, component:argocd, component:argocd-labk3s]
+  src: [group:admins]
+  dst: [tag:tsidp]
+  ip: ['tcp:443']
+  app:
+    tailscale.com/cap/tsidp:
+      - extraClaims:
+          groups: [argocd-admins]
+        includeInUserInfo: true
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Tailscale
+metadata:
+  name: grant-tsidp-buckle-sre
+  title: SREs read Buckle
+  description: >-
+    group:sre get groups ["buckle-readers"] in their tsidp tokens, which
+    Buckle's user_acl lets read and its admin_acl doesn't: they see the
+    fleet, but don't approve, roll back or manage hosts.
+spec:
+  type: grant
+  target: tailscale:sphinx-map
+  owner: group:spechtlabs
+  system: tailnet
+  appliesTo: [component:tsidp, component:buckle-server]
+  src: [group:sre]
+  dst: [tag:tsidp]
+  ip: ['tcp:443']
+  app:
+    tailscale.com/cap/tsidp:
+      - extraClaims:
+          groups: [buckle-readers]
         includeInUserInfo: true
 ---
 apiVersion: specht-labs.de/v1alpha1
@@ -147,6 +217,30 @@ spec:
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
+  name: grant-tsidp-grafana-sre
+  title: SREs are Grafana viewers
+  description: >-
+    group:sre get groups ["grafana-viewers"] in their tsidp tokens; Grafana
+    maps it to its Viewer role, read only. A member of both group:admins and
+    group:sre carries grafana-admins too, and Grafana checks that first.
+spec:
+  type: grant
+  target: tailscale:sphinx-map
+  owner: group:spechtlabs
+  system: tailnet
+  appliesTo: [component:tsidp]
+  src: [group:sre]
+  dst: [tag:tsidp]
+  ip: ['tcp:443']
+  app:
+    tailscale.com/cap/tsidp:
+      - extraClaims:
+          groups: [grafana-viewers]
+        includeInUserInfo: true
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Tailscale
+metadata:
   name: grant-tsidp-synology
   title: Synology users sign in to the NAS through tsidp
 spec:
@@ -167,7 +261,10 @@ apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
   name: grant-tsidp-argocd-sre
-  title: SREs sign in to Argo CD through tsidp
+  title: SREs sign in to Argo CD through tsidp, read only
+  description: >-
+    group:sre get groups ["argocd-viewers"] in their tsidp tokens; both
+    Argo CDs' policy.csv map it to role:readonly.
 spec:
   type: grant
   target: tailscale:sphinx-map
@@ -181,3 +278,6 @@ spec:
     tailscale.com/cap/tsidp:
       - users: [group:sre]
         resources: [argocd]
+      - extraClaims:
+          groups: [argocd-viewers]
+        includeInUserInfo: true

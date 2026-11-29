@@ -34,7 +34,7 @@ Funnel doesn't work on Tailscale Services, and tsidp can't serve one. tsidp
 also reads its capability grants (`tailscale.com/cap/tsidp`) from the
 connection to its own address. So `tag:tsidp` is a destination, reachable by
 `autogroup:member` and `tag:tsidp-client` on tcp:443 and nothing else. The
-four capability grants are all tcp:443 too; they add claims and admin rights,
+seven capability grants are all tcp:443 too; they add claims and admin rights,
 not reach.
 
 ## Authorization lives in the policy
@@ -42,8 +42,10 @@ not reach.
 tsidp puts extra claims into tokens from capability grants. `group:admins`
 get `groups: ["buckle-admins"]`, which Buckle's `user_acl` and `admin_acl`
 check, and `groups: ["grafana-admins"]`, which Grafana maps to its Admin
-role. tsidp unions list claims across grants, so an admin's token carries
-both. Who administers the fleet is therefore decided by `group:admins` in
+role. `group:sre` get `groups: ["buckle-readers"]`, which only Buckle's
+`user_acl` checks, so they read but don't act, and `groups: ["grafana-viewers"]`,
+which Grafana maps to its Viewer role. tsidp unions list claims across grants, so an admin's token
+carries both admin claims. Who administers the fleet is therefore decided by `group:admins` in
 backstage_resources, not in Buckle's config. If tsidp is down, Buckle has a
 break-glass path (`bootstrap/README.md`, "Sign-in and break-glass").
 

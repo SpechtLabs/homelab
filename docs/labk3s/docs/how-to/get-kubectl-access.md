@@ -2,7 +2,7 @@
 
 Use this when you need `kubectl` against labk3s from your own machine.
 
-**Before you start:** you're on the tailnet as a member of `group:admins`. Admins may reach `svc:labk3s` on tcp:6443; `group:sre` may not (they get SSH to the nodes and the Argo CD UI, see [Addresses, ports and Services](../reference/network.md)).
+**Before you start:** you're on the tailnet as a member of `group:admins` or `group:sre`. Both may reach `svc:labk3s` on tcp:6443 and get cluster-admin through `lab-tka` (see [Addresses, ports and Services](../reference/network.md)).
 
 There are two ways in. The admin kubeconfig is k3s's own cluster-admin client certificate and never expires on its own. TKA hands out a kubeconfig for a short-lived service account, one hour at a time.
 

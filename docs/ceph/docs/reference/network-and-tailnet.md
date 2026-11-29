@@ -31,7 +31,7 @@ The policy is rendered by Backstage from the catalog; don't edit [`tailscale/pol
 
 The policy test `test-ceph` ([`tailscale/policy/tests.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/tests.yaml)) checks: `tag:ceph` reaches `tag:ceph` on 2222, 3300, 6789, 6800 and 7568; `tag:ceph-client` reaches 3300, 6789, 6800 and 7568 and is denied 2222, 8443, 7480 and 9283. Another test denies `tag:compute-blade` the mons on 6789.
 
-SSH: admins and the jumphost reach `tag:ceph` as any user including root; `group:sre` as non-root, and as root in check mode (8 h).
+SSH: admins and the jumphost reach `tag:ceph` as any user including root; `group:sre` as any user including root, always in check mode (8 h).
 
 ## Tags
 

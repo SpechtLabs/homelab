@@ -45,9 +45,11 @@ web:
   # <base_url>/api/v1/auth/callback as a redirect URI.
   base_url: https://buckle.sphinx-map.ts.net
   # Sign-in through tsidp. tsidp adds groups=[buckle-admins] to the tokens of
-  # group:admins (tailscale/policy.hujson); nobody else may read or act.
-  # tsidp offline? fleet docs: "Sign in when tsidp is down" (break-glass).
-  user_acl:  '"buckle-admins" in claims.groups'
+  # group:admins and groups=[buckle-readers] to those of group:sre
+  # (tailscale/policy.hujson): admins read and act, SREs only read, nobody
+  # else either. tsidp offline? fleet docs: "Sign in when tsidp is down"
+  # (break-glass).
+  user_acl:  '"buckle-admins" in claims.groups || "buckle-readers" in claims.groups'
   admin_acl: '"buckle-admins" in claims.groups'
   oidc:
     endpoint: https://idp.sphinx-map.ts.net

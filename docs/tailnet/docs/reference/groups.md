@@ -9,8 +9,8 @@ appears in it. Membership lives only there; see
 
 | Policy group | Backstage Group | What it gets |
 |---|---|---|
-| `group:admins` | `tailnet-admins` | everything (`grant-admins-everything`); SSH everywhere Buckle reaches, root on the Pi clusters and Home Assistant, root in check mode elsewhere; cluster-admin through TKA; tsidp admin UI and client registration; `buckle-admins` and `grafana-admins` claims; the smart-home devices' web UI |
-| `group:sre` | `tailnet-sre` | SSH to the Ceph hosts, compute blades and labk3s nodes (root in check mode); `svc:buckle` UI; `svc:lab-argocd`; Argo CD sign-in through tsidp |
+| `group:admins` | `tailnet-admins` | everything (`grant-admins-everything`); SSH everywhere Buckle reaches, root on the Pi clusters and Home Assistant, root in check mode elsewhere; cluster-admin through TKA; tsidp admin UI and client registration; `buckle-admins`, `grafana-admins` and `argocd-admins` claims; the smart-home devices' web UI |
+| `group:sre` | `tailnet-sre` | SSH to the Ceph hosts, compute blades, labk3s nodes and Buckle hosts, always in check mode (8 h), root included; `svc:buckle` UI with the `buckle-readers` claim (read only); `svc:argocd`, `svc:lab-argocd`; `svc:backstage`; `svc:labk3s`; cluster-admin through TKA; Argo CD sign-in through tsidp, read only (`argocd-viewers` claim); the `grafana-viewers` claim (Grafana Viewer) |
 | `group:vpn` | `tailnet-vpn` | the exit nodes (`autogroup:internet`) and the Mullvad exit nodes (node attribute `mullvad`) |
 | `group:synology-users` | `tailnet-synology-users` | `svc:nas` (443, 5001, 6690), `svc:stream`; Synology sign-in through tsidp |
 | `group:hass-users` | `tailnet-hass-users` | `svc:hass` (443, 8123) |

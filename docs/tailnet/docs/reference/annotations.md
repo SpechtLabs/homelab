@@ -46,14 +46,14 @@ The annotations Backstage's tailnet plugin reads
 | `nas-nfs` | `svc:nfs` | tcp:2049 | | same |
 | `nas-node-exporter` | `svc:node-exporter` | tcp:9100 | | same |
 | `home-assistant-api` | `svc:hass` | tcp:443, tcp:8123 | group:hass-users | homelab `catalog/home-assistant.yaml` |
-| `labk3s-kubernetes-api` | `svc:labk3s` | tcp:6443 | group:admins | homelab `modules/k3s-server/catalog-info.yaml` |
+| `labk3s-kubernetes-api` | `svc:labk3s` | tcp:6443 | group:admins, group:sre | homelab `modules/k3s-server/catalog-info.yaml` |
 | `labk3s-node-mesh` | `tag:k3s-node` | udp:8472, tcp:4240, tcp:9962, tcp:9963, tcp:9965, tcp:10250, tcp:8681 | | same |
 | `ceph-rbd` | `tag:ceph` | tcp:3300, 6789, 6800-7479, 7481-7568 | | homelab `modules/ceph/catalog-info.yaml` |
 | `ceph-cluster` | `tag:ceph` | tcp:2222 plus the `ceph-rbd` ports | | same |
 | `tsidp-oidc` | `tag:tsidp` | tcp:443 | autogroup:member (client tag `tag:tsidp-client`) | homelab `modules/tsidp/catalog-info.yaml` |
 | `loki-push`, `mimir-remote-write`, `tempo-otlp` | `svc:lgtm` | tcp:80 | | k8s-deployment `apps/{loki,mimir,tempo}/cluster/specht-labs/catalog-info.yaml` |
-| `argocd-api` | `svc:argocd` | tcp:443 | group:admins | k8s-deployment `apps/argocd/cluster/specht-labs/catalog-info.yaml` |
-| `backstage-web` | `svc:backstage` | tcp:443 | group:admins | k8s-deployment `apps/backstage/cluster/specht-labs/catalog-info.yaml` |
+| `argocd-api` | `svc:argocd` | tcp:443 | group:admins, group:sre | k8s-deployment `apps/argocd/cluster/specht-labs/catalog-info.yaml` |
+| `backstage-web` | `svc:backstage` | tcp:443 | group:admins, group:sre | k8s-deployment `apps/backstage/cluster/specht-labs/catalog-info.yaml` |
 | `argocd-labk3s-api` | `svc:labk3s-argocd-api` | tcp:443 | | k8s-deployment `apps/argocd/cluster/labk3s/catalog-info.yaml` |
 | `argocd-labk3s-web` | `svc:lab-argocd` | tcp:443 | group:admins, group:sre | same |
 
