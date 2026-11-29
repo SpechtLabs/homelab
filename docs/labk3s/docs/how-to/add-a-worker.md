@@ -9,7 +9,7 @@ Use this when a new Raspberry Pi should join labk3s as a worker.
     | Tag | Why |
     |---|---|
     | `tag:buckle-agent` | the Buckle server accepts only agents carrying it (`allowed_tags` in `bootstrap/server.yaml`) |
-    | `tag:k3s-node` | the grants to `svc:labk3s` tcp:6443 and node to node udp:8472, tcp:4240, tcp:10250, tcp:8681; SSH for admins and SREs |
+    | `tag:k3s-node` | the grants to `svc:labk3s` tcp:6443 and node to node udp:8472, tcp:4240, tcp:9962, tcp:9963, tcp:9965, tcp:10250, tcp:8681; SSH for admins and SREs |
     | `tag:ceph-client` | ceph-csi on the node reaches the Ceph mons and OSDs |
 
     Do this before k3s starts: without `tag:k3s-node` the agent can't reach the API to join, and the other nodes drop its VXLAN traffic.

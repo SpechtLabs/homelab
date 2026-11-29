@@ -8,7 +8,7 @@ Why these can't be Services: [Why some destinations stay devices](../explanation
 | Destination | Class | Who reaches it | Ports | Reason |
 |---|---|---|---|---|
 | `tag:ceph` | peer mesh | `tag:ceph` (2222, 3300, 6789, 6800-7479, 7481-7568); `tag:ceph-client` (the same without 2222) | tcp | clients reach every OSD at its own address; 2222 is cephadm's sshd; 7480 (RGW) left out |
-| `tag:k3s-node` | peer mesh | `tag:k3s-node` | udp:8472 (Cilium VXLAN), tcp:4240 (Cilium health), tcp:10250 (kubelet), tcp:8681 (ceph-csi metrics) | every labk3s node is a peer |
+| `tag:k3s-node` | peer mesh | `tag:k3s-node` | udp:8472 (Cilium VXLAN), tcp:4240 (Cilium health), tcp:9962/9963/9965 (Cilium and Hubble metrics), tcp:10250 (kubelet), tcp:8681 (ceph-csi metrics) | every labk3s node is a peer |
 | `tag:tsidp` | capability target | `autogroup:member`, `tag:tsidp-client`; capability grants for admins, SREs, Synology users | tcp:443 | tsidp reads capabilities matched on its own address and needs Funnel |
 | `tag:tka` | capability target | `group:admins` | tcp:8123 | TKA reads its capability off the connection to its own address |
 | `tag:smarthome` | capability target | `group:admins` | 5252 | tailscaled's web UI on each device |

@@ -94,7 +94,7 @@ metadata:
   description: What the labk3s nodes speak among themselves over the tailnet.
   annotations:
     specht-labs.de/tailnet-dst: tag:k3s-node
-    specht-labs.de/tailnet-ports: udp:8472,tcp:4240,tcp:10250,tcp:8681
+    specht-labs.de/tailnet-ports: udp:8472,tcp:4240,tcp:9962,tcp:9963,tcp:9965,tcp:10250,tcp:8681
 spec:
   type: kubernetes-node
   owner: group:spechtlabs
@@ -105,5 +105,8 @@ spec:
     tailscale0):
       udp 8472   Cilium VXLAN (pod network)
       tcp 4240   Cilium health checks (ICMP already passes)
+      tcp 9962   Cilium agent metrics (hostNetwork, Alloy's scrapes)
+      tcp 9963   Cilium operator metrics (hostNetwork)
+      tcp 9965   Hubble metrics (hostNetwork)
       tcp 10250  kubelet API (exec, logs, metrics-server, Alloy's scrapes)
       tcp 8681   ceph-csi-rbd nodeplugin metrics (hostNetwork)

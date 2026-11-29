@@ -47,7 +47,7 @@ The annotations Backstage's tailnet plugin reads
 | `nas-node-exporter` | `svc:node-exporter` | tcp:9100 | | same |
 | `home-assistant-api` | `svc:hass` | tcp:443, tcp:8123 | group:hass-users | homelab `catalog/home-assistant.yaml` |
 | `labk3s-kubernetes-api` | `svc:labk3s` | tcp:6443 | group:admins | homelab `modules/k3s-server/catalog-info.yaml` |
-| `labk3s-node-mesh` | `tag:k3s-node` | udp:8472, tcp:4240, tcp:10250, tcp:8681 | | same |
+| `labk3s-node-mesh` | `tag:k3s-node` | udp:8472, tcp:4240, tcp:9962, tcp:9963, tcp:9965, tcp:10250, tcp:8681 | | same |
 | `ceph-rbd` | `tag:ceph` | tcp:3300, 6789, 6800-7479, 7481-7568 | | homelab `modules/ceph/catalog-info.yaml` |
 | `ceph-cluster` | `tag:ceph` | tcp:2222 plus the `ceph-rbd` ports | | same |
 | `tsidp-oidc` | `tag:tsidp` | tcp:443 | autogroup:member (client tag `tag:tsidp-client`) | homelab `modules/tsidp/catalog-info.yaml` |

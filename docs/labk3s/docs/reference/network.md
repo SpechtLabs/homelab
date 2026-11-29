@@ -22,6 +22,7 @@ Every node is a peer on its own tailnet address (`tag:k3s-node` to `tag:k3s-node
 |---|---|
 | udp 8472 | Cilium VXLAN, the pod network (`cilium_vxlan`, pods at MTU 1230) |
 | tcp 4240 | Cilium health checks (its ICMP probes pass without a grant) |
+| tcp 9962, 9963, 9965 | Cilium agent, operator and Hubble metrics (hostNetwork), scraped by Alloy through their ServiceMonitors |
 | tcp 10250 | kubelet API: `exec`, `logs`, metrics-server, Alloy's scrapes |
 | tcp 8681 | ceph-csi-rbd node plugin metrics (hostNetwork) |
 

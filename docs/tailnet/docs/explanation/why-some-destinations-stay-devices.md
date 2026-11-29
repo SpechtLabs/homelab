@@ -19,8 +19,8 @@ policy test caught it inside the range on 2026-11-26.
 labk3s has run over the tailnet since 2026-11-26: node IPs, the server's
 advertise address on `tailscale0`, and the pod network's VXLAN between those
 addresses (flannel's at first, Cilium's since 2026-11-29). The VXLAN
-(udp:8472), Cilium's health checks (4240), the kubelet API (10250) and
-ceph-csi's metrics (8681) go node to node among
+(udp:8472), Cilium's health checks (4240) and metrics (9962, 9963, 9965),
+the kubelet API (10250) and ceph-csi's metrics (8681) go node to node among
 `tag:k3s-node`, and every node is a peer. The API itself isn't device
 traffic any more: the server advertises `svc:labk3s`'s address, so the
 `kubernetes` endpoint, the agents' load balancers and pods calling
