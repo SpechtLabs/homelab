@@ -30,7 +30,7 @@ On 2026-11-29 `clusterpi-worker3` was tainted `node.kubernetes.io/out-of-service
 
 ## Software
 
-As of 2026-11-26 every clusterpi node ran k3s `v1.37.2+k3s1` on Debian 12 (bookworm), kernel `6.12.115`, containerd `2.3.7-k3s1`. The blades run Raspberry Pi OS bookworm with kernel `6.12.115+rpt-rpi-v8` and the same k3s. etcd is 3.7.1, built into k3s. The k3s version comes from `k3s_version`; the kernel from the nightly upgrades. The pod network is Cilium 1.20.5 since 2026-11-29 ([Cilium as the CNI](../explanation/cilium.md)).
+As of 2026-11-26 every clusterpi node ran k3s `v1.37.2+k3s1` on Debian 12 (bookworm), kernel `6.12.115`, containerd `2.3.7-k3s1`. The blades run Raspberry Pi OS bookworm and the same k3s. Since 2026-11-29 the Pi 4 and CM4 nodes boot `6.12.115-1.rpt1-rpi-v8-va48`, the stock kernel rebuilt with 48-bit virtual addresses ([The 48-bit kernel](../explanation/kernel-va48.md)); `clusterpi-leader` keeps the stock `6.12.115+rpt-rpi-2712`. etcd is 3.7.1, built into k3s. The k3s version comes from `k3s_version`; the leader's kernel from the nightly upgrades, the other nodes' from `rpi_kernel_va48_version`. The pod network is Cilium 1.20.5 since 2026-11-29 ([Cilium as the CNI](../explanation/cilium.md)).
 
 ## Login
 

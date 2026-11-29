@@ -1,0 +1,81 @@
+name: rpi-kernel
+description: >-
+  SpechtLabs/rpi-kernel's rpi-v8 kernel with 48-bit virtual addresses, booted
+  instead of the stock one on the Pi 4 and CM4 labk3s nodes. The stock rpi-v8
+  kernel has 39 bits, and tcmalloc (Envoy: Envoy Gateway, cilium-envoy)
+  aborts there.
+# Pi 4 and CM4 (both report version 4) that are labk3s nodes. The Pi 5's
+# rpi-2712 kernel has 47 bits already; the other Pis don't run Envoy.
+when: >-
+  host.facts.hardware.raspberry_pi.version == 4 &&
+  (host.groups contains "k3s-server" || host.groups contains "k3s-agent")
+# After pi-firmware, which owns the rest of config.txt.
+needs: [pi-firmware]
+tags: [base, hardware]
+# A new kernel reboots the node: labk3s drains it first (maintenance in
+# buckle.yaml), and k3s-server/k3s-agent's parallel: 1 keep it to one server
+# and one worker at a time.
+disrupts: node
+vars:
+  rpi_kernel_dir: /var/lib/rpi-kernel
+  rpi_kernel_url: 'https://github.com/SpechtLabs/rpi-kernel/releases/download/v{{ vars.rpi_kernel_va48_version }}'
+tasks:
+  # The release (rpi_kernel_va48_version in vars/versions.yaml, which Renovate
+  # bumps), from its asset URL rather than the GitHub API (see rpi-exporter).
+  - file.directory: { path: /var/cache/buckle-releases, mode: "0755" }
+  - file.download:
+      url: '{{ vars.rpi_kernel_url }}/rpi-kernel-va48.tar.gz'
+      dest: '/var/cache/buckle-releases/rpi-kernel-va48_{{ vars.rpi_kernel_va48_version }}.tar.gz'
+      checksum: '{{ vars.rpi_kernel_url }}/rpi-kernel-va48.tar.gz.sha256'
+      mode: "0644"
+    tags: [network]
+  # Unpacked beside the system, never into / (/lib is a symlink to usr/lib);
+  # rpi-kernel-install copies the two paths that matter.
+  - file.directory: { path: '{{ vars.rpi_kernel_dir }}', mode: "0755" }
+  - archive.extract:
+      src: '/var/cache/buckle-releases/rpi-kernel-va48_{{ vars.rpi_kernel_va48_version }}.tar.gz'
+      dest: '{{ vars.rpi_kernel_dir }}/{{ vars.rpi_kernel_va48_version }}'
+      creates: boot/kernel8-va48.img
+  - file.copy: { src: rpi-kernel-install.sh, dest: /usr/local/sbin/rpi-kernel-install, mode: "0755" }
+  - command.run:
+      run: ['/usr/local/sbin/rpi-kernel-install', '{{ vars.rpi_kernel_dir }}/{{ vars.rpi_kernel_va48_version }}']
+      # Installed: the firmware's kernel is this release's, and so are the modules.
+      unless: >-
+        d='{{ vars.rpi_kernel_dir }}/{{ vars.rpi_kernel_va48_version }}';
+        cmp -s "$d/boot/kernel8-va48.img" /boot/firmware/kernel8-va48.img &&
+        test -d "/usr/lib/modules/$(ls "$d/usr/lib/modules")"
+    id: rpi-kernel-install
+    notify: [reboot]
+  # Boot it. Only after the install above: a kernel= naming a missing file
+  # leaves the Pi without a kernel.
+  - file.ini:
+      path: /boot/firmware/config.txt
+      section: all
+      settings: { kernel: kernel8-va48.img }
+    id: rpi-kernel-boot
+    notify: [reboot]
+
+  # Older releases' tarballs and unpacked trees, once the pinned one is in
+  # place (rpi-kernel-install removes their modules and /boot files).
+  - command.run:
+      run: >-
+        find '{{ vars.rpi_kernel_dir }}' -mindepth 1 -maxdepth 1 -type d ! -name '{{ vars.rpi_kernel_va48_version }}' -exec rm -rf {} + ;
+        find /var/cache/buckle-releases -maxdepth 1 -name 'rpi-kernel-va48_*.tar.gz' ! -name 'rpi-kernel-va48_{{ vars.rpi_kernel_va48_version }}.tar.gz' -delete
+      only_if: >-
+        { find '{{ vars.rpi_kernel_dir }}' -mindepth 1 -maxdepth 1 -type d ! -name '{{ vars.rpi_kernel_va48_version }}';
+        find /var/cache/buckle-releases -maxdepth 1 -name 'rpi-kernel-va48_*.tar.gz' ! -name 'rpi-kernel-va48_{{ vars.rpi_kernel_va48_version }}.tar.gz'; } | grep -q .
+    id: rpi-kernel-old-releases
+    removal: leave
+
+handlers:
+  reboot: { system.reboot: { delay: 5s, timeout: 10m } }
+
+health:
+  # Running the pinned release: 48-bit VA, and the release rpi-kernel-install
+  # recorded. Fails until the reboot after an install.
+  - name: va48
+    command:
+      run: >-
+        test "$(uname -r)" = "$(cat {{ vars.rpi_kernel_dir }}/installed-release)" &&
+        grep -qx 'CONFIG_ARM64_VA_BITS=48' "/boot/config-$(uname -r)"
+      expect: { exit: 0 }

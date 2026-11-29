@@ -17,6 +17,7 @@ against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (
 | `pi-firmware` | `pi` | Pis | `config.txt` `[all]` (PoE+ HAT fan, Pi 5 cooling/PCIe, GPS/PPS), cgroups in `cmdline.txt`, WiFi off, hardware watchdog; reboots on change |
 | `headless` | `pi` | Pis | Removes the Raspberry Pi OS desktop and its apps, boots to `multi-user.target` |
 | `rpi-exporter` | `pi` | Pis | cedi/rpi_exporter on :9243 |
+| `rpi-kernel` | Pi 4 or CM4 in `k3s-server`/`k3s-agent` | the Pi 4 and CM4 labk3s nodes | SpechtLabs/rpi-kernel's 48-bit-VA rpi-v8 kernel (`rpi_kernel_va48_version`), installed next to the stock one and booted via `kernel=kernel8-va48.img`; `disrupts: node`, reboots on change, health check `va48` |
 | `pi-tools` | `pi5` | Pi 5s | rpi-clone |
 | `nut-client` | `nut-client` | Pis, nuc | upsmon + upssched against `svc:nut`; early or late (`nut-late`) shutdown |
 | `nut-server` | `nut-server` | isa | upsd proxying the Synology's UPS to the Pis and Home Assistant, served as `svc:nut` |

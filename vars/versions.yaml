@@ -37,3 +37,8 @@ argocd_seed_kustomize_version: 5.8.3
 argocd_seed_helm_version: 4.3.2
 # renovate: datasource=github-releases depName=viaduct-ai/kustomize-sops extractVersion=^v(?<version>.*)$
 argocd_seed_ksops_version: 4.5.1
+# The rpi-v8 kernel with 48-bit virtual addresses on the Pi 4/CM4 labk3s nodes
+# (modules/rpi-kernel), built by SpechtLabs/rpi-kernel from Raspberry Pi OS's
+# own kernel package; its tag is the Debian version with '+' as '-'.
+# renovate: datasource=github-releases depName=SpechtLabs/rpi-kernel extractVersion=^v(?<version>.*)$
+rpi_kernel_va48_version: 6.12.115-1-rpt1

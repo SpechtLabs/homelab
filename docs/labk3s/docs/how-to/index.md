@@ -7,6 +7,7 @@
 - [Upgrade k3s](upgrade-k3s.md): merge the renovate bump; the servers first, then the workers, one drained node at a time.
 - [Drain and reboot a node](drain-and-reboot-a-node.md): by hand, or let a Buckle rollout do it.
 - [Check the pod network](check-the-pod-network.md): Cilium's agents, node health, Hubble, and the failures seen so far.
+- [Check or roll back the node kernel](check-or-roll-back-the-kernel.md): which kernel a node boots, booting the stock one once with `tryboot`, pinning an older 48-bit release.
 - [Take a node out of service](take-a-node-out-of-service.md): taint a dead node, cordon a suspect one, bring it back.
 - [Restart pods after the nodes change address](restart-pods-after-the-nodes-change-address.md): the ceph-csi node plugin keeps listening on the old IP.
 - [Expose an app on the tailnet](expose-an-app-on-the-tailnet.md): a Tailscale Service on the `tailnet-ingress` ProxyGroup.

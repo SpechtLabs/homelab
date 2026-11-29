@@ -17,6 +17,7 @@ nav:
       - Drain and reboot a node: how-to/drain-and-reboot-a-node.md
       - Restart pods after the nodes change address: how-to/restart-pods-after-the-nodes-change-address.md
       - Check the pod network: how-to/check-the-pod-network.md
+      - Check or roll back the node kernel: how-to/check-or-roll-back-the-kernel.md
       - Take a node out of service: how-to/take-a-node-out-of-service.md
       - Expose an app on the tailnet: how-to/expose-an-app-on-the-tailnet.md
       - Add a worker: how-to/add-a-worker.md
@@ -37,6 +38,7 @@ nav:
       - The control plane: explanation/control-plane.md
       - k3s over the tailnet: explanation/k3s-over-the-tailnet.md
       - Cilium as the CNI: explanation/cilium.md
+      - The 48-bit kernel: explanation/kernel-va48.md
       - Buckle and Argo CD: explanation/buckle-and-argo-cd.md
       - History: explanation/history.md
 validation:

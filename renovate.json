@@ -142,6 +142,13 @@
         "github:compute-blade-community/compute-blade-agent"
       ],
       "groupName": "compute-blade-agent"
+    },
+    {
+      "description": "SpechtLabs/rpi-kernel (modules/rpi-kernel): tags are the Debian version with '+' as '-' (6.12.115-1-rpt1), which semver would read as a prerelease and skip. A bump installs the kernel on the Pi 4/CM4 labk3s nodes and reboots them one at a time, drained, like the nightly kernel reboots; it automerges with the rest.",
+      "matchDepNames": [
+        "SpechtLabs/rpi-kernel"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)-rpt(?<revision>\\d+)$"
     }
   ]
 }
