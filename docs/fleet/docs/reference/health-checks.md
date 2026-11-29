@@ -1,6 +1,6 @@
 # Health checks
 
-Each module's `health:` list, from `modules/*/module.yaml` on 2026-11-26. **Required** checks gate
+Each module's `health:` list, from `modules/*/module.yaml` on 2026-11-29. **Required** checks gate
 rollouts: after an apply, a host counts as healthy only once they pass, and one that keeps failing
 past `settle` (2 min) fails the host and pauses the rollout. **Informational** ones
 (`required: false`) report but never hold a rollout. Agents also run them on every 15-minute drift
@@ -22,7 +22,8 @@ Run them on a host: `sudo buckle health`. Names in the UI and API are `<module>/
 | `time-sync/source` | no | chrony's selected source is PTP (`ptp-client`) or timepi |
 | `compute-blade-agent/agent`, `packaged-binary`, `metrics`, `api-certificate` | yes | Unit up 30 s, running `/usr/bin/compute-blade-agent`, `:9666/metrics`, server certificate valid for 14 more days |
 | `k3s-server/unit`, `kubelet`, `apiserver` | yes | `k3s` active, up 60 s; kubelet `:10248/healthz`; API `/readyz` says `ok` |
-| `k3s-server/svc-api`, `svc-ip`, `nodes-ready` | no | `/readyz` through `svc:labk3s`, the Service's address resolves, every node `Ready` |
+| `k3s-server/etcd` | yes | `k3s kubectl get --raw /readyz/etcd` says `ok`: this server's etcd member reports to a leader |
+| `k3s-server/svc-api`, `svc-ip`, `svc-advertised`, `nodes-ready` | no | `/readyz` through `svc:labk3s`, the Service's address resolves, this server advertises `svc:labk3s` (`tailscale debug prefs`, `AdvertiseServices`), every node `Ready` but those tainted out-of-service |
 | `k3s-agent/unit` | yes | `k3s-agent` active, up 60 s |
 | `k3s-agent/kubelet` | yes | `http://127.0.0.1:10248/healthz` says `ok` |
 | `argocd-seed/argocd-server` | no | `argocd-server` deployment has an available replica |

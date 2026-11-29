@@ -2,7 +2,7 @@
 
 Use this when a Grafana alert from the rule group `compute-blades` (folder Infrastructure > Providers, label `service=compute-blades`) fires. Each section below is one rule, titled as the alert, and the alert's runbook link points here. The rules are in `grafanaalertrules-blades.yaml` in [`apps/grafana-operator/cluster/specht-labs/`](https://github.com/SpechtLabs/k8s-deployment/tree/main/apps/grafana-operator/cluster/specht-labs); queries and thresholds in [Metrics and dashboard](../reference/metrics-and-dashboard.md#alerts).
 
-**Before you start:** the alert names the blade in its `instance` label (`blade-pi2:9666`). You need SSH to `pi@blade-piN`, or bladectl on your Mac ([Set up bladectl on your Mac](set-up-bladectl-on-your-mac.md)). Every rule is a warning: the blades carry nothing else, so none of this is urgent at night. Keep the [Compute Blade dashboard](https://spechtlabs.grafana.net/d/compute-blades) open.
+**Before you start:** the alert names the blade in its `instance` label (`blade-pi2:9666`). You need SSH to `pi@blade-piN`, or bladectl on your Mac ([Set up bladectl on your Mac](set-up-bladectl-on-your-mac.md)). Every rule is a warning. The blades are labk3s nodes since 2026-11-29 (blade-pi1 and blade-pi2 servers and etcd members, blade-pi3 and blade-pi4 workers), so a blade that goes down takes a node with it, and for blade-pi1 or blade-pi2 an etcd member; labk3s's own alerts cover that side ([labk3s docs](https://backstage.k8s.specht-labs.de/docs/default/system/labk3s/)). Before you power a blade off, drain it and check the other servers ([Power a blade off and on](power-a-blade-off-and-on.md)). Keep the [Compute Blade dashboard](https://spechtlabs.grafana.net/d/compute-blades) open.
 
 ## Blade — agent metrics missing {#blade-agent-down}
 
@@ -98,8 +98,7 @@ ssh pi@blade-pi2 sudo systemctl restart compute-blade-agent
    `poeOrUsbC` means not PoE+.
 2. Check the switch port's PoE mode (it must offer 802.3at) and the cable. The blades are on PoE+ normally; a port that renegotiated down after a switch restart is the first suspect.
 
-!!! warning "Unverified"
-    Which switch and port feeds each blade isn't recorded in the repo, so this page can't name them.
+The blades are on the Lab-TOR switch's ports 1–4, as UniFi reported them on 2026-11-28 (Elbschloss docs, [UPS and NUT](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/reference/ups-and-nut/)). `sudo nut-wake --config /etc/nut-wake/hosts.json --status` on isa shows what it sees per host.
 
 **Check it worked:** `poe+` again, and `bladectl -A events -e power_limit_clear`.
 

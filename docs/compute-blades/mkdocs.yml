@@ -1,5 +1,5 @@
 site_name: Compute blades
-site_description: blade-pi1..4, CM4s on compute blades, with compute-blade-agent for fans, LEDs and power; Buckle's canary phase
+site_description: blade-pi1..4, CM4s on compute blades, with compute-blade-agent for fans, LEDs and power; labk3s nodes (blade-pi1/2 servers, blade-pi3/4 workers)
 repo_url: https://github.com/SpechtLabs/homelab
 edit_uri: edit/main/docs/compute-blades/docs/
 nav:
@@ -26,7 +26,7 @@ nav:
   - Explanation:
       - explanation/index.md
       - What the agent does: explanation/what-the-agent-does.md
-      - The blades as Buckle's canary: explanation/the-blades-as-buckles-canary.md
+      - The blades as labk3s nodes: explanation/the-blades-as-labk3s-nodes.md
 markdown_extensions:
   - attr_list
 validation:

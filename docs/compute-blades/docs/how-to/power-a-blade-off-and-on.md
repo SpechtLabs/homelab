@@ -2,7 +2,25 @@
 
 Use this when a blade has to go off (to pull it, move it, or because it hangs) and come back afterwards.
 
-**Before you start:** decide how. bladectl has no power command; you shut a blade down over SSH or with its edge button. A blade that's off is a canary host that's missing, so don't leave one off while you expect a rollout; see [The blades as Buckle's canary](../explanation/the-blades-as-buckles-canary.md).
+**Before you start:** a blade is a labk3s node. blade-pi1 and blade-pi2 are k3s servers and etcd members, blade-pi3 and blade-pi4 workers. etcd keeps quorum with two of its three members (clusterpi-leader, blade-pi1, blade-pi2): one server off is fine, two at once stop the cluster's API. So never power off a server blade while another server is down. You need [kubectl access to labk3s](https://backstage.k8s.specht-labs.de/docs/default/system/labk3s/how-to/get-kubectl-access/) (`KUBECONFIG=~/.kube/configs/labk3s`, always `--context labk3s`). bladectl has no power command; you shut a blade down over SSH or with its edge button.
+
+## Drain it first
+
+1. For a server blade, check that the other two servers are up:
+
+   ```sh
+   export KUBECONFIG=~/.kube/configs/labk3s
+   kubectl --context labk3s get nodes clusterpi-leader blade-pi1 blade-pi2
+   ```
+
+   The two you keep must be `Ready`. If one isn't, don't take this blade down.
+2. Cordon and drain the blade:
+
+   ```sh
+   kubectl --context labk3s drain blade-pi3 --ignore-daemonsets --delete-emptydir-data --timeout=10m
+   ```
+
+   You should see `node/blade-pi3 drained`. A blade that hangs can't be drained; power it off anyway.
 
 ## Shut it down cleanly
 
@@ -22,10 +40,33 @@ If the agent itself is gone and nothing reacts, remove the blade's PoE power at 
 
 ## Power it on again
 
-After an emergency power-off the blade stays off until its PoE port is power-cycled; the comment on the gesture in [`config.yaml.j2`](https://github.com/SpechtLabs/homelab/blob/main/modules/compute-blade-agent/files/config.yaml.j2) says so.
+A blade that's off stays off until its PoE port is power-cycled: a halted blade keeps drawing about 3 W of PoE, and the comment on the `emergency-poweroff` gesture in [`config.yaml.j2`](https://github.com/SpechtLabs/homelab/blob/main/modules/compute-blade-agent/files/config.yaml.j2) says the same. The blades are on the Lab-TOR switch's ports 1–4, and `nut-wake` on isa power-cycles a host's port through the UniFi API (Elbschloss docs, [UPS and NUT](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/reference/ups-and-nut/)):
 
-!!! warning "Unverified"
-    Which PoE switch and port feeds each blade isn't recorded in this repo, and the steps to power-cycle a port depend on that switch. Whether a clean shutdown (`sudo poweroff` or the 5 s hold) also needs a port power cycle to come back is untested here; assume it does. Unplugging the blade's Ethernet cable and plugging it back in cuts its PoE power just as well.
+```sh
+ssh cedi@isa "bash -c 'sudo nut-wake --config /etc/nut-wake/hosts.json --wake blade-pi3'"
+```
+
+Tested on blade-pi1 on 2026-11-28: back 40 s after the cycle. `nut-wake` refuses a host it sees as up (switch port linked up, or answering ping). Unplugging the blade's Ethernet cable and plugging it back in cuts its PoE power just as well.
+
+## Hand the node back
+
+```sh
+kubectl --context labk3s get node blade-pi3 -w
+```
+
+`Ready,SchedulingDisabled` means k3s is back. Then:
+
+```sh
+kubectl --context labk3s uncordon blade-pi3
+```
+
+For a server blade, check that its etcd member is back too (the `k3s-server/etcd` health check runs the same):
+
+```sh
+ssh pi@blade-pi1 "bash -c 'sudo k3s kubectl get --raw /readyz/etcd'"
+```
+
+It prints `ok`.
 
 ## Check it worked
 
@@ -44,6 +85,7 @@ After an emergency power-off the blade stays off until its PoE port is power-cyc
    ```
 
    If not: [Fix a fan reading of 800k RPM](fix-a-fan-reading-of-800k-rpm.md).
-3. In the Buckle UI the host is connected and healthy again, and on the Compute Blade dashboard **Blades online** is back to 4.
+3. `kubectl --context labk3s get nodes` shows the blade `Ready` without `SchedulingDisabled`.
+4. In the Buckle UI the host is connected and healthy again, and on the Compute Blade dashboard **Blades online** is back to 4.
 
 Every button press shows as a `button_press` and `button_gesture` event (`bladectl -A events`), so you can see from the Mac what the blade registered.

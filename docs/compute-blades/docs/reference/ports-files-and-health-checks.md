@@ -9,6 +9,8 @@
 | 5353 | UDP, mDNS | `_compute-blade._tcp` announcement via avahi-daemon, TXT `version`, `api=v1alpha1`, `auth=mtls` | `bladectl discover`, `mise run bladectl-config` |
 | 9243 | HTTP | rpi_exporter (not the agent) | Alloy, job `rpi_exporter` |
 
+The blades are labk3s nodes too, so k3s traffic reaches them over the tailnet as well: the kubelet (10250), Cilium (udp 8472, tcp 4240, 9962, 9963, 9965) and ceph-csi's node plugin metrics (8681) between all nodes; on blade-pi1 and blade-pi2 also the k3s API (6443, served as `svc:labk3s`) and etcd (2379 and 2380 between the servers; metrics on 127.0.0.1:2381). The full list is in the labk3s docs ([Network](https://backstage.k8s.specht-labs.de/docs/default/system/labk3s/reference/network/)).
+
 The API's protocol is vendored in [`modules/compute-blade-agent/blade.proto`](https://github.com/SpechtLabs/homelab/blob/main/modules/compute-blade-agent/blade.proto); Backstage shows it on the `bladectl-api` API's Definition tab.
 
 ## Files on each blade
@@ -40,7 +42,7 @@ From [`modules/compute-blade-agent/module.yaml`](https://github.com/SpechtLabs/h
 
 ## Health checks
 
-The first four are required: a failure on any blade pauses the rollout in the canary phase. `mdns-name` only shows in the Buckle UI.
+The first four are required: a failure on any blade pauses the rollout (in `fleet`, where the blades roll out). `mdns-name` only shows in the Buckle UI. The k3s modules' checks run on the blades too (`k3s-server/*` on blade-pi1 and blade-pi2, `k3s-agent/*` on blade-pi3 and blade-pi4); they're listed in the [Fleet docs](https://backstage.k8s.specht-labs.de/docs/default/system/fleet/).
 
 | Check | Passes when |
 |-------|-------------|

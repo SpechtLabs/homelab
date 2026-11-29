@@ -10,7 +10,7 @@ server refuses.
 
 !!! warning "k3s nodes and Ceph hosts"
     An action run on one host goes straight to it: no phase limits, no node drain. For
-    `clusterpi-*` and `storagepi-ceph*` use
+    `clusterpi-*`, `blade-pi*` and `storagepi-ceph*` use
     [Reboot a k3s or Ceph host](reboot-a-k3s-or-ceph-host.md) instead, which runs the action as a
     rollout that drains the node and waits for Ceph.
 

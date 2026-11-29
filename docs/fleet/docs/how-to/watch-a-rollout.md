@@ -22,7 +22,7 @@ where the change is and whether it's healthy.
 
     `triggered_by` is `controller` for a commit and `schedule:<name>` for a schedule.
 
-2. Open the rollout. The pipeline shows `canary`, `core`, `fleet` and `stragglers` as stages, each
+2. Open the rollout. The pipeline shows `core`, `fleet` and `stragglers` as stages, each
    host as a block coloured by its state. Per phase:
 
     ```sh

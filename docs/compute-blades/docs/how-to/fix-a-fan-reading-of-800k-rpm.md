@@ -26,7 +26,7 @@ All four blades have the **smart** fan unit, which reports its speed and the air
    sudo systemctl restart compute-blade-agent
    ```
 
-   On **0.11.4 or older** a restart doesn't help (the pins stay on PWM/input and every detection fails again); reboot the blade instead: `sudo reboot`.
+   On **0.11.4 or older** a restart doesn't help (the pins stay on PWM/input and every detection fails again); reboot the blade instead: `sudo reboot`. The blade is a labk3s node, so drain it first and uncordon it afterwards, as in [Power a blade off and on](power-a-blade-off-and-on.md).
 
 ## Check it worked
 

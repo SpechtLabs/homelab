@@ -29,7 +29,7 @@ The policy is rendered by Backstage from the catalog; don't edit [`tailscale/pol
 | `tag:ceph-client` to `tag:ceph` | tcp:3300, 6789, 6800-7479, 7481-7568 | API `ceph-rbd` (consumed by `ceph-csi-rbd` in k8s-deployment, `tailnet-src: tag:ceph-client`) |
 | `group:admins` to `*` | everything | the general admin grant |
 
-The policy test `test-ceph` ([`tailscale/policy/tests.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/tests.yaml)) checks: `tag:ceph` reaches `tag:ceph` on 2222, 3300, 6789, 6800 and 7568; `tag:ceph-client` reaches 3300, 6789, 6800 and 7568 and is denied 2222, 8443, 7480 and 9283. Another test denies `tag:compute-blade` the mons on 6789.
+The policy test `test-ceph` ([`tailscale/policy/tests.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/tests.yaml)) checks: `tag:ceph` reaches `tag:ceph` on 2222, 3300, 6789, 6800 and 7568; `tag:ceph-client` reaches 3300, 6789, 6800 and 7568 and is denied 2222, 8443, 7480 and 9283. Another test denies `tag:compute-blade` the mons on 6789: the blades reach Ceph as labk3s nodes through `tag:ceph-client`, not through their blade tag.
 
 SSH: admins and the jumphost reach `tag:ceph` as any user including root; `group:sre` as any user including root, always in check mode (8 h).
 
@@ -38,7 +38,7 @@ SSH: admins and the jumphost reach `tag:ceph` as any user including root; `group
 | Tag | Owner | Carried by |
 |---|---|---|
 | `tag:ceph` | `group:admins` | storagepi-ceph1, -ceph2, -ceph3 |
-| `tag:ceph-client` | `group:admins` | clusterpi-leader, clusterpi-worker1..4 (labk3s) |
+| `tag:ceph-client` | `group:admins` | the labk3s nodes: clusterpi-leader, clusterpi-worker1..4, and blade-pi1..4 since 2026-11-29 |
 
 Defined in [`tailscale/policy/tags.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/tags.yaml); the devices get them in the Tailscale admin console.
 

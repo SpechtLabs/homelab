@@ -12,8 +12,7 @@ flowchart LR
     R -->|another rollout running| W[detected, waits]
     W --> P
     R --> P[plans from every host]
-    P --> CA[canary: 4 blades]
-    CA --> CO[core: 2 at a time]
+    P --> CO[core: 2 at a time]
     CO --> F[fleet: 4, module limits]
     F --> S[stragglers]
     S --> ST[stable]
@@ -42,31 +41,36 @@ pause supersedes everything queued before it.
 ## Phases and waves
 
 When a rollout starts, the server freezes its targets: each host goes into the first phase whose
-selector matches (`canary` for the blades, `core` for isa, the NUC, timepi and jumphost, `fleet`
-for the rest), and every host is asked for its plan up front. A host with nothing to change goes
+selector matches (`core` for isa, the NUC, timepi and jumphost, `fleet` for the rest), and every host is asked for its plan up front. A host with nothing to change goes
 healthy in seconds, which is why a typical commit finishes in under two minutes.
 
-The order is about blast radius. The four blades carry nothing else depends on, so they go
-together and prove the revision. `core` holds what everything leans on (the Buckle server itself,
-tsidp, the NUT proxy, the collector, time, the jump host); two at a time, because none of them needs
-another of them up to come back. Running isa early also means Buckle upgrades its server before
-most of its agents, as Buckle recommends. Everything else is one `fleet` phase of four, and the
-modules decide what may run together:
+`core` goes first. It holds what everything leans on (the Buckle server itself, tsidp, the NUT
+proxy, the collector, time, the jump host); two at a time, because none of them needs another of
+them up to come back. Running isa first also means Buckle upgrades its server before the `fleet`
+agents, as Buckle recommends. Everything else is one `fleet` phase of four, and the modules decide
+what may run together:
 
 - A module's `parallel` counts every host that runs the module while its plan changes anything,
-  whatever module changes it. `ceph` and `k3s-agent` both say 1, so a reboot from `base` or
-  `pi-firmware` still takes one Ceph host, or one worker, at a time.
-- `k3s-agent` needs `group:k3s-server`: the workers wait for the k3s server even inside the phase.
+  whatever module changes it. `ceph`, `k3s-server` and `k3s-agent` all say 1, so a reboot from
+  `base` or `pi-firmware` still takes one Ceph host, one k3s server, or one worker, at a time.
+  For the servers that's about etcd: three members keep quorum with one down, not two.
+- `k3s-agent` needs `group:k3s-server`: the workers wait for the k3s servers even inside the phase.
 
 These limits replaced separate `k3s-server`, `k3s-agents` and `ceph` phases from the first design.
 One dense phase with module limits rolls Ceph and k3s side by side instead of one after the other.
+
+Until 2026-11-29 a `canary` phase ran before `core`: the four compute blades, which carried nothing
+else depended on, proved each revision first. That day the blades became labk3s nodes (two k3s
+servers, two workers), and the phase went. A bad revision now reaches the `core` hosts before
+anything else; in `fleet` the limits keep it to one Ceph host, one k3s server and one worker at a
+time.
 
 ## Health is the gate
 
 There's no bake window (`health.bake: 0s`, set explicitly because Buckle's default is 5 min).
 A host counts as healthy once its required checks pass after the apply; a check that keeps failing
 for `settle` (2 min) fails the host. Before each phase starts, every host the rollout already
-updated is checked again, so a regression in `canary` stops `core` from starting.
+updated is checked again, so a regression in `core` stops `fleet` from starting.
 
 Before a host's own wave, its current checks run too (`health.baseline: hold`). A host already
 sick before the change is held for an operator rather than blamed for it.
@@ -81,7 +85,9 @@ ever leaving a placement group below `min_size`.
 `labk3s` declares `maintenance: { drain: disruptive, deadline: 10m }`. A run that reboots a k3s
 node, or changes a module marked `disrupts: node` (`k3s-server`, `k3s-agent`), first has the
 cluster's executor cordon and drain the node, then applies, then uncordons it once the host is
-healthy. The drain holds the host's slot, so the next worker waits. The feature came from cedi's
+healthy. The drain holds the host's slot, so the next worker, or the next server, waits. The uncordon
+afterwards can also lift a cordon someone set by hand before the rollout (clusterpi-worker2 is
+cordoned on purpose since 2026-11-29), so check such a node after a rollout that drained it. The feature came from cedi's
 SierraSoftworks/buckle#907, released in 2.22.0.
 
 It applies to rollouts only: commit rollouts, action rollouts and schedules. An action run from a

@@ -19,23 +19,25 @@ rollouts and schedules use the same phases and limits.
 ## Phases
 
 A host belongs to the first phase whose `select` matches. Every phase has `approval: auto`; the
-health checks are the only gate.
+health checks are the only gate. `core` goes first, so isa (the Buckle server) upgrades before
+the `fleet` agents. Until 2026-11-29 a `canary` phase held the four blades and ran before
+`core`; the blades became labk3s nodes and roll out in `fleet` since.
 
 | Phase | `select` | `parallel` | Hosts |
 |---|---|---|---|
-| `canary` | `host.groups contains "blades"` | 4 | blade-pi1..4 |
 | `core` | `host.id in ["nuc", "isa", "timepi", "jumphost"]` | 2 | isa, nuc, timepi, jumphost |
-| `fleet` | `true` | 4 | clusterpi-leader, clusterpi-worker1..4, storagepi-ceph1..3, meet, `labk3s` |
+| `fleet` | `true` | 4 | clusterpi-leader, blade-pi1..4, clusterpi-worker1..4, storagepi-ceph1..3, meet, `labk3s` |
 | `stragglers` | (virtual) | 1 | whoever missed their phase |
 
 Inside `fleet`, module limits decide order and concurrency:
 
 - A module's `parallel` counts every host that runs the module while that host's plan changes
   anything, whichever module changes it. `ceph` (`parallel: 1`) therefore means one Ceph host at a
-  time and `k3s-agent` (`parallel: 1`) one worker at a time, reboots included.
-- `k3s-agent` needs `group:k3s-server`: workers wait for the k3s server.
+  time, `k3s-server` (`parallel: 1`) one k3s server, so etcd keeps quorum with two of three, and
+  `k3s-agent` (`parallel: 1`) one worker at a time, reboots included.
+- `k3s-agent` needs `group:k3s-server`: workers wait for the k3s servers.
 - A drain holds the host's slot until the node is back.
-- With those limits, 4 leaves room for the k3s server or one worker, one Ceph host and meet at once.
+- With those limits, 4 leaves room for one k3s server, one worker, one Ceph host and meet at once.
 
 ## States
 

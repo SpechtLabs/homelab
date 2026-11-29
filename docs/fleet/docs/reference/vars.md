@@ -19,11 +19,12 @@ repeats `hw-pi.yaml`'s `rpi_exporter` scrape. Module defaults
 | 7 | group `spechtlabs` | [`vars/group-spechtlabs.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/group-spechtlabs.yaml) |
 | 8 | group `o11y-collector` | [`vars/group-o11y-collector.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/group-o11y-collector.yaml) |
 | 9 | group `ceph` | [`vars/group-ceph.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/group-ceph.yaml) |
-| 10 | nuc | [`vars/host-nuc.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-nuc.yaml) |
-| 11 | isa | [`vars/host-isa.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-isa.yaml) |
-| 12 | meet | [`vars/host-meet.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-meet.yaml) |
-| 13 | timepi | [`vars/host-timepi.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-timepi.yaml) |
-| 14 | jumphost | inline: `dotfiles_preset: core` |
+| 10 | group `k3s-server` | inline: `o11y_role_scrapes: [{ job: etcd, port: 2381 }]` |
+| 11 | nuc | [`vars/host-nuc.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-nuc.yaml) |
+| 12 | isa | [`vars/host-isa.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-isa.yaml) |
+| 13 | meet | [`vars/host-meet.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-meet.yaml) |
+| 14 | timepi | [`vars/host-timepi.yaml`](https://github.com/SpechtLabs/homelab/blob/main/vars/host-timepi.yaml) |
+| 15 | jumphost | inline: `dotfiles_preset: core` |
 
 ## Shared vars (`vars/defaults.yaml`)
 
@@ -35,6 +36,7 @@ repeats `hw-pi.yaml`'s `rpi_exporter` scrape. Module defaults
 | `o11y_loki_url`, `o11y_mimir_url`, `o11y_tempo_url` | homelab endpoints on `*.k8s.specht-labs.de` | `alloy` |
 | `o11y_log_paths` | `["/var/log/*.log"]` | `alloy` |
 | `o11y_local_scrapes` | `[]`; rpi_exporter on Pis, plus blade_exporter, Ceph mgr/exporter by group | `alloy` |
+| `o11y_role_scrapes` | `[]`; etcd (127.0.0.1:2381) on the k3s servers. Same fields; Alloy scrapes both lists, so a role's exporters don't replace the hardware's | `alloy` |
 | `o11y_remote_scrapes`, `o11y_probes`, `o11y_otlp_receiver` | collector only (`group-o11y-collector.yaml`) | `alloy` |
 | `o11y_textfile_dir` | `/var/lib/prometheus/node-exporter` | `alloy`, `buckle-server`, `time-sync`, `ptp-server` |
 | `nut_server_host` | `nut.{{ vars.tailnet }}` (`svc:nut`) | `nut-client` |

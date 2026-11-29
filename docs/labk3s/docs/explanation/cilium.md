@@ -4,11 +4,11 @@ labk3s runs Cilium as its pod network and nothing more. k3s's flannel is off (`f
 
 ## The stock kernel is enough
 
-Cilium needs eBPF and a handful of kernel options. Raspberry Pi OS's own kernels (`6.12.115+rpt-rpi-v8` on the Pi 4s, `-rpi-2712` on the leader) have all of them: BPF and its JIT, cgroup BPF, tcx, netkit, VXLAN, ipset. GENEVE is off, so the tunnel is VXLAN. There is no BTF, which Cilium doesn't need. No custom kernel, and the nightly upgrades and kernel reboots keep working as before.
+Cilium needs eBPF and a handful of kernel options. Raspberry Pi OS's own kernels (`6.12.115+rpt-rpi-v8` on the Pi 4s and the CM4 blades, `-rpi-2712` on the leader) have all of them: BPF and its JIT, cgroup BPF, tcx, netkit, VXLAN, ipset. GENEVE is off, so the tunnel is VXLAN. There is no BTF, which Cilium doesn't need. No custom kernel, and the nightly upgrades and kernel reboots keep working as before.
 
 ## Why there's no Envoy
 
-Cilium's L7 proxy is Envoy, in the `cilium-envoy` DaemonSet. Envoy's allocator, tcmalloc, reserves address space in a way that needs a 48-bit virtual address space. The Pi 4 kernel (`rpi-v8`) is built with 39 bits (`CONFIG_ARM64_VA_BITS=39`), so Envoy dies at start with `MmapAligned() failed` ([cilium/cilium#23640](https://github.com/cilium/cilium/issues/23640), [cilium/proxy#1027](https://github.com/cilium/proxy/issues/1027), still open). The usual workaround is a kernel rebuilt with 48-bit addressing, or an Envoy built without tcmalloc. Both mean a rebuild on every release.
+Cilium's L7 proxy is Envoy, in the `cilium-envoy` DaemonSet. Envoy's allocator, tcmalloc, reserves address space in a way that needs a 48-bit virtual address space. The Pi 4 kernel (`rpi-v8`, which the CM4 blades run too) is built with 39 bits (`CONFIG_ARM64_VA_BITS=39`), so Envoy dies at start with `MmapAligned() failed` ([cilium/cilium#23640](https://github.com/cilium/cilium/issues/23640), [cilium/proxy#1027](https://github.com/cilium/proxy/issues/1027), still open). The usual workaround is a kernel rebuilt with 48-bit addressing, or an Envoy built without tcmalloc. Both mean a rebuild on every release.
 
 So `l7Proxy: false` and `envoy.enabled: false`. What that rules out: L7 (HTTP, Kafka) network policies, DNS-aware (`toFQDNs`) policies, Cilium's Ingress and Gateway API, and Hubble's HTTP metrics. L3/L4 `NetworkPolicy` and `CiliumNetworkPolicy` work.
 

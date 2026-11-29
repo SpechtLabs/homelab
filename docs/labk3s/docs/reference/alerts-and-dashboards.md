@@ -19,7 +19,7 @@ The probe itself is defined in this repo: `o11y_probes` in [`vars/group-o11y-col
 
 ## Alert rules
 
-Group `labk3s-platform`, folder *Infrastructure > Kubernetes Platform*, label `service: labk3s`, in `grafanaalertrules-labk3s.yaml` (same [directory](https://github.com/SpechtLabs/k8s-deployment/tree/main/apps/grafana-operator/cluster/specht-labs)). The same checks specht-labs has, on `cluster="labk3s"`:
+Group `labk3s-platform`, folder *Infrastructure > Kubernetes Platform*, label `service: labk3s`, in `grafanaalertrules-labk3s.yaml` (same [directory](https://github.com/SpechtLabs/k8s-deployment/tree/main/apps/grafana-operator/cluster/specht-labs)). The same checks specht-labs has, on `cluster="labk3s"`, and six for labk3s's etcd:
 
 | Rule | For | Severity | Fires when |
 |---|---|---|---|
@@ -30,6 +30,14 @@ Group `labk3s-platform`, folder *Infrastructure > Kubernetes Platform*, label `s
 | labk3s — volume almost full | 30m | warning | a PVC not on `ceph-rbd` has under 10 % free (for `local-path`, the node's disk) |
 | labk3s — Argo CD app unhealthy | 30m | warning | `argocd_app_info` health is Degraded, Missing or Unknown |
 | labk3s — Argo CD app out of sync | 1h | warning | `argocd_app_info` sync status is OutOfSync |
+| labk3s — etcd has no leader | 1m | critical | a member's `etcd_server_has_leader` is 0 |
+| labk3s — etcd member missing | 10m | warning | fewer than 3 members report with a leader (over 2 min); no data at all alerts too |
+| labk3s — etcd leader keeps changing | 0s | warning | more than 3 leader elections in 1 h (`etcd_server_leader_changes_seen_total`) |
+| labk3s — etcd disk slow | 10m | warning | a member's WAL fsync p99 is over 100 ms (NVMe does about 1.5 ms) |
+| labk3s — etcd database near its quota | 30m | warning | a member's database is over 80 % of its 2 GiB quota |
+| labk3s — etcd proposals failing | 5m | warning | more than 5 failed proposals in 15 min (`etcd_server_proposals_failed_total`) |
+
+The etcd rules (uids `lab-etcd-*`, since 2026-11-29) read `job="etcd"`, `instance="<server>:2381"`: each server's own Alloy scrapes its member's metrics on `127.0.0.1:2381` (var `o11y_role_scrapes`) and writes them to `mimir-homelab`, not the in-cluster collector.
 
 The Argo CD rules read the application controller's metrics, which k8s-monitoring scrapes through pod annotations (`controller-metrics.patch.yaml` in [`apps/argocd/cluster/labk3s`](https://github.com/SpechtLabs/k8s-deployment/tree/main/apps/argocd/cluster/labk3s)); the chart's ServiceMonitors stay deleted there: since 2026-11-29 labk3s has the CRDs (Application `prometheus-operator-crds`), and keeping both would scrape the controller twice. No certificate rule: cert-manager on labk3s issues nothing that matters (one leftover CAPI webhook cert).
 
@@ -53,7 +61,7 @@ Cilium's agent (:9962), operator (:9963) and Hubble (:9965) metrics come through
 | Dashboard | Folder | UID | Shows |
 |---|---|---|---|
 | [Ceph CSI (RBD)](https://spechtlabs.grafana.net/d/ceph-csi-rbd) | Infrastructure > Ceph | `ceph-csi-rbd` | driver health, CSI operations, PVC usage, the `k3s` pool |
-| Raspberry Pi Fleet | Infrastructure > Providers | `be3ouz53blwqoc` | the Pis' hardware, including the five cluster nodes |
+| Raspberry Pi Fleet | Infrastructure > Providers | `be3ouz53blwqoc` | the Pis' hardware, including the labk3s nodes |
 
 Logs from pods and nodes are in Loki (tenant `homelab`), filtered by `cluster="labk3s"`.
 

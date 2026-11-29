@@ -2,7 +2,7 @@
 
 You'll make jumphost ship apt's history log (`/var/log/apt/history.log`) to Loki, and follow the
 change all the way: edit, local validation, pull request, CI, merge, the rollout through
-`canary`, `core` and `fleet`, and a check on jumphost itself. The change touches one host and only
+`core` and `fleet`, and a check on jumphost itself. The change touches one host and only
 reloads Alloy there, so it's a safe one to learn on. Keep it afterwards or revert it the same way.
 
 You need: a checkout of [SpechtLabs/homelab](https://github.com/SpechtLabs/homelab), `mise`, the
@@ -87,13 +87,12 @@ three-word name such as `wet.left.talk`.
 
 On the rollout page, watch the phases:
 
-1. **canary**: the four blades plan and apply at once. Their plans change nothing, so they turn
-   healthy in seconds.
-2. **core**: isa, the NUC, timepi and jumphost, two at a time. jumphost is the one host with a
+1. **core**: isa, the NUC, timepi and jumphost, two at a time. jumphost is the one host with a
    change: its plan lists `alloy` with a diff of `/etc/alloy/config.alloy` and a `reload` handler.
    It applies, then its Alloy checks (`alloy/ready`, `alloy/unit`) have to pass before it counts
    as healthy.
-3. **fleet**: the k3s nodes, the Ceph hosts, meet and the `labk3s` cluster. Nothing to change.
+2. **fleet**: the k3s nodes (the four blades among them), the Ceph hosts, meet and the `labk3s`
+   cluster. Nothing to change, so they turn healthy in seconds.
 
 The whole rollout of a one-host change takes about two minutes. It ends `completed` with every
 host healthy, and the commit becomes the stable revision.
@@ -123,7 +122,7 @@ after the 03:00 nightly upgrade). In Grafana Explore on the homelab Loki:
 ## What you did
 
 Every change follows this path: a commit on `main` is a deploy, CI is the only review gate, and
-the blades go first because a failure there pauses the rollout before it reaches anything that
-matters. [How a revision becomes a rollout](../explanation/how-a-revision-becomes-a-rollout.md)
+health checks gate every host: a failure pauses the rollout before the next host starts. `core`
+goes first, so the Buckle server upgrades before the rest of the fleet. [How a revision becomes a rollout](../explanation/how-a-revision-becomes-a-rollout.md)
 explains the gates. When a rollout doesn't finish, go to
 [Fix a paused rollout](../how-to/fix-a-paused-rollout.md).

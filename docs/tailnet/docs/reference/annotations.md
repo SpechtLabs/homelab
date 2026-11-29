@@ -48,6 +48,7 @@ The annotations Backstage's tailnet plugin reads
 | `home-assistant-api` | `svc:hass` | tcp:443, tcp:8123 | group:hass-users | homelab `catalog/home-assistant.yaml` |
 | `labk3s-kubernetes-api` | `svc:labk3s` | tcp:6443 | group:admins, group:sre | homelab `modules/k3s-server/catalog-info.yaml` |
 | `labk3s-node-mesh` | `tag:k3s-node` | udp:8472, tcp:4240, tcp:9962, tcp:9963, tcp:9965, tcp:10250, tcp:8681 | | same |
+| `labk3s-etcd` | `tag:k3s-server` | tcp:2379, tcp:2380 | | same |
 | `ceph-rbd` | `tag:ceph` | tcp:3300, 6789, 6800-7479, 7481-7568 | | homelab `modules/ceph/catalog-info.yaml` |
 | `ceph-cluster` | `tag:ceph` | tcp:2222 plus the `ceph-rbd` ports | | same |
 | `tsidp-oidc` | `tag:tsidp` | tcp:443 | autogroup:member (client tag `tag:tsidp-client`) | homelab `modules/tsidp/catalog-info.yaml` |
@@ -61,7 +62,7 @@ Components with `tailnet-src`: in homelab `alloy`, `buckle-agent` and
 `nut-client` (`tag:buckle-agent`), `o11y-collector` (`tag:o11y-collector`),
 `buckle-server` (`tag:buckle-server`), `nas-backup` (`tag:buckle-server`,
 `tag:k3s-server`), `ceph` (`tag:ceph`), `k3s-server`
-and `k3s-agent` (`tag:k3s-node`), `home-assistant` and
+and `k3s-agent` (`tag:k3s-node`), `k3s-etcd` (`tag:k3s-server`), `home-assistant` and
 `home-assistant-schiltach` (`tag:smarthome`); in
 k8s-deployment `backstage` (`tag:backstage`), `ceph-csi-rbd`
 (`tag:ceph-client`), `grafana-k8s-monitoring-labk3s` (`tag:o11y-agent`).

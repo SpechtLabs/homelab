@@ -37,9 +37,16 @@ that isn't a person is a tag, so a retag changes what the device reaches.
    ```
 
    The roles that matter most (`buckle-server`, `o11y-collector`, `tsidp`,
-   `nut-server`) select by host id for exactly this reason.
+   `nut-server`, and the k3s groups `k3s-server`, `k3s-agent`, `k3s-init`)
+   select by host id for exactly this reason.
 4. Update `appliesTo` on the tag entities in `tags.yaml` so Backstage shows
    the right carriers.
+
+The last time was 2026-11-29, when the four blades became labk3s nodes:
+blade-pi1..4 got `tag:k3s-node` and `tag:ceph-client` in the admin console,
+blade-pi1 and blade-pi2 also `tag:k3s-server`, and they kept
+`tag:buckle-agent` and `tag:compute-blade`. `tags.yaml` followed in the same
+change.
 
 ## A Kubernetes proxy
 

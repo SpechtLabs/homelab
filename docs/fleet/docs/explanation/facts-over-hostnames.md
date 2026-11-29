@@ -14,7 +14,7 @@ reinstall or a new host nobody remembered to add.
 
 ## Where ids remain
 
-Some roles have no hardware fact: which host is the Buckle server, the k3s leader, the Jitsi box,
+Some roles have no hardware fact: which host is the Buckle server, which are the k3s servers and which one started etcd, the Jitsi box,
 the two hosts that shut down last on power loss. Those groups select by `host.id`
 ([Groups](../reference/groups.md#roles-by-host-id)).
 

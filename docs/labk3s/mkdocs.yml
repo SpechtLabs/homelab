@@ -1,5 +1,5 @@
 site_name: labk3s
-site_description: The k3s cluster at home (clusterpi-leader and clusterpi-worker1..4), brought up by Buckle, run over the tailnet, deployed by Argo CD
+site_description: The k3s cluster at home (three servers with embedded etcd, six workers), brought up by Buckle, run over the tailnet, deployed by Argo CD
 repo_url: https://github.com/SpechtLabs/homelab
 edit_uri: edit/main/docs/labk3s/docs/
 nav:
@@ -20,7 +20,9 @@ nav:
       - Take a node out of service: how-to/take-a-node-out-of-service.md
       - Expose an app on the tailnet: how-to/expose-an-app-on-the-tailnet.md
       - Add a worker: how-to/add-a-worker.md
-      - Replace or re-create the server: how-to/replace-or-re-create-the-server.md
+      - Add a server: how-to/add-a-server.md
+      - Replace or re-create a server: how-to/replace-or-re-create-the-server.md
+      - Restore etcd from a snapshot: how-to/restore-etcd.md
       - Reset k3s: how-to/reset-k3s.md
   - Reference:
       - reference/index.md
@@ -32,6 +34,7 @@ nav:
       - Alerts and dashboards: reference/alerts-and-dashboards.md
   - Explanation:
       - explanation/index.md
+      - The control plane: explanation/control-plane.md
       - k3s over the tailnet: explanation/k3s-over-the-tailnet.md
       - Cilium as the CNI: explanation/cilium.md
       - Buckle and Argo CD: explanation/buckle-and-argo-cd.md

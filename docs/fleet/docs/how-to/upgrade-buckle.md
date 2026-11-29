@@ -16,8 +16,9 @@ with).
    under an emulated x86-64-v2 CPU, because 2.14.0's amd64 build crashed the NUC with SIGILL.
 2. The merge rolls out like any change. `modules/buckle` runs `buckle update --to <version>` on
    each host (one GitHub API call per host) and restarts the agent 90 s after the run, from a
-   transient `buckle-upgrade-<version>` unit, so the run reports first. Order: the four blades,
-   then `core` two at a time (isa restarts `buckle-server` and its agent together), then `fleet`.
+   transient `buckle-upgrade-<version>` unit, so the run reports first. Order: `core` first, two
+   at a time (isa restarts `buckle-server` and its agent together), then `fleet`. So the server
+   upgrades before the `fleet` agents.
 3. Both pins arrive in one PR. Renovate's own mise manager reports the `mise.toml` pin as
    `github:SierraSoftworks/buckle`, so `renovate.json` names it in the `buckle` group and the
    three-day wait; before that, 2.22.2 reached `mise.toml` alone on 2026-11-26 while the fleet
@@ -38,8 +39,10 @@ restarts any unit still running the replaced binary.
 
 ## Major releases
 
-The canary blades would otherwise upgrade before the server, and a protocol break there takes the
-control plane down. So the server goes first, by hand.
+Renovate doesn't propose majors: a protocol break between the server and its agents would stop
+every rollout until both sides match. isa is in `core`, the first phase, but other `core` hosts
+upgrade alongside it (two at a time). So the server goes first, by hand, before any agent gets the
+new version.
 
 **Before you start:** the release notes read; SSH to isa as `cedi`; no rollout running (check
 **Rollouts**; the controller resumes rollouts after a restart, but a quiet moment is easier to

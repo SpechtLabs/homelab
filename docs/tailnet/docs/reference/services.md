@@ -14,7 +14,7 @@ exists, whichever host serves it.
 | `svc:node-exporter` | 100.118.146.244 | nas-elbschloss | tcp:9100 | `tag:o11y-collector` |
 | `svc:nfs` | 100.123.239.59 | nas-elbschloss | tcp:2049 (NFS v4.1) | `tag:buckle-server`, `tag:k3s-server` (nightly backups, [`modules/nas-backup`](https://github.com/SpechtLabs/homelab/blob/main/modules/nas-backup/module.yaml)) |
 | `svc:hass` | 100.81.129.181 | hass-elbschloss (Home Assistant add-on's `services:`) | tcp:443 (HTTPS), tcp:8123 (plain HTTP) | `group:hass-users`, `tag:o11y-collector` |
-| `svc:labk3s` | 100.67.145.122 | clusterpi-leader | tcp:6443 (k3s API, passed through) | `group:sre`, `tag:k3s-node`, `tag:o11y-collector` |
+| `svc:labk3s` | 100.67.145.122 | clusterpi-leader, blade-pi1, blade-pi2 (each while its API is ready) | tcp:6443 (k3s API, passed through) | `group:sre`, `tag:k3s-node`, `tag:o11y-collector` |
 | `svc:lgtm` | 100.102.186.94 | specht-labs `tailnet-ingress` (specht-labs-ingress-0/1) | tcp:80 | `tag:buckle-agent`, `tag:o11y-agent`, `tag:o11y-collector`, `tag:smarthome` |
 | `svc:argocd` | 100.93.249.30 | specht-labs `tailnet-ingress` | tcp:443 (TLS passthrough) | `group:sre` |
 | `svc:backstage` | 100.93.117.9 | specht-labs `tailnet-ingress` | tcp:443 | `group:sre` |
@@ -29,7 +29,7 @@ exists, whichever host serves it.
 | `svc:nut` | admin console | `approve-nut`: `tag:nut-server` | [`modules/nut-server`](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/module.yaml) | `api:nut` |
 | `svc:nas`, `svc:stream`, `svc:node-exporter`, `svc:nfs` | admin console | `approve-nas`: `tag:nas` | by hand on the NAS ([`nas/README.md`](https://github.com/SpechtLabs/homelab/blob/main/nas/README.md)) | [`nas/catalog-info.yaml`](https://github.com/SpechtLabs/homelab/blob/main/nas/catalog-info.yaml) |
 | `svc:hass` | admin console | `approve-hass`: `tag:hass-server` | the Home Assistant Tailscale add-on | `api:home-assistant-api` ([`catalog/home-assistant.yaml`](https://github.com/SpechtLabs/homelab/blob/main/catalog/home-assistant.yaml)) |
-| `svc:labk3s` | admin console | `approve-labk3s`: `tag:k3s-server` | [`modules/k3s-server`](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) | `api:labk3s-kubernetes-api` |
+| `svc:labk3s` | admin console | `approve-labk3s`: `tag:k3s-server` | [`modules/k3s-server`](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) on each server; `k3s-svc` advertises it once the local `/readyz` is ok and drains it when k3s stops | `api:labk3s-kubernetes-api` |
 | `svc:lgtm`, `svc:argocd`, `svc:backstage` | the operator, from the Kubernetes Service | `approve-specht-labs-ingress`: `tag:specht-labs-ingress` | [`tailnet-services.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml) | `api:loki-push`, `mimir-remote-write`, `tempo-otlp`, `argocd-api`, `backstage-web` |
 | `svc:labk3s-argocd-api`, `svc:lab-argocd` | the operator | `approve-labk3s-ingress`: `tag:labk3s-ingress` | [`argocd-api-tailnet.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml), the `argocd-server` Ingress | `api:argocd-labk3s-api`, `api:argocd-labk3s-web` |
 
@@ -44,5 +44,14 @@ Auto approvers are in [`tailscale/policy/auto-approvers.yaml`](https://github.co
   Grants to its Services list ports. On the NAS, `tailscale serve status`
   prints "No serve config"; `serve get-config --all` shows the Services.
 - `svc:nas` has no port 80.
+- `svc:labk3s` has a host per k3s server since 2026-11-29. Tailscale sends a
+  new connection to one of a Service's hosts without checking that it
+  serves, so each server takes part only while its API answers:
+  `k3s.service` runs `k3s-svc advertise` after start (waits up to 5 min for
+  the local `/readyz`, then `tailscale serve advertise svc:labk3s`) and
+  `k3s-svc drain` when it stops. Drain keeps existing connections and
+  refuses new ones. On a server,
+  `tailscale debug prefs | grep -A3 AdvertiseServices` lists `svc:labk3s`
+  while it's advertised.
 - The specht-labs Services map only the VIP's IPv4 address (the cluster is
   IPv4-only), so their DNS records are A records only.

@@ -31,7 +31,7 @@ The CI job `k3s-one-minor` in [`validate.yml`](https://github.com/SpechtLabs/hom
 
 ## What the rollout does
 
-The k3s nodes are in the `fleet` phase. `k3s-agent` `needs: group:k3s-server`, so `clusterpi-leader` goes first. Then the workers follow one at a time (`k3s-agent` has `parallel: 1`). Before each node's run, labk3s cordons and drains it (`maintenance: { drain: disruptive, deadline: 10m }`, both modules are `disrupts: node`), and uncordons it once the host's health checks pass. Details: [Buckle settings](../reference/buckle-settings.md).
+The k3s nodes are in the `fleet` phase. `k3s-agent` `needs: group:k3s-server`, so the three servers go first, one at a time (`k3s-server` has `parallel: 1`, so etcd keeps two of three members and the API stays up). Then the workers follow one at a time (`k3s-agent` has `parallel: 1`). Before each node's run, labk3s cordons and drains it (`maintenance: { drain: disruptive, deadline: 10m }`, both modules are `disrupts: node`), and uncordons it once the host's health checks pass. Details: [Buckle settings](../reference/buckle-settings.md).
 
 ## Check it worked
 
@@ -39,11 +39,11 @@ The k3s nodes are in the `fleet` phase. `k3s-agent` `needs: group:k3s-server`, s
 KUBECONFIG=~/.kube/configs/labk3s kubectl --context labk3s get nodes
 ```
 
-All five nodes `Ready`, none `SchedulingDisabled`, and the `VERSION` column shows the new version. In the Buckle UI the rollout ends `completed`.
+All nodes `Ready` (except one tainted out of service), none `SchedulingDisabled` unless it was cordoned on purpose, and the `VERSION` column shows the new version. In the Buckle UI the rollout ends `completed`.
 
 ## If it didn't
 
-- **The rollout paused** (`on_failure: pause`): the failed host's page shows which check failed. `unit`, `kubelet` and `apiserver` are required on the server; `unit` and `kubelet` on the agents.
+- **The rollout paused** (`on_failure: pause`): the failed host's page shows which check failed. `unit`, `kubelet`, `apiserver` and `etcd` are required on the servers; `unit` and `kubelet` on the agents. A server that fails stops the rollout before the next server, so at most one etcd member is affected.
 - **A node stays cordoned:** a host that fails after its apply keeps its node drained until a retry is healthy. Uncordon by hand with `kubectl --context labk3s uncordon <node>` once you've fixed it.
 - **Roll back:** revert the bump. Going back a minor isn't something Kubernetes supports; for a patch it's the same rollout in reverse.
 - **`github.release` failed with a rate limit:** each plan that isn't on the pinned version costs one anonymous GitHub API call, 60 per hour shared by the whole home IP. Wait an hour and retry the host.

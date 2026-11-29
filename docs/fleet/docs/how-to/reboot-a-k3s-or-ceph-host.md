@@ -1,6 +1,6 @@
 # Reboot a k3s or Ceph host
 
-Use this when a `clusterpi-*` or `storagepi-ceph*` host needs a reboot or a patch now and you want
+Use this when a `clusterpi-*`, `blade-pi*` or `storagepi-ceph*` host needs a reboot or a patch now and you want
 the same safety the nightly runs get: the k3s node cordoned and drained first and uncordoned once
 healthy, Ceph back to clean before the next Ceph host goes.
 
@@ -19,7 +19,9 @@ the UI. No other rollout running (check **Rollouts**); an action rollout queues 
 
     For a patch with a reboot only if needed, use `"action":"upgrade"`. Several hosts:
     `"selector":"host.groups contains \"k3s-agent\""` (one at a time, `k3s-agent`'s
-    `parallel: 1`) or `"host.groups contains \"ceph\""` (one at a time, `ceph`'s `parallel: 1`).
+    `parallel: 1`), `"host.groups contains \"k3s-server\""` (clusterpi-leader, blade-pi1,
+    blade-pi2, one at a time, `k3s-server`'s `parallel: 1`, so etcd keeps two of its three
+    members) or `"host.groups contains \"ceph\""` (one at a time, `ceph`'s `parallel: 1`).
 
     In the UI: **Hosts**, **Run action…**, pick `base` / Reboot, enter the same selector and a
     note.
@@ -56,3 +58,8 @@ shows `HEALTH_OK` (or only the muted warnings).
 - A node stays cordoned after a failed run: a row that fails after its apply leaves the node
   drained until a retry is healthy or the host is rolled back. Retry, or
   `kubectl --context labk3s uncordon <node>` once you've fixed it by hand.
+- A node you had cordoned on purpose is schedulable again: the rollout's uncordon doesn't know
+  about earlier cordons. Cordon it again (clusterpi-worker2 is cordoned on purpose since
+  2026-11-29; see the labk3s docs' *Take a node out of service*).
+- Never reboot two k3s servers by hand at the same time: with two of the three etcd members down,
+  the API stops.

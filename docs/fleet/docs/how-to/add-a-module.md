@@ -58,8 +58,8 @@ module reference: <https://buckle.sierrasoftworks.com>.
     `buckle plan` changes nothing. It resolves secrets itself from `/etc/buckle/secrets`, which
     exists only on isa, so a module that uses secrets can't be planned on another host this way.
 
-6. PR, merge. The blades go first; pick a `when` that includes them if you want the canary to
-   prove the module, or watch the first host that runs it closely.
+6. PR, merge. `core` goes first (isa, the NUC, timepi, jumphost), then `fleet`; there's no canary
+   phase since 2026-11-29. Watch the first host that runs the module closely.
 
 !!! warning "Unverified"
     Step 5's copy-and-plan commands haven't been run while writing this page. The README
@@ -82,7 +82,7 @@ module reference: <https://buckle.sierrasoftworks.com>.
 - **`command.run` with a `remove:` needs an explicit `id`**, or editing the command runs the old
   `remove:`. Never attach destructive removal hooks (there's no k3s uninstall for this reason).
 - **`file.absent` on a non-empty directory needs `recursive: true`**, or the step blocks and the
-  canary pauses.
+  rollout pauses.
 - **`github.release` spends a GitHub API call per host per plan** while a host isn't on the pin.
   Prefer `file.download` of the release asset with `checksum:` its `checksums.txt`.
 - **Health check regexes are Rust regexes**: `$` doesn't match before `systemctl`'s trailing

@@ -65,8 +65,8 @@ there a policy in which neither path works. `test-nut`, `test-buckle` and
 
 ## What doesn't fit
 
-Some traffic can't go through a Service at all: Ceph and the labk3s node
-mesh, where every peer is reached at its own address; tsidp and TKA, which
+Some traffic can't go through a Service at all: Ceph, the labk3s node mesh
+and the k3s servers' etcd, where every peer is reached at its own address; tsidp and TKA, which
 read capabilities off connections to their own address; per-device things
 like the web UI and exit nodes. Those stay device destinations, and
 [Why some destinations stay devices](why-some-destinations-stay-devices.md)

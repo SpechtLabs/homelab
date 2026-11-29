@@ -17,7 +17,7 @@ clusters:
 
 | Setting | Means |
 |---|---|
-| `executors` | the k3s server applies labk3s's workloads (`workloads/argocd-root`) |
+| `executors` | the k3s servers apply labk3s's workloads (`workloads/argocd-root`) |
 | `identity: local` | with its own admin kubeconfig, `/etc/rancher/k3s/k3s.yaml` |
 | `drain: disruptive` | a rollout cordons and drains a node before a run that disrupts it, and uncordons it once the host is healthy |
 | `deadline: 10m` | how long the pods get to move before the drain counts as failed |
@@ -30,23 +30,33 @@ Single-host actions from the host page run outside a rollout and don't drain.
 
 | Group | Selector |
 |---|---|
-| `k3s-server` | `host.id == "clusterpi-leader"` |
-| `k3s-agent` | `host.id like "clusterpi-worker*"` |
+| `k3s-server` | `host.id in ["clusterpi-leader", "blade-pi1", "blade-pi2"]` |
+| `k3s-agent` | `host.id like "clusterpi-worker*"`, or `host.id in ["blade-pi3", "blade-pi4"]` |
+| `k3s-init` | `host.id == "clusterpi-leader"` |
+
+`k3s-init` is the server that started etcd. It alone gets `cluster-init: true`, and it alone runs `argocd-seed` and the nightly `k3s` backup (`nas-backup`). Keep it to one host, and only one that has etcd data ([The control plane](../explanation/control-plane.md#the-k3s-init-server)).
 
 ## Module ordering and limits
 
 | Module | `needs` | `parallel` | `disrupts` |
 |---|---|---|---|
-| `k3s-server` | `base` | (phase limit) | `node` |
+| `k3s-server` | `base` | 1 | `node` |
 | `k3s-agent` | `base`, `group:k3s-server` | 1 | `node` |
-| `argocd-seed` | `k3s-server` | | |
+| `argocd-seed` (on `k3s-init`) | `k3s-server` | | |
 | workload `argocd-root` | `module:argocd-seed` | | `removal: keep` |
 
-A module's `parallel` counts every host that runs it while that host's plan changes anything, whichever module changes it. So `k3s-agent: parallel: 1` means one worker at a time for any change, a `base` reboot included.
+A module's `parallel` counts every host that runs it while that host's plan changes anything, whichever module changes it. So `k3s-server: parallel: 1` means one server at a time for any change, a `base` reboot included, and etcd keeps two of its three members. `k3s-agent: parallel: 1` is the same for the workers.
 
 ## Phases
 
-The k3s nodes are in the last phase, `fleet` (`select: 'true'`, `parallel: 4`, `approval: auto`). The limits above leave room for one k3s node, one Ceph host and meet at once. Before that come `canary` (the four blades) and `core` (nuc, isa, timepi, jumphost).
+Two phases, in this order:
+
+| Phase | Hosts | `parallel` | `approval` |
+|---|---|---|---|
+| `core` | nuc, isa, timepi, jumphost | 2 | `auto` |
+| `fleet` | everything else (`select: 'true'`), the k3s nodes and the blades among them | 4 | `auto` |
+
+`core` goes first, so the Buckle server on isa upgrades before every agent. In `fleet` the module limits above leave room for one k3s server, one worker, one Ceph host and meet at once. Until 2026-11-29 a `canary` phase ran the four blades first; it went when the blades became labk3s nodes.
 
 | Rollout setting | Value |
 |---|---|

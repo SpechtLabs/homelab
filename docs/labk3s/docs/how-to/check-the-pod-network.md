@@ -25,7 +25,7 @@ One agent per node that isn't out of service, all `1/1 Running`, and one operato
 kubectl --context labk3s -n kube-system exec "$(cilium_on clusterpi-worker1)" -c cilium-agent -- cilium-dbg status
 ```
 
-Healthy looks like: `Kubernetes: Ok`, `KubeProxyReplacement: False`, `Routing: Network: Tunnel [vxlan]`, `Masquerading: IPTables`, `IPAM` allocating from the node's own `10.42.x.0/24`, and `Cluster health: 4/4 reachable` (one per node in service).
+Healthy looks like: `Kubernetes: Ok`, `KubeProxyReplacement: False`, `Routing: Network: Tunnel [vxlan]`, `Masquerading: IPTables`, `IPAM` allocating from the node's own `10.42.x.0/24`, and `Cluster health: N/N reachable`, one per node with a Cilium agent. That's every node not tainted out of service, the cordoned `clusterpi-worker2` included: 8 of the 9 nodes on 2026-11-29.
 
 ## 3. Can the nodes reach each other?
 

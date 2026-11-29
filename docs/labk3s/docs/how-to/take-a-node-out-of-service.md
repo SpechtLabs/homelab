@@ -7,6 +7,8 @@ Use this when a node will be gone for longer than a reboot: dead hardware waitin
 | off, and stays off (dead PSU or PoE HAT, failed board) | taint it `node.kubernetes.io/out-of-service` | Kubernetes force-deletes its pods and detaches their volumes, DaemonSets stop placing pods there, and the labk3s alerts leave it out |
 | running, but suspect (a disk that corrupts data, flaky RAM) | cordon it, with an annotation saying why | nothing new schedules there; its DaemonSet pods keep running and it stays in every alert |
 
+This page is for workers. A dead server is also a missing etcd member, and the cluster has no member to spare until it's replaced: [Replace or re-create a server](replace-or-re-create-the-server.md).
+
 **Before you start:** [kubectl access](get-kubectl-access.md). Check the node really is down before you taint it: `tailscale status | grep <node>` says `offline`, and the switch port shows no link (the [fleet docs](https://backstage.k8s.specht-labs.de/docs/default/system/fleet/) have the PoE port map). The taint tells Kubernetes the node's workloads are gone. If it's actually still running them, you get the same pod twice.
 
 ## Mark a dead node
@@ -34,8 +36,8 @@ kubectl --context labk3s annotate node clusterpi-worker2 \
 
 Running pods stay put. To move them off too, drain it: [Drain and reboot a node](drain-and-reboot-a-node.md), without the reboot.
 
-!!! warning "Unverified"
-    A rollout that drains the node (`maintenance: drain: disruptive`) cordons it and uncordons it once its health checks pass. Whether it leaves alone a cordon that was there before hasn't been tested. After a rollout that touched the node, check `kubectl --context labk3s get node <node>` and cordon it again if needed.
+!!! warning "A rollout lifts the cordon"
+    A rollout that drains the node (`maintenance: drain: disruptive`) cordons it and uncordons it once its health checks pass (buckle-kube's `uncordon` in `nodes.rs`), whether or not it was cordoned before. After a rollout that touched the node, check `kubectl --context labk3s get node <node>` and cordon it again if needed.
 
 ## Bring it back
 

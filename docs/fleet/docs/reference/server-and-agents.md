@@ -102,5 +102,6 @@ Declared in `buckle.yaml`, one file each in `/etc/buckle/secrets/`.
 | On the host | `sudo buckle status`, `sudo buckle health`, `sudo buckle plan`, `sudo journalctl -u buckle-agent` |
 | Upgrade | `modules/buckle`: `buckle update --to <buckle_version>`, restart 90 s after the run via `buckle-upgrade-<version>.timer` |
 
-On the k3s server the agent is also `labk3s`'s executor (`identity: local`,
+On the k3s servers (clusterpi-leader, blade-pi1, blade-pi2) the agent is also an executor for
+`labk3s` (`executors` selects the `k3s-server` group; `identity: local`,
 `/etc/rancher/k3s/k3s.yaml`).

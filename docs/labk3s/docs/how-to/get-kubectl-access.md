@@ -17,11 +17,11 @@ The working copy lives at `~/.kube/configs/labk3s`, with context `labk3s` and se
    kubectl --context labk3s get nodes
    ```
 
-   You should see five `Ready` nodes with `100.x` internal IPs.
+   You should see the nine nodes with `100.x` internal IPs, all `Ready` except one out of service ([Nodes](../reference/nodes.md#out-of-service)).
 
 ### If the file is missing
 
-Rebuild it from the server's own kubeconfig, `/etc/rancher/k3s/k3s.yaml` on `clusterpi-leader` (root-only, mode 0600; admins may Tailscale-SSH there as root).
+Rebuild it from a server's own kubeconfig, `/etc/rancher/k3s/k3s.yaml` on `clusterpi-leader`, `blade-pi1` or `blade-pi2` (root-only, mode 0600; admins may Tailscale-SSH there as root).
 
 !!! warning "Unverified"
     How `~/.kube/configs/labk3s` was first made isn't recorded. k3s writes `k3s.yaml` with a localhost `server:` and a context called `default`; the steps below assume that. Check the copied file before using it.

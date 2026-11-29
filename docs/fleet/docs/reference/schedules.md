@@ -9,8 +9,8 @@ name is the schedule's name. The server runs the **stable** revision's schedules
 | `nightly-kernel-reboots` | `30 5 * * *` | Europe/Berlin | `base: reboot-if-required` | `auto` | `2h` | Nightly reboots for pending kernels |
 
 Neither sets `select`, so both run on every host offering the action (all 17), through the rollout
-phases and module limits: blades together, `core` two at a time, then one Ceph host and one k3s
-node at a time, each node drained around its reboot.
+phases and module limits: `core` two at a time, then one Ceph host, one k3s server and one k3s
+worker at a time, each node drained around its reboot.
 
 Behaviour that matters here:
 

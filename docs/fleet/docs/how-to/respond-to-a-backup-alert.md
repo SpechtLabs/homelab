@@ -42,6 +42,13 @@ The backup's last NAS copy is more than 26 h old: it ran, but the NAS step has f
     - `VACUUM INTO failed`, `fails quick_check`, `tar failed`: the source itself. Check the
       database or directory named in [Backups](../reference/backups.md); for a database, `sudo
       sqlite3 <source> 'PRAGMA quick_check;'`.
+    - `k3s: k3s etcd-snapshot save failed` or `k3s: no new snapshot in
+      /var/lib/rancher/k3s/server/db/snapshots` (on clusterpi-leader): k3s couldn't take the
+      snapshot. Check that k3s and its etcd member are up (`sudo k3s kubectl get --raw
+      /readyz/etcd` prints `ok`), then run it by hand and read the error:
+      `sudo k3s etcd-snapshot save --data-dir /var/lib/rancher/k3s --name k3s-nightly`. etcd
+      itself belongs to the
+      [labk3s](https://backstage.k8s.specht-labs.de/docs/default/system/labk3s/) docs.
 3. Once the cause is fixed, run the backups now:
 
     ```sh

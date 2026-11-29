@@ -12,8 +12,8 @@ Use this when a new compute-blade-agent release is out and you want it on the bl
    ```
 
    and open a PR. Read the release notes first: [releases](https://github.com/compute-blade-community/compute-blade-agent/releases).
-2. Once merged, Buckle installs the release's `.deb` from GitHub on all four blades at once (the canary phase) and restarts the agent.
-3. Watch the canary phase in the Buckle UI. The agent's health checks (`agent`, `packaged-binary`, `metrics`, `api-certificate`) have to pass before any other host gets the revision.
+2. Once merged, Buckle installs the release's `.deb` from GitHub on the blades and restarts the agent. The rollout no longer starts with the blades: they're labk3s nodes and roll out in `fleet`, after `core`, one server blade and one worker blade at a time (the `parallel: 1` of `k3s-server` and `k3s-agent`). The agent restart doesn't drain the node.
+3. Watch the `fleet` phase in the Buckle UI. On each blade the agent's health checks (`agent`, `packaged-binary`, `metrics`, `api-certificate`) have to pass before it counts as healthy; a failure pauses the rollout before the remaining blades get the release.
 
 ## Check it worked
 
@@ -28,5 +28,5 @@ The new version everywhere, every blade `HEALTH OK`, and fans at a few thousand 
 
 ## If it didn't
 
-- Rollout paused at `canary`: the new agent fails a health check on some blade. Check its log (`journalctl -u compute-blade-agent -n 50`), then revert the version bump in both files. The `apt.package` task pins an exact version, so the revert should install the old one again (a downgrade hasn't been tried here).
+- Rollout paused in `fleet` on a blade: the new agent fails a health check there. Check its log (`journalctl -u compute-blade-agent -n 50`), then revert the version bump in both files. The `apt.package` task pins an exact version, so the revert should install the old one again (a downgrade hasn't been tried here).
 - bladectl on the Mac and the agents disagree after a partial upgrade: `mise install` in the checkout picks up the version `mise.toml` pins.

@@ -1,6 +1,6 @@
 # Why some destinations stay devices
 
-The [model](abac-model.md) wants every destination to be a Service. Eight
+The [model](abac-model.md) wants every destination to be a Service. Nine
 aren't, and each has its own reason; Backstage's plugin knows the categories
 and warns about any device destination outside them.
 
@@ -24,7 +24,16 @@ the kubelet API (10250) and ceph-csi's metrics (8681) go node to node among
 `tag:k3s-node`, and every node is a peer. The API itself isn't device
 traffic any more: the server advertises `svc:labk3s`'s address, so the
 `kubernetes` endpoint, the agents' load balancers and pods calling
-`kubernetes.default` all use the Service, and no grant names the server.
+`kubernetes.default` all use the Service, and the API needs no device grant.
+
+The k3s servers' etcd is a mesh of its own since 2026-11-29, when labk3s
+went from one server to three (clusterpi-leader, blade-pi1, blade-pi2). Each
+member talks raft to the others on tcp:2380 at their own addresses, and k3s
+adds and removes members through the etcd client port, tcp:2379. A Service
+would send that to whichever server Tailscale picks, which is the wrong
+member. So it's scoped like the Ceph mesh: `tag:k3s-server` to
+`tag:k3s-server`, nothing from the other nodes. `test-labk3s` checks both
+sides: the servers reach each other on 2379 and 2380, `tag:k3s-node` doesn't.
 
 A mesh has a sharp edge. A node half on the LAN and half on the tailnet can't
 exchange VXLAN with the others, so a change to how the nodes connect has to

@@ -2,8 +2,8 @@
 
 [Buckle](https://buckle.sierrasoftworks.com) configures every Debian host in the homelab from
 [SpechtLabs/homelab](https://github.com/SpechtLabs/homelab). The server runs on **isa** and polls
-`main` every 30 s; each new commit becomes a revision that rolls out through three phases
-(`canary`, `core`, `fleet`), host by host, gated on health checks. Agents dial the server over the
+`main` every 30 s; each new commit becomes a revision that rolls out through two phases
+(`core`, then `fleet`), host by host, gated on health checks. Agents dial the server over the
 tailnet and are identified by their Tailscale node name, so there's no SSH and no inventory.
 
 UI and API: <https://buckle.sphinx-map.ts.net> (sign-in through tsidp, `group:admins` only).

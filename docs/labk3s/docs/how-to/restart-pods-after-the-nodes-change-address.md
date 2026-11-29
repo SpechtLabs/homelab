@@ -19,7 +19,7 @@ Use this after anything changes the nodes' addresses: a change to `node-ip` or `
    kubectl --context labk3s -n ceph-csi-rbd get pods -l component=nodeplugin -o wide -w
    ```
 
-   Repeat for `clusterpi-worker2` to `clusterpi-worker4` and `clusterpi-leader`. Don't use `kubectl rollout restart`: it writes an annotation into the DaemonSet, which Argo CD's self-heal sees as drift and reverts.
+   Repeat for every other node: `clusterpi-worker2` to `clusterpi-worker4`, `blade-pi1` to `blade-pi4` and `clusterpi-leader`. Don't use `kubectl rollout restart`: it writes an annotation into the DaemonSet, which Argo CD's self-heal sees as drift and reverts.
 
 To find other hostNetwork pods if more appear later:
 

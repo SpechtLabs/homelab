@@ -1,7 +1,8 @@
 # Devices
 
 The tagged devices the homelab runs on the tailnet, from
-`tailscale status --json` on 2026-11-26. Addresses can change when a device
+`tailscale status --json` on 2026-11-26; the blades' tags as set on
+2026-11-29. Addresses can change when a device
 is re-created (Kubernetes proxies are, on a retag); check with
 `dig +short <name>.sphinx-map.ts.net`. People's own devices are untagged and
 not listed here.
@@ -14,10 +15,11 @@ not listed here.
 | jumphost | 100.83.246.57 | buckle-agent, jumphost | Pi 5; may open Tailscale SSH to the rest |
 | timepi | 100.76.183.25 | buckle-agent | GPS/PPS time server |
 | meet | 100.85.86.18 | buckle-agent, o11y-agent | Jitsi |
-| clusterpi-leader | 100.92.89.43 | buckle-agent, ceph-client, k3s-node, k3s-server | labk3s server, serves `svc:labk3s` |
+| clusterpi-leader | 100.92.89.43 | buckle-agent, ceph-client, k3s-node, k3s-server | labk3s server and etcd member, serves `svc:labk3s` |
 | clusterpi-worker1..4 | 100.94.152.81, 100.123.236.103, 100.126.248.78, 100.103.254.83 | buckle-agent, ceph-client, k3s-node | labk3s agents |
 | storagepi-ceph1..3 | 100.105.212.35, 100.107.71.68, 100.118.224.54 | buckle-agent, ceph | Ceph |
-| blade-pi1..4 | 100.127.89.27, 100.105.166.24, 100.123.23.104, 100.97.100.127 | buckle-agent, compute-blade | compute blades |
+| blade-pi1, blade-pi2 | 100.127.89.27, 100.105.166.24 | buckle-agent, ceph-client, compute-blade, k3s-node, k3s-server | compute blades; labk3s servers and etcd members, serve `svc:labk3s` |
+| blade-pi3, blade-pi4 | 100.123.23.104, 100.97.100.127 | buckle-agent, ceph-client, compute-blade, k3s-node | compute blades; labk3s agents |
 | nas-elbschloss | 100.71.201.45 | nas, tsidp-client | the Synology; serves four Services; offers itself as an exit node |
 | hass-elbschloss | 100.75.135.70 | hass-server, smarthome | Home Assistant at home, serves `svc:hass`; tags from the add-on's `advertise_tags` |
 | hass-schiltach | 100.89.41.43 | smarthome | Home Assistant in Schiltach |

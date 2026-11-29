@@ -133,7 +133,12 @@ health:
       run: "tailscale debug prefs | grep -A3 '\"AdvertiseServices\"' | grep -q '\"svc:{{ vars.k3s_service }}\"'"
       expect: { exit: 0 }
     required: false
+  # Every node Ready, except one taken out of service on purpose (tainted
+  # node.kubernetes.io/out-of-service: dead hardware waiting for parts).
   - name: nodes-ready
     command:
-      run: "/usr/local/bin/k3s kubectl get nodes --no-headers | awk '$2 != \"Ready\" {bad=1} END {exit bad}'"
+      run: >-
+        /usr/local/bin/k3s kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}
+        {.status.conditions[?(@.type=="Ready")].status} {.spec.taints[*].key}{"\n"}{end}'
+        | awk '$2 != "True" && $0 !~ /out-of-service/ {bad=1} END {exit bad}'
     required: false     # one agent rebooting shouldn't fail the server's own rollout

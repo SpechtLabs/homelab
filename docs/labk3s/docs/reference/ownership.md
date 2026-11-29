@@ -6,9 +6,11 @@ No object has two managers. If you change something in the wrong place, the owne
 
 | What | Where |
 |---|---|
-| k3s binary, config, units, sysctls on all five nodes | `modules/k3s-server`, `modules/k3s-agent` |
-| `svc:labk3s` served from the leader | `modules/k3s-server`, task `svc-k3s` |
-| Argo CD's first install, only on a cluster without `argocd-server` | `modules/argocd-seed` |
+| k3s binary, config, units, sysctls on all nine nodes | `modules/k3s-server`, `modules/k3s-agent` |
+| `svc:labk3s` served from each server, drained and advertised with its API | `modules/k3s-server`, task `svc-k3s` and `/usr/local/sbin/k3s-svc` |
+| etcd's metrics scrape on each server (`127.0.0.1:2381`) | `modules/alloy`, var `o11y_role_scrapes` in `buckle.yaml` |
+| The nightly etcd snapshot to the NAS, from the `k3s-init` server | `modules/nas-backup`, entry `k3s` in `vars/backups.yaml` |
+| Argo CD's first install, only on a cluster without `argocd-server`, from the `k3s-init` server | `modules/argocd-seed` |
 | The root Application `argocd/1-meta-labk3s` | [`workloads/argocd-root/files/1-meta-labk3s.yaml`](https://github.com/SpechtLabs/homelab/blob/main/workloads/argocd-root/files/1-meta-labk3s.yaml) |
 
 `1-meta-labk3s` syncs `argo-apps/labk3s` from k8s-deployment `main` with `prune` and `selfHeal`. It carries `argocd.argoproj.io/sync-options: Prune=false`, so Argo CD never prunes it, and the workload has `removal: keep`, so dropping it from Buckle never deletes it.
@@ -33,7 +35,7 @@ Chart versions as of 2026-11-29; they're pinned in each `kustomization.yaml` and
 
 ## k3s itself
 
-k3s ships CoreDNS, metrics-server and local-path-provisioner, with manifests under `/var/lib/rancher/k3s/server/manifests`; Traefik and flannel are off, kube-proxy is k3s's own. Since 2026-11-27 `ceph-rbd` is the **default** StorageClass (its Helm values in k8s-deployment). k3s's `local-storage.yaml` would mark `local-path` default again on every start, so [modules/k3s-server](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) puts a `local-storage.yaml.skip` next to it (k3s then ignores that manifest) and unmarks `local-path`. The provisioner keeps running, but k3s no longer upgrades it. The only `local-path` PVCs are TKA's two `tsnet-state` volumes.
+k3s runs the embedded etcd (one member per server) and takes its own snapshots twice a day on every server ([The control plane](../explanation/control-plane.md#where-the-backups-come-from)). It ships CoreDNS, metrics-server and local-path-provisioner, with manifests under `/var/lib/rancher/k3s/server/manifests`; Traefik and flannel are off, kube-proxy is k3s's own. Since 2026-11-27 `ceph-rbd` is the **default** StorageClass (its Helm values in k8s-deployment). k3s's `local-storage.yaml` would mark `local-path` default again on every start, so [modules/k3s-server](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) puts a `local-storage.yaml.skip` next to it (k3s then ignores that manifest) and unmarks `local-path`. The provisioner keeps running, but k3s no longer upgrades it. The only `local-path` PVCs are TKA's two `tsnet-state` volumes.
 
 ## Leftovers, removed
 

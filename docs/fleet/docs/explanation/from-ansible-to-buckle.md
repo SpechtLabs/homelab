@@ -49,6 +49,7 @@ this page keeps what still explains today's setup.
 | 2026-11-24 | Buckle 2.22.0: node maintenance (cedi's buckle#907); phases rebuilt as `canary`/`core`/`fleet` with module limits, no bakes |
 | 2026-11-26 | Repo moved from cedi/homelab to SpechtLabs/homelab |
 | 2026-11-27 | One `nas-backup` module for every NAS backup (Buckle database and secrets, tsidp, the k3s datastore); fleet on Buckle 2.22.2 |
+| 2026-11-29 | labk3s on embedded etcd with three servers; the four blades became labk3s nodes, and the `canary` phase went: rollouts start with `core` |
 
 ## The phase plan that didn't survive
 

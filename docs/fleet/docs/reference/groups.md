@@ -3,7 +3,8 @@
 Groups are declared under `fleet.groups` in
 [`buckle.yaml`](https://github.com/SpechtLabs/homelab/blob/main/buckle.yaml) as selectors over a
 host's facts and id. Nothing lists hosts by hand except where no fact can tell. Membership below is
-what `mise run validate` computes from `fixtures/facts/` on 2026-11-26; a host's live groups are on
+what `mise run validate` computes from `fixtures/facts/` on 2026-11-26, with the k3s groups as
+`buckle.yaml` has them since 2026-11-29; a host's live groups are on
 its page (`GET /api/v1/hosts/<id>`, field `groups`).
 
 ## What the machine is
@@ -26,14 +27,16 @@ its page (`GET /api/v1/hosts/<id>`, field `groups`).
 
 ## Roles by host id
 
-No fact tells which host is the Buckle server or the k3s leader, and a Tailscale tag reaches
+No fact tells which host is the Buckle server, which hosts are k3s servers or which one started
+etcd, and a Tailscale tag reaches
 Buckle only when the agent next reports facts (after a restart), so a tag-derived role can't move in
 one rollout. These stay by id.
 
 | Group | Selector | Members |
 |---|---|---|
-| `k3s-server` | `host.id == "clusterpi-leader"` | clusterpi-leader |
-| `k3s-agent` | `host.id like "clusterpi-worker*"` | clusterpi-worker1..4 |
+| `k3s-server` | `host.id in ["clusterpi-leader", "blade-pi1", "blade-pi2"]` | clusterpi-leader, blade-pi1, blade-pi2 (3) |
+| `k3s-agent` | `host.id like "clusterpi-worker*" \|\| host.id in ["blade-pi3", "blade-pi4"]` | clusterpi-worker1..4, blade-pi3, blade-pi4 (6) |
+| `k3s-init` | `host.id == "clusterpi-leader"` | clusterpi-leader: the server that started etcd (`cluster-init: true`); also runs the `k3s` backup and `argocd-seed`. Never more than one host |
 | `ceph` | `host.id like "storagepi-ceph*"` | storagepi-ceph1..3 |
 | `buckle-server` | `host.id == "isa"` | isa |
 | `o11y-collector` | `host.id == "isa"` | isa |
@@ -53,5 +56,5 @@ Why the split, and how to move a group from ids to a fact:
 | Key | Value |
 |---|---|
 | `nodes` | hosts in `k3s-server` or `k3s-agent` |
-| `executors` | hosts in `k3s-server` (applies with `/etc/rancher/k3s/k3s.yaml`) |
+| `executors` | hosts in `k3s-server`, all three servers (applies with `/etc/rancher/k3s/k3s.yaml`) |
 | `maintenance` | `{ drain: disruptive, deadline: 10m }`: cordon and drain a node before a run that reboots it or changes a `disrupts: node` module, uncordon once healthy |

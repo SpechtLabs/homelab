@@ -1,7 +1,7 @@
 # Modules
 
 The 25 modules in [`modules/`](https://github.com/SpechtLabs/homelab/tree/main/modules), checked
-against each `module.yaml` on 2026-11-26. "Selected by" is the module's `when` (groups are in
+against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (groups are in
 [Groups](groups.md)); hosts are what that selects today. Health checks per module are in
 [Health checks](health-checks.md).
 
@@ -10,7 +10,7 @@ against each `module.yaml` on 2026-11-26. "Selected by" is the module's `when` (
 | `base` | `debian` | all | Hostname = host id, locale, `git curl sudo locales cloud-guest-utils`, masks PackageKit, repairs a half-configured dpkg first, grows an ext4 root partition over free space behind it (`grow-root`; not on hosts with `ceph-disk`) |
 | `dotfiles` | `debian` | all | cedi/dotfiles at `dotfiles_ref` for the login account (`admin_user`), fish as its login shell |
 | `tailscale` | `debian` | all | Keeps tailscaled installed and current, `--ssh`, an exit node where `tailscale_exit_node` is set; never touches tags |
-| `alloy` | `debian` | all | Grafana Alloy: own exporters and logs to Loki/Mimir/Tempo (homelab, or spechtlabs on meet); OTLP receiver and remote scrapes on the collector |
+| `alloy` | `debian` | all | Grafana Alloy: own exporters and logs to Loki/Mimir/Tempo (homelab, or spechtlabs on meet), local scrapes from `o11y_local_scrapes` plus `o11y_role_scrapes` (etcd on the k3s servers); OTLP receiver and remote scrapes on the collector |
 | `ptp-facts` | `debian` | all | Script fact `host.facts.script.ptp`: is timepi on this host's LAN, does that NIC timestamp PTP in hardware |
 | `buckle` | (no `when`) | all | Buckle at `buckle_version`; owns the `server:` line of `agent.yaml`; restarts the agent (and the server on isa) 90 s after the run |
 | `pi-facts` | `pi` | Pis | Script fact `host.facts.script.rpi`: HAT EEPROM, NVMe, GPIO PPS input |
@@ -24,10 +24,10 @@ against each `module.yaml` on 2026-11-26. "Selected by" is the module's `when` (
 | `ptp-server` | `ptp-grandmaster` | timepi | gpsd + PPS discipline ntpsec; ptp4l/phc2sys serve PTP; time metrics as textfiles |
 | `tsidp` | `tsidp` | isa | The tailnet's OIDC provider (`idp.sphinx-map.ts.net`) |
 | `buckle-server` | `buckle-server` | isa | Keeps `/etc/buckle/secrets` root-only (0700); the rest of the server's config is installed by hand |
-| `nas-backup` | `buckle-server`, `tsidp` or `k3s-server` | isa, clusterpi-leader | Nightly backups from `vars/backups.yaml` to the NAS (NFS v4.1 via `svc:nfs`), kept locally too, with a metric per backup |
-| `k3s-server` | `k3s-server` | clusterpi-leader | k3s control plane (single server, SQLite/kine) |
-| `k3s-agent` | `k3s-agent` | clusterpi-worker1..4 | k3s workers, joined through `svc:labk3s` |
-| `argocd-seed` | `k3s-server` | clusterpi-leader | Installs Argo CD from k8s-deployment, only on a cluster that has none |
+| `nas-backup` | `buckle-server`, `tsidp` or `k3s-init` | isa, clusterpi-leader | Nightly backups from `vars/backups.yaml` to the NAS (NFS v4.1 via `svc:nfs`), kept locally too, with a metric per backup |
+| `k3s-server` | `k3s-server` | clusterpi-leader, blade-pi1, blade-pi2 | k3s control plane: three servers with embedded etcd, each a host of `svc:labk3s` while its API is ready (`k3s-svc`); `cluster-init` only in `k3s-init`, the others join through `svc:labk3s` |
+| `k3s-agent` | `k3s-agent` | clusterpi-worker1..4, blade-pi3, blade-pi4 | k3s workers, joined through `svc:labk3s` |
+| `argocd-seed` | `k3s-init` | clusterpi-leader | Installs Argo CD from k8s-deployment, only on a cluster that has none; once per cluster |
 | `ceph-disk` | `ceph` | storagepi-ceph1..3 | Splits the NVMe into root + OSD partition from the initramfs, once |
 | `ceph` | `ceph` | storagepi-ceph1..3 | Ceph via cephadm over the tailnet: host prep, specs, pools, keys, S3 users |
 | `compute-blade-agent` | `blades` | blade-pi1..4 | Fan curve, LEDs, power policy, buttons, metrics :9666, bladectl's mTLS API :8081 |
@@ -42,8 +42,9 @@ everything else from SpechtLabs/k8s-deployment.
 | Module | Setting | Effect in a rollout |
 |---|---|---|
 | `ceph` | `parallel: 1` | At most one Ceph host changing at a time, whatever module changes it (a reboot from `base` or `pi-firmware` counts) |
+| `k3s-server` | `parallel: 1` | At most one k3s server changing at a time, same counting: etcd keeps quorum with two of three members |
 | `k3s-agent` | `parallel: 1` | At most one k3s worker changing at a time, same counting |
-| `k3s-agent` | `needs: [base, 'group:k3s-server']` | Workers apply after the k3s server, also within the `fleet` phase |
+| `k3s-agent` | `needs: [base, 'group:k3s-server']` | Workers apply after the k3s servers, also within the `fleet` phase |
 | `k3s-server`, `k3s-agent` | `disrupts: node` | A change to them drains the node first (`labk3s` `maintenance`) |
 | `nas-backup`, `time-sync`, `ptp-server` | `needs: [alloy]` (and others) | The textfile directory their metrics go to exists first |
 | `pi-firmware` | `needs: [pi-facts]` | The PoE HAT task reads `host.facts.script.rpi` |

@@ -41,7 +41,9 @@ test rejects the whole policy and the previous one stays live.
    ```
 
    `tests` takes one test or a list; each has `src`, `proto`, and `accept`
-   and/or `deny`. An SSH test (`sshTests`) has `src`, `dst` (devices),
+   and/or `deny`. `test-labk3s` is a list: the node mesh from
+   `tag:k3s-node`, and etcd's 2379 and 2380 accepted only from
+   `tag:k3s-server`. An SSH test (`sshTests`) has `src`, `dst` (devices),
    `accept` (users let in directly) and `check` (users that need check mode),
    as in `test-ssh-nuc`.
 4. [Check it locally](check-a-policy-change-locally.md). The local render

@@ -17,7 +17,8 @@ a tailnet policy change if the host's tag can't reach `svc:nfs` yet.
     nas_backups:
       - name: my-db              # /var/backups/my-db, files my-db-nightly-<date>.*, metric label
         group: my-group          # hosts in this group run it
-        kind: sqlite             # sqlite: a consistent copy of a live database; dir: a tarball
+        kind: sqlite             # sqlite: a consistent copy of a live database; dir: a tarball;
+                                 # etcd: a k3s etcd snapshot (source: k3s's data dir)
         source: /var/lib/my-app/state.db
         folder: my-db            # the folder from step 1, under /volume1/homelab
         keep_local: 3

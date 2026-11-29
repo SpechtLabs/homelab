@@ -31,6 +31,6 @@ The server
 - [Restore the server database](restore-the-server-database.md): put a Buckle database backup back.
 - [Restore the Buckle secrets](restore-the-buckle-secrets.md): `/etc/buckle/secrets` from its tarball.
 - [Restore tsidp](restore-tsidp.md): the signing key, the clients, the node state.
-- [Restore the k3s datastore](restore-the-k3s-datastore.md): labk3s's SQLite datastore.
+- [Restore the k3s datastore](restore-the-k3s-datastore.md): labk3s's etcd, from the nightly snapshot.
 - [Sign in when tsidp is down](sign-in-when-tsidp-is-down.md): the break-glass server on localhost.
 - [Move the server to another host](move-the-server-to-another-host.md): the 2026-11-23 NUC to isa recipe.

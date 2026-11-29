@@ -32,7 +32,7 @@ settings. Home Assistant only reads the status.
 
 ## Why early and late
 
-The early group is the big one: five labk3s Pis, three Ceph Pis, four blades and the NUC. None
+The early group is the big one: labk3s's nine nodes (the five clusterpi Pis and, since 2026-11-29, the four blades), three Ceph Pis and the NUC. None
 of them is needed to get through an outage or to recover from one, and each drew battery for
 nothing, so they go after a minute. A minute rides out a flicker without taking the cluster
 down. How Ceph and labk3s come back afterwards is in their own docs.

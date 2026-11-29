@@ -7,7 +7,7 @@ Two GitOps tools touch labk3s, and the split between them is strict: Buckle owns
 Argo CD can't create its own root on a fresh cluster: there's no Argo CD yet to sync it. k8s-deployment's [first-deployment guide](https://github.com/SpechtLabs/k8s-deployment/blob/main/docs/first-deployment.md) solves that by hand (install CRDs, `kustomize build | kubectl apply`, apply the meta app). For labk3s, Buckle does those steps:
 
 1. `k3s-server` and `k3s-agent` bring up the cluster.
-2. `argocd-seed` applies the CNI, `apps/cilium/cluster/labk3s`, if the cluster has none: without it Argo CD's pods can't start. Then it renders `apps/argocd/cluster/labk3s` with kustomize, helm and ksops, decrypts its SOPS secrets with `ARGOCD_AGE_KEY`, and applies the result server-side. Rendered secrets go straight into the API, never to disk.
+2. `argocd-seed`, on the `k3s-init` server only (`clusterpi-leader`), applies the CNI, `apps/cilium/cluster/labk3s`, if the cluster has none: without it Argo CD's pods can't start. Then it renders `apps/argocd/cluster/labk3s` with kustomize, helm and ksops, decrypts its SOPS secrets with `ARGOCD_AGE_KEY`, and applies the result server-side. Rendered secrets go straight into the API, never to disk.
 3. The workload `argocd-root` applies `1-meta-labk3s`, which points at `argo-apps/labk3s`.
 
 From then on Argo CD's own `argocd` Application manages Argo CD. That's why `argo-apps/labk3s/` doesn't contain the meta app, unlike the specht-labs cluster.
@@ -28,4 +28,4 @@ Every Application has `selfHeal: true`. A `kubectl edit`, `patch`, `scale` or `r
 
 ## Buckle's own view of the cluster
 
-Buckle treats labk3s as a target of kind `kubernetes`, executed by the server with its own admin kubeconfig. It uses that for two things: applying `argocd-root`, and cordoning and draining nodes around disruptive runs (`maintenance`). It doesn't deploy apps, and it doesn't look at Argo CD's health beyond the non-required `argocd-server` check.
+Buckle treats labk3s as a target of kind `kubernetes`, executed by the k3s servers with their own admin kubeconfig. It uses that for two things: applying `argocd-root`, and cordoning and draining nodes around disruptive runs (`maintenance`). A server is drained like any node; `k3s-server`'s `parallel: 1` makes sure only one server is down at a time ([The control plane](control-plane.md#when-a-server-reboots)). It doesn't deploy apps, and it doesn't look at Argo CD's health beyond the non-required `argocd-server` check.

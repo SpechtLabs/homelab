@@ -60,7 +60,7 @@ For labk3s's side:
 kubectl --context labk3s -n ceph-csi-rbd get pods -o wide
 ```
 
-Two provisioner pods and one node plugin per node (5), all `Running`.
+Two provisioner pods and one node plugin per node that's up, all `Running`. labk3s has nine nodes since 2026-11-29 (the four compute blades joined); a node that's down or out of service has no running node plugin.
 
 ## Running several commands
 

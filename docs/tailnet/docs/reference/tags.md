@@ -2,7 +2,8 @@
 
 The 24 tags in the policy (`tagOwners`), from
 [`tailscale/policy/tags.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/tags.yaml).
-"Carried by" is from `tailscale status --json` on 2026-11-26; check it again
+"Carried by" is from `tailscale status --json` on 2026-11-26, with the blades'
+tags as set on 2026-11-29; check it again
 with `tailscale status --json | jq -r '.Peer[] | select(.Tags) | [.HostName, (.Tags|join(","))] | @tsv'`.
 
 ## Attribute tags: what a device is or does
@@ -11,9 +12,9 @@ with `tailscale status --json | jq -r '.Peer[] | select(.Tags) | [.HostName, (.T
 |---|---|---|---|
 | `tag:buckle-agent` | admins | all 17 Buckle hosts: blade-pi1..4, clusterpi-leader, clusterpi-worker1..4, storagepi-ceph1..3, isa, jumphost, meet, nuc, timepi | source for `svc:buckle` 7700, `svc:nut`, `svc:lgtm`; SSH destination |
 | `tag:ceph` | admins | storagepi-ceph1..3 | Ceph mesh (source and destination) |
-| `tag:ceph-client` | admins | clusterpi-leader, clusterpi-worker1..4 | source to `tag:ceph` (ceph-csi) |
-| `tag:k3s-node` | admins | clusterpi-leader, clusterpi-worker1..4 | labk3s node mesh, source for `svc:labk3s`; SSH destination |
-| `tag:compute-blade` | admins | blade-pi1..4 | SSH destination |
+| `tag:ceph-client` | admins | the nine labk3s nodes: clusterpi-leader, blade-pi1..4, clusterpi-worker1..4 | source to `tag:ceph` (ceph-csi) |
+| `tag:k3s-node` | admins | the nine labk3s nodes: clusterpi-leader, blade-pi1..4, clusterpi-worker1..4 | labk3s node mesh, source for `svc:labk3s`; SSH destination |
+| `tag:compute-blade` | admins | blade-pi1..4 (labk3s nodes too, through `tag:k3s-node`) | SSH destination; reaches neither Ceph nor labk3s on its own (`test-compute-blades`) |
 | `tag:smarthome` | admins | hass-elbschloss, hass-schiltach | source for `svc:lgtm`; SSH destination; web UI (5252) destination |
 | `tag:o11y-collector` | admins | isa | source: scrapes and probes through Services |
 | `tag:o11y-agent` | admins | meet, monitoring-lab-lgtm-egress | source for `svc:lgtm` (Home Assistant pushes as `tag:smarthome`) |
@@ -34,7 +35,7 @@ the exception, because their operator mints the proxies' keys.
 | `tag:buckle-server` | admins | isa | `svc:buckle` (also a source: `svc:nfs`) |
 | `tag:nut-server` | admins | isa | `svc:nut` |
 | `tag:nas` | admins | nas-elbschloss | `svc:nas`, `svc:stream`, `svc:node-exporter`, `svc:nfs` |
-| `tag:k3s-server` | admins | clusterpi-leader | `svc:labk3s` (also a source: `svc:nfs`) |
+| `tag:k3s-server` | admins | the three k3s servers: clusterpi-leader, blade-pi1, blade-pi2 | `svc:labk3s`, one host per server (also a source: `svc:nfs`; and the etcd mesh, `tag:k3s-server` to `tag:k3s-server` on tcp:2379, 2380) |
 | `tag:hass-server` | admins | hass-elbschloss (advertised by the Home Assistant Tailscale add-on's `advertise_tags`) | `svc:hass` |
 | `tag:specht-labs-ingress` | admins, `tag:k8s-operator` | specht-labs-ingress-0, -1 | `svc:lgtm`, `svc:argocd`, `svc:backstage` |
 | `tag:labk3s-ingress` | admins, `tag:k3s-operator` | labk3s-ingress-0, -1 | `svc:labk3s-argocd-api`, `svc:lab-argocd` |

@@ -53,6 +53,14 @@ from the admin console's policy on 2026-11-17, never on a device or in a
 rule) leaves the policy. clusterpi-leader (`tag:k3s-server`) joins isa as a
 source for `svc:nfs`: both back up to the NAS through `modules/nas-backup`.
 
+**2026-11-29.** labk3s moves from one k3s server to three with embedded
+etcd, and the four compute blades become its nodes. In the admin console
+blade-pi1..4 get `tag:k3s-node` and `tag:ceph-client`, blade-pi1 and
+blade-pi2 also `tag:k3s-server`, so `svc:labk3s` has three hosts. A new
+device destination, `tag:k3s-server` to `tag:k3s-server` on tcp:2379 and
+2380, carries etcd between the servers (`api:labk3s-etcd`), and
+`test-labk3s` denies those ports to `tag:k3s-node`.
+
 ## Retired tags
 
 | Tag | Retired | Notes |

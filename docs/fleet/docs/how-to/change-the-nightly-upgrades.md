@@ -10,8 +10,8 @@ Europe/Berlin time:
 | `nightly-upgrades` | 03:00 | `base: upgrade` on every host; reboots only where the upgrade installed a newer kernel |
 | `nightly-kernel-reboots` | 05:30 | `base: reboot-if-required` on every host; reboots where a newer kernel is installed than the one running |
 
-Both go through the normal phases (blades together, `core` two at a time, then `fleet` with one
-Ceph host and one k3s node at a time, nodes drained around their reboot) with `approval: auto`.
+Both go through the normal phases (`core` two at a time, then `fleet` with one Ceph host, one k3s
+server and one k3s worker at a time, nodes drained around their reboot) with `approval: auto`.
 
 ## See how last night went
 
