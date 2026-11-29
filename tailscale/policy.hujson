@@ -484,7 +484,7 @@
 		{
 			"src": ["tag:k3s-node"],
 			"dst": ["tag:k3s-node"],
-			"ip":  ["tcp:8681", "tcp:10250", "udp:8472"],
+			"ip":  ["tcp:4240", "tcp:8681", "tcp:10250", "udp:8472"],
 		},
 		// From the catalog: tsidp-oidc
 		// Consumed by argocd, argocd-labk3s, backstage, buckle-server, synology-dsm.
@@ -572,7 +572,7 @@
 		{
 			"src":    "tag:k3s-node",
 			"proto":  "tcp",
-			"accept": ["tag:k3s-node:10250", "tag:k3s-node:8681"],
+			"accept": ["tag:k3s-node:10250", "tag:k3s-node:8681", "tag:k3s-node:4240"],
 			"deny":   ["tag:k3s-server:6443"],
 		},
 		// The NAS only through its Services
