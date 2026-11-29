@@ -1,6 +1,7 @@
 name: argocd-seed
 description: Installs Cilium and Argo CD on a cluster that has neither, as k8s-deployment's first deployment does; Argo CD manages both from then on.
-when: 'host.groups contains "k3s-server"'
+# Once per cluster: on the server that started it.
+when: 'host.groups contains "k3s-init"'
 needs: [k3s-server]
 tags: [k3s, argocd]
 vars:

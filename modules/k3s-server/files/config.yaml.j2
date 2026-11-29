@@ -1,6 +1,18 @@
 # {{ buckle_managed }}
 token: "{{ secrets.K3S_TOKEN }}"
 data-dir: /var/lib/rancher/k3s
+# The datastore is k3s's embedded etcd, one member per server: three
+# servers keep quorum with one of them down.
+{%- if "k3s-init" in host.groups %}
+# This server started it: cluster-init turned the SQLite datastore into etcd
+# on 2026-11-29 and is a no-op on every start since (the member's data is in
+# db/etcd). Only ever on this one server (the k3s-init group).
+cluster-init: true
+{%- else %}
+# Joins the others through svc:labk3s on its first start. From then on it
+# starts from its own member data, and this only names where to ask.
+server: https://{{ vars.k3s_service }}.{{ vars.tailnet }}:6443
+{%- endif %}
 # labk3s runs over the tailnet: the node's address is its tailnet IPv4 (ips[0];
 # tailscale/policy.hujson, tag:k3s-node), and Cilium's VXLAN runs between those.
 # The API is advertised at svc:{{ vars.k3s_service }}'s address: it becomes the

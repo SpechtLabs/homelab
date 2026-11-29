@@ -15,6 +15,11 @@ fleet:
     # What the machine is for
     k3s-server: 'host.id == "clusterpi-leader"'
     k3s-agent:  'host.id like "clusterpi-worker*"'
+    # The server that started labk3s's etcd (cluster-init): every other server
+    # joins through svc:labk3s. It also runs the nightly etcd backup and the
+    # Argo CD seed. Never a second one: a server that starts with cluster-init
+    # and no data of its own founds a new, empty cluster.
+    k3s-init:   'host.id == "clusterpi-leader"'
     ceph:       'host.id like "storagepi-ceph*"'
     # Compute Modules only run on the compute blades here: the blade board has
     # no ID of its own (no HAT EEPROM; its fan unit and I2C show up only once
@@ -90,6 +95,11 @@ vars:
     file: vars/group-o11y-collector.yaml
   - when: 'host.groups contains "ceph"'
     file: vars/group-ceph.yaml
+  # etcd's metrics, on every k3s server (127.0.0.1:2381, k3s's default).
+  - when: 'host.groups contains "k3s-server"'
+    values:
+      o11y_role_scrapes:
+        - { job: etcd, port: 2381 }
 
   # host exceptions
   - when: 'host.id == "nuc"'

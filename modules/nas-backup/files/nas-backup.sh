@@ -8,7 +8,11 @@
 #              read transaction, so a database written to every second, as
 #              k3s's kine is, still copies in one go), checked, as
 #              <name>-nightly-<date>.db;
-# kind dir:    a tarball of the directory, <name>-nightly-<date>.tar.gz.
+# kind dir:    a tarball of the directory, <name>-nightly-<date>.tar.gz;
+# kind etcd:   a snapshot of k3s's embedded etcd (source: k3s's data dir),
+#              taken by the running server with `k3s etcd-snapshot save`
+#              into its own snapshot directory and copied from there, as
+#              <name>-nightly-<date>.db.
 #
 # Each copy is kept in /var/backups/<name> for keep_local days and in the NAS
 # folder /volume1/homelab/<folder> (NFS v4.1 through svc:nfs, mounted for the
@@ -53,7 +57,7 @@ backup() {  # name kind source folder keep_local keep_nas
     name=$1 kind=$2 src=$3 folder=$4 keep_local=$5 keep_nas=$6
     local_dir=/var/backups/$name
     case $kind in
-        sqlite) file="$name-nightly-$date.db" ;;
+        sqlite|etcd) file="$name-nightly-$date.db" ;;
         dir)    file="$name-nightly-$date.tar.gz" ;;
         *)      echo "$name: unknown kind $kind" >&2; return 1 ;;
     esac
@@ -65,6 +69,16 @@ backup() {  # name kind source folder keep_local keep_nas
                 echo "$name: VACUUM INTO failed" >&2; return 1; }
             check=$(sqlite3 "$local_dir/$file.tmp" 'PRAGMA quick_check;' </dev/null) || return 1
             [ "$check" = ok ] || { echo "$name: the copy fails quick_check: $check" >&2; return 1; } ;;
+        etcd)
+            # k3s names the snapshot <name>-<node>-<unix time> and prunes its own
+            # copies with that prefix down to its retention (5).
+            started=$(date +%s)
+            /usr/local/bin/k3s etcd-snapshot save --data-dir "$src" --name "$name-nightly" </dev/null >/dev/null || {
+                echo "$name: k3s etcd-snapshot save failed" >&2; return 1; }
+            snap=$(ls -t "$src/server/db/snapshots/$name-nightly-"* 2>/dev/null | head -1)
+            [ -n "$snap" ] && [ "$(stat -c %Y "$snap")" -ge "$started" ] && [ -s "$snap" ] || {
+                echo "$name: no new snapshot in $src/server/db/snapshots" >&2; return 1; }
+            cp "$snap" "$local_dir/$file.tmp" || return 1 ;;
         dir)
             tar -C "$(dirname "$src")" -czf "$local_dir/$file.tmp" "$(basename "$src")" </dev/null || {
                 echo "$name: tar failed" >&2; return 1; } ;;

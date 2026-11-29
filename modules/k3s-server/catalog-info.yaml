@@ -8,13 +8,13 @@ metadata:
   name: k3s-server
   title: k3s server
   description: >-
-    The k3s control plane on clusterpi-leader (single server, SQLite/kine
-    datastore; traefik, flannel and the network policy controller off,
-    Cilium is the CNI). Drained
-    around disruptive runs.
+    The k3s control plane: three servers with embedded etcd, behind the
+    Tailscale Service svc:labk3s (traefik, flannel and the network policy
+    controller off, Cilium is the CNI). Drained around disruptive runs, one
+    server at a time.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
-    # The tag its traffic comes from on the tailnet (clusterpi-leader's).
+    # The tag its traffic comes from on the tailnet (every server is a node).
     specht-labs.de/tailnet-src: tag:k3s-node
   links:
     - url: https://docs.k3s.io
@@ -137,3 +137,50 @@ spec:
     Kubernetes API at https://kubernetes.default.svc from labk3s's pods,
     with their service account tokens. Translated to the kubernetes
     endpoint, the svc:labk3s VIP on :6443.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: k3s-etcd
+  title: labk3s etcd
+  description: >-
+    k3s's embedded etcd: one member inside each k3s server, the labk3s
+    datastore since 2026-11-29 (SQLite before). Started by clusterpi-leader
+    (cluster-init); the other servers joined through svc:labk3s.
+  annotations:
+    github.com/project-slug: SpechtLabs/homelab
+    # Only the servers: the workers have no etcd member to talk to.
+    specht-labs.de/tailnet-src: tag:k3s-server
+spec:
+  type: database
+  owner: group:spechtlabs
+  system: labk3s
+  lifecycle: production
+  subcomponentOf: component:k3s-server
+  providesApis:
+    - api:labk3s-etcd
+  consumesApis:
+    - api:labk3s-etcd
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: labk3s-etcd
+  title: labk3s etcd peers
+  description: What the k3s servers' etcd members speak among themselves.
+  annotations:
+    specht-labs.de/tailnet-dst: tag:k3s-server
+    specht-labs.de/tailnet-ports: tcp:2379,tcp:2380
+spec:
+  type: etcd
+  owner: group:spechtlabs
+  system: labk3s
+  lifecycle: production
+  definition: |
+    Between the k3s servers, on their tailnet addresses (node-ip), mutual
+    TLS with k3s's etcd CA:
+      tcp 2379   etcd clients: k3s adds and removes members through it when
+                 a server joins or leaves (each apiserver uses its own
+                 member, on 127.0.0.1)
+      tcp 2380   etcd peers: raft
+    Metrics on 127.0.0.1:2381 only, scraped by each server's Alloy.

@@ -1,11 +1,15 @@
 name: k3s-server
-description: The k3s control plane (single server, SQLite/kine datastore).
+description: The k3s control plane (servers with embedded etcd, behind svc:labk3s).
 when: 'host.groups contains "k3s-server"'
 needs: [base]
 tags: [k3s]
 # A change here restarts k3s under the node's pods: labk3s drains the node
 # first (maintenance in buckle.yaml).
 disrupts: node
+# One server at a time, whatever changes on it (a Buckle limit counts every
+# host that runs the module while its plan changes anything, a reboot
+# included): etcd keeps quorum with one of three members down, not two.
+parallel: 1
 vars:
   # The Tailscale Service in front of the API: labk3s.<tailnet>:6443. Its
   # name goes into the serving certificate (tls-san).
@@ -40,14 +44,24 @@ tasks:
       dest: /etc/rancher/k3s/config.yaml
       mode: "0600"
     notify: [restart]
+  # In and out of svc:{{ vars.k3s_service }} with the API (k3s.service runs it).
+  - file.template: { src: k3s-svc.j2, dest: /usr/local/sbin/k3s-svc, mode: "0755" }
   - file.copy: { src: k3s.service, dest: /etc/systemd/system/k3s.service, mode: "0644" }
     notify: [restart]
+  # A restart handler that didn't fire (a run that stopped mid-module) would
+  # leave k3s on the old unit: put that right whenever systemd says so.
+  - command.run:
+      run: [sh, -c, 'systemctl daemon-reload && systemctl restart k3s']
+      only_if: 'test "$(systemctl show -p NeedDaemonReload --value k3s)" = yes'
+    id: k3s-stale-unit
+    removal: leave
   - systemd.unit: { name: k3s, enabled: true, active: true, daemon_reload: true }
 
   # The API as the Tailscale Service svc:{{ vars.k3s_service }} (tcp:6443,
-  # passed through: k3s terminates TLS, with the name as a tls-san in config.yaml). The policy's
-  # autoApprovers approve a host tagged tag:k3s-server; a second server
-  # would serve it too.
+  # passed through: k3s terminates TLS, with the name as a tls-san in
+  # config.yaml). The policy's autoApprovers approve a host tagged
+  # tag:k3s-server, so every server is one of its hosts; k3s-svc drains this
+  # one while its API is down.
   - command.run:
       run: [tailscale, serve, '--service=svc:{{ vars.k3s_service }}', --tcp=6443, 'tcp://localhost:6443']
       unless: 'tailscale serve get-config --all | grep -q "\"tcp:6443\": \"tcp://localhost:6443\""'
@@ -80,7 +94,8 @@ tasks:
     removal: leave
 
 handlers:
-  restart: { systemd.restart: { name: k3s } }
+  # Reload first: the unit file may have changed with the rest.
+  restart: { command.run: { run: [sh, -c, 'systemctl daemon-reload && systemctl restart k3s'] } }
 
 health:
   - name: unit
@@ -105,6 +120,17 @@ health:
   - name: svc-ip
     command:
       run: "getent ahostsv4 {{ vars.k3s_service }}.{{ vars.tailnet }} | grep -qx '{{ vars.k3s_service_ip }} *STREAM.*'"
+      expect: { exit: 0 }
+    required: false
+  # Every etcd member reports to the leader, and this one is among them.
+  - name: etcd
+    command:
+      run: [/usr/local/bin/k3s, kubectl, get, --raw, /readyz/etcd]
+      expect: { exit: 0, stdout_matches: '^ok' }
+  # This server is one of svc:labk3s's hosts again (k3s-svc advertise).
+  - name: svc-advertised
+    command:
+      run: "tailscale debug prefs | grep -A3 '\"AdvertiseServices\"' | grep -q '\"svc:{{ vars.k3s_service }}\"'"
       expect: { exit: 0 }
     required: false
   - name: nodes-ready

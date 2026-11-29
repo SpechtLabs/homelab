@@ -137,12 +137,16 @@ spec:
   target: tailscale:sphinx-map
   owner: group:spechtlabs
   system: tailnet
-  appliesTo: [component:k3s-server]
+  appliesTo: [component:k3s-server, component:k3s-etcd]
   tests:
-    src: tag:k3s-node
-    proto: tcp
-    accept: ['tag:k3s-node:10250', 'tag:k3s-node:8681', 'tag:k3s-node:4240', 'tag:k3s-node:9962', 'tag:k3s-node:9965']
-    deny: ['tag:k3s-server:6443']
+    - src: tag:k3s-node
+      proto: tcp
+      accept: ['tag:k3s-node:10250', 'tag:k3s-node:8681', 'tag:k3s-node:4240', 'tag:k3s-node:9962', 'tag:k3s-node:9965']
+      deny: ['tag:k3s-server:6443', 'tag:k3s-server:2379', 'tag:k3s-server:2380']
+    # etcd: only between the servers.
+    - src: tag:k3s-server
+      proto: tcp
+      accept: ['tag:k3s-server:2379', 'tag:k3s-server:2380']
 ---
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale

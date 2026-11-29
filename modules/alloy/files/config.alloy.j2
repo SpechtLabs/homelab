@@ -105,7 +105,7 @@ prometheus.scrape "tailscale_exporter" {
   targets    = [{"__address__" = "100.100.100.100:80", "instance" = "{{ host.id }}"}]
   forward_to = [prometheus.remote_write.mimir.receiver]
 }
-{% for scrape in vars.o11y_local_scrapes %}
+{% for scrape in vars.o11y_local_scrapes + vars.o11y_role_scrapes %}
 prometheus.scrape "{{ scrape.job }}" {
   job_name = "{{ scrape.job }}"
   targets  = [

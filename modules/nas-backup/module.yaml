@@ -4,7 +4,7 @@ description: Nightly backups to the NAS (NFS v4.1 through svc:nfs), each kept lo
 # group adds that group here too: Buckle has no loops, so the list of backups
 # is data (templated into /etc/nas-backup/backups) and only the selection is
 # spelled out.
-when: 'host.groups contains "buckle-server" || host.groups contains "tsidp" || host.groups contains "k3s-server"'
+when: 'host.groups contains "buckle-server" || host.groups contains "tsidp" || host.groups contains "k3s-init"'
 needs: [alloy]               # the textfile directory the metrics go to
 tags: [backup]
 vars:

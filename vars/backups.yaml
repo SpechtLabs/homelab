@@ -4,7 +4,8 @@
 #
 #   name:   the backup: /var/backups/<name>, the files' prefix, the metric's
 #           `backup` label
-#   kind:   sqlite (a consistent copy of a live database) or dir (a tarball)
+#   kind:   sqlite (a consistent copy of a live database), dir (a tarball) or
+#           etcd (a snapshot of k3s's embedded etcd)
 #   folder: its folder in the NAS share /volume1/homelab, created by hand in
 #           DSM; one per backup, so a restore never has to pick files apart
 #   keep_local, keep_nas: days
@@ -42,12 +43,15 @@ nas_backups:
     folder: tsidp
     keep_local: 3
     keep_nas: 14
-  # labk3s's datastore (single server, SQLite through kine): every object, and
-  # the bootstrap data (CA and service-account keys) encrypted with the token.
+  # labk3s's datastore (k3s's embedded etcd): every object, and the bootstrap
+  # data (CA and service-account keys) encrypted with the token. Every member
+  # holds all of it, so one server takes it: the one that started the cluster.
+  # k3s itself also snapshots every server's etcd at 00:00 and 12:00 and keeps
+  # five, in /var/lib/rancher/k3s/server/db/snapshots.
   - name: k3s
-    group: k3s-server
-    kind: sqlite
-    source: /var/lib/rancher/k3s/server/db/state.db
+    group: k3s-init
+    kind: etcd
+    source: /var/lib/rancher/k3s
     folder: k3s
     keep_local: 3
     keep_nas: 14

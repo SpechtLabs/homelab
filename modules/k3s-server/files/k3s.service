@@ -27,3 +27,10 @@ ExecStartPre=/usr/bin/timeout 120 /bin/sh -c 'until ip -4 -o addr show dev tails
 ExecStartPre=-/sbin/modprobe br_netfilter
 ExecStartPre=-/sbin/modprobe overlay
 ExecStart=/usr/local/bin/k3s server
+# svc:labk3s has a host per server, and Tailscale sends a client to one of
+# them without checking it serves: this server takes part only while its API
+# answers. Drained before k3s stops and after it dies; advertised again once
+# /readyz says ok (k3s-svc, a failure there never fails the unit).
+ExecStartPost=-/usr/local/sbin/k3s-svc advertise
+ExecStop=-/usr/local/sbin/k3s-svc drain
+ExecStopPost=-/usr/local/sbin/k3s-svc drain

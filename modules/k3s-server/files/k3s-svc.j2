@@ -1,0 +1,28 @@
+#!/bin/sh
+# {{ buckle_managed }}
+# Takes this k3s server in and out of the Tailscale Service svc:{{ vars.k3s_service }}
+# (modules/k3s-server), from k3s.service:
+#
+#   k3s-svc advertise   wait up to 5 minutes for the local API's /readyz, then
+#                       serve the Service again; a server that isn't ready stays out
+#   k3s-svc drain       stop serving it: clients move to the other servers
+#
+# The serve config (tcp:6443 -> localhost:6443) stays either way; Buckle's
+# svc-k3s task writes it.
+set -u
+svc='svc:{{ vars.k3s_service }}'
+case ${1:-} in
+    advertise)
+        i=0
+        until /usr/local/bin/k3s kubectl --request-timeout=5s get --raw /readyz >/dev/null 2>&1; do
+            i=$((i + 1))
+            [ "$i" -lt 60 ] || { echo "k3s-svc: the API isn't ready after 5 minutes; $svc stays drained" >&2; exit 1; }
+            sleep 5
+        done
+        exec tailscale serve advertise "$svc" ;;
+    drain)
+        tailscale serve drain "$svc" || exit 1
+        # Let the tailnet's clients see the change before k3s goes away.
+        sleep 5 ;;
+    *) echo "usage: k3s-svc advertise|drain" >&2; exit 2 ;;
+esac
