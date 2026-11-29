@@ -20,7 +20,7 @@ The seed applies a checkout of k8s-deployment frozen at its first clone (`update
 
 ## Why the root survives everything
 
-`1-meta-labk3s` has `argocd.argoproj.io/sync-options: Prune=false`, so Argo CD never prunes it, even if k8s-deployment still listed it somewhere. The workload has `removal: keep`, so taking `argocd-root` out of Buckle leaves the Application in place. Deleting the root would cascade into every app on the cluster.
+`1-meta-labk3s` has `argocd.argoproj.io/sync-options: Prune=false`, so Argo CD never prunes it, even if k8s-deployment still listed it somewhere. The workload has `removal: keep`, so taking `argocd-root` out of Buckle leaves the Application in place. Deleting the root would cascade into every app on the cluster. It ignores the `metadata.finalizers` of the Applications it creates: Argo CD adds `pre-delete-finalizer.argocd.argoproj.io` to an Application with a PreDelete hook (grafana-k8s-monitoring's chart has one), git can't list it, and the root would otherwise stay `OutOfSync` for good.
 
 ## Self-heal and live edits
 

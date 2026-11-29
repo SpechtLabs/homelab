@@ -23,3 +23,13 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      # Compare with the diff below ignored, not only show it ignored.
+      - RespectIgnoreDifferences=true
+  # Argo CD adds pre-delete-finalizer.argocd.argoproj.io(/cleanup) to an
+  # Application whose manifests carry a PreDelete hook (grafana-k8s-monitoring's
+  # chart does). Git can't list them, so without this the root stays OutOfSync.
+  ignoreDifferences:
+    - group: argoproj.io
+      kind: Application
+      jsonPointers:
+        - /metadata/finalizers
