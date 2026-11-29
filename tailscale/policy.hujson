@@ -153,15 +153,14 @@
 			// The k3s server serves svc:labk3s
 			// The labk3s API (modules/k3s-server), tcp:6443 passed through to k3s.
 			"svc:labk3s": ["tag:k3s-server"],
-			// The labk3s ingress serves the lab Gateway and the labk3s Argo CD
+			// The labk3s ingress serves the lab Gateway
 			// svc:lab-gateway, the lab Gateway's Envoy for *.lab.specht-labs.de
-			// (k8s-deployment apps/envoy-gateway/cluster/labk3s, tcp:443), and until the
-			// move behind it is done the Argo CD API
-			// (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml, tcp:443) and UI (Ingress
-			// argocd-server, https://lab-argocd.<tailnet>).
+			// (k8s-deployment apps/envoy-gateway/cluster/labk3s, tcp:443). The Argo CD API's
+			// own Service (apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml) stays until
+			// Backstage's path through the Gateway is verified. The UI's svc:lab-argocd went
+			// on 2026-11-29 (https://argo.lab.specht-labs.de).
 			"svc:lab-gateway": ["tag:labk3s-ingress"],
 			"svc:labk3s-argocd-api": ["tag:labk3s-ingress"],
-			"svc:lab-argocd": ["tag:labk3s-ingress"],
 			// The NAS serves svc:nas, svc:stream, svc:node-exporter and svc:nfs
 			// Jellyfin (`tailscale serve --service=svc:stream --https=443
 			// http://localhost:8096`), DSM (tcp:443, tcp:5001) and Drive (tcp:6690)
@@ -476,11 +475,11 @@
 			"dst": ["svc:hass"],
 			"ip":  ["tcp:443", "tcp:8123"],
 		},
-		// From the catalog: argocd-labk3s-web
-		// Used by group:admins, group:sre (tailnet-allow).
+		// From the catalog: argocd-labk3s-api, argocd-labk3s-web, lab-gateway-https
+		// Consumed by backstage. Used by group:admins, group:sre (tailnet-allow).
 		{
-			"src": ["group:admins", "group:sre"],
-			"dst": ["svc:lab-argocd"],
+			"src": ["group:admins", "group:sre", "tag:backstage"],
+			"dst": ["svc:lab-gateway"],
 			"ip":  ["tcp:443"],
 		},
 		// From the catalog: labk3s-kubernetes-api
@@ -490,13 +489,6 @@
 			"src": ["group:admins", "group:sre", "tag:k3s-node", "tag:o11y-collector"],
 			"dst": ["svc:labk3s"],
 			"ip":  ["tcp:6443"],
-		},
-		// From the catalog: argocd-labk3s-api
-		// Consumed by backstage.
-		{
-			"src": ["tag:backstage"],
-			"dst": ["svc:labk3s-argocd-api"],
-			"ip":  ["tcp:443"],
 		},
 		// From the catalog: loki-push, mimir-remote-write, tempo-otlp
 		// Consumed by alloy, grafana-k8s-monitoring-labk3s, home-assistant,
