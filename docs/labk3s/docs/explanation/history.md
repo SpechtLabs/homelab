@@ -81,3 +81,21 @@ The SQLite file from before the migration and the server token are kept on `clus
 **Kubelet traffic.** After the joins, `kubectl logs` and `exec` failed with 502 for some nodes, depending on which server answered. k3s's agent tunnels, which carry the apiserver's kubelet traffic by default, reach only one server here. `80511ea` turned them off for that traffic ([Kubelet traffic goes direct](control-plane.md#kubelet-traffic-goes-direct)).
 
 **The canary phase went.** It ran the four blades first, all at once, because they carried nothing anything else needed. As two etcd members and two workers they now do. Since 2026-11-29 the phases are `core` then `fleet`, and the blades roll in `fleet` like any labk3s node: drained first, one server and one worker at a time.
+
+## Envoy, the L7 proxy and the lab Gateway, 2026-11-29 {#lab-gateway}
+
+Envoy needs a 48-bit address space and the Pi 4/CM4 kernel has 39 bits, so Cilium ran without its L7 proxy and no Envoy-based ingress was possible. In the evening of 2026-11-29 the user decided to fix that at the kernel rather than avoid Envoy. Times are UTC.
+
+| Time | Commit | Change |
+|---|---|---|
+| 16:53 | | Envoy Gateway's Envoy tested on three node types: it aborts on a Pi 4 and a CM4 (`MmapAligned() failed`), runs on the Pi 5 |
+| 17:00 to 18:15 | SpechtLabs/rpi-kernel | a public repo builds Raspberry Pi OS's own kernel package with `CONFIG_ARM64_VA_BITS_48` on GitHub Actions; Renovate follows the archive, each build key builds once (about 6 minutes with ccache, 31 cold) |
+| 17:28 | | `blade-pi4` boots it once through `tryboot`; Envoy runs there |
+| 18:17 to 18:49 | homelab `8b4db4c` | `modules/rpi-kernel` rolls it to the seven Pi 4/CM4 nodes, one server and one worker at a time, drained; 0 of 598 API probes fail |
+| 19:12 | k8s-deployment `f787a7e9`, `95fca061` | Cilium's L7 proxy (`cilium-envoy`) on labk3s; the lab Gateway's apps: `cluster-issuer` (DNS-01), `external-dns`, `envoy-gateway` |
+| 19:17 | homelab `9b869ec` | k3s's packaged Gateway API CRDs disabled: their admission policy refused Envoy Gateway's experimental channel |
+| 19:42 | k8s-deployment `fce833f6` | external-dns filters on the zone; `*.lab.specht-labs.de` points at `svc:lab-gateway` |
+| 19:50 | k8s-deployment `5d27d32d` | the labk3s Argo CD at `https://argo.lab.specht-labs.de`, TLS passthrough with a Let's Encrypt certificate |
+| 19:52 | k8s-deployment `826ba83f` | labk3s's network policy renders `toFQDNs` (`l7Proxy: true`) |
+
+Why one entry point and how it's built: [The lab Gateway](lab-gateway.md). The kernel: [The 48-bit kernel](kernel-va48.md).

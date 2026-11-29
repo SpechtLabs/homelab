@@ -1,81 +1,84 @@
 # Expose an app on the tailnet
 
-Use this when an app on labk3s should be reachable from the tailnet, at `https://<name>.sphinx-map.ts.net`.
+Use this when an app on labk3s should be reachable from the tailnet. Since 2026-11-29 that means a name under `*.lab.specht-labs.de` on the lab Gateway ([The lab Gateway](../explanation/lab-gateway.md)): no new Tailscale Service, no tailnet policy change for the entry point, and the wildcard certificate covers the name.
 
-**Before you start:** the app is deployed through k8s-deployment ([Deploy or change an app](deploy-or-change-an-app.md)). labk3s has no public ingress; tailnet endpoints are Tailscale Services served by the ProxyGroup `tailnet-ingress` ([`tailnet-ingress.proxygroup.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/tailscale/cluster/labk3s/tailnet-ingress.proxygroup.yaml)): two proxy replicas tagged `tag:labk3s-ingress`, spread across nodes. A Service's VIP belongs to the Tailscale Service, so proxies can come and go without the address changing. Pick the name carefully; you can't rename it later without a new VIP.
+**Before you start:** the app is deployed through k8s-deployment ([Deploy or change an app](deploy-or-change-an-app.md)). Pick its name, `<name>.lab.specht-labs.de`; the wildcard DNS record already points every name there at `svc:lab-gateway`.
 
-There are two shapes, and the labk3s Argo CD uses both:
+Decide who terminates TLS:
 
-| Shape | Who terminates TLS | Example |
+| The app serves | Route | Listener |
 |---|---|---|
-| Ingress, `ingressClassName: tailscale` (L7) | Tailscale, with a Let's Encrypt certificate for the name | `svc:lab-argocd`, the Argo CD UI |
-| Service `type: LoadBalancer`, `loadBalancerClass: tailscale` (L3) | The app itself | `svc:labk3s-argocd-api`, Argo CD's API for Backstage |
+| plain HTTP (most apps) | HTTPRoute; the Gateway terminates TLS with the wildcard certificate | `https` |
+| TLS itself, or gRPC and HTTP on one TLS port (Argo CD) | TLSRoute, matched by SNI; the app needs its own certificate for the name | `tls` |
 
-## 1. Let the ProxyGroup serve the name (homelab repo)
+## 1. Route the name to the app (k8s-deployment)
 
-The tailnet policy auto-approves a Service only for the host tag named in its autoApprovers entry. Add your Service to `approve-labk3s-ingress` in [`tailscale/policy/auto-approvers.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/auto-approvers.yaml):
+An HTTPRoute in the app's overlay:
 
 ```yaml
-  services:
-    svc:labk3s-argocd-api: [tag:labk3s-ingress]
-    svc:lab-argocd: [tag:labk3s-ingress]
-    svc:<name>: [tag:labk3s-ingress]
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: <app>
+  namespace: <app namespace>
+spec:
+  parentRefs:
+    - name: lab
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - <name>.lab.specht-labs.de
+  rules:
+    - backendRefs:
+        - name: <app Service>
+          port: <Service port>
 ```
 
-Push it. Backstage renders the policy and opens (or updates) a pull request against this repo from the branch `backstage/tailnet-policy`; the tailscale workflow tests it there. Merge it before the next step. Don't edit `policy.hujson` by hand; the next pull request overwrites it. The [tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/) have the full model.
+For TLS passthrough, a TLSRoute on `sectionName: tls` with a `cert-manager.io/v1` Certificate for the name in the app's namespace (issuer `letsencrypt-prod`). The labk3s Argo CD is the worked example: [`tlsroute.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/tlsroute.yaml) and [`certificate.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/certificate.yaml).
 
-## 2. Say who may reach it (k8s-deployment catalog)
+Both listeners accept routes from every namespace; no ReferenceGrant is needed when the route and its backend share a namespace.
 
-Grants come from the API entity in the app's `catalog-info.yaml`, next to its overlay. Copy `argocd-labk3s-web` in [`apps/argocd/cluster/labk3s/catalog-info.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/catalog-info.yaml):
+## 2. Let the Gateway reach the app (catalog)
+
+labk3s's network policy comes from the catalog. In the app's `catalog-info.yaml`, its component must:
+
+- say where its pods are and what they listen on: `specht-labs.de/cilium-namespaces`, `specht-labs.de/cilium-selector`, `specht-labs.de/cilium-ports` (the container port, not the Service port);
+- depend on the Gateway: `dependsOn: [resource:lab-gateway]`.
+
+The network policy plugin turns that into "the lab Gateway's Envoy may reach these pods on these ports". Backstage opens the policy pull request in k8s-deployment; merge it. labk3s's policy is in audit mode, so a missing relation shows as an AUDIT verdict, not a drop.
+
+## 3. Say who may reach it (catalog)
+
+The app's API entity names the Gateway as its tailnet destination:
 
 ```yaml
   annotations:
-    specht-labs.de/tailnet-dst: svc:<name>
+    specht-labs.de/tailnet-dst: svc:lab-gateway
     specht-labs.de/tailnet-ports: tcp:443
     specht-labs.de/tailnet-allow: group:admins, group:sre
 ```
 
-A consumer that's another Component gets its grant from its own `specht-labs.de/tailnet-src` tag plus `consumesApis`. Backstage's next policy pull request carries the grant; merge it too.
-
-## 3. Add the Ingress or Service (k8s-deployment)
-
-For an L3 Service, follow [`argocd-api-tailnet.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml):
-
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: <app>-tailnet-svc
-  annotations:
-    tailscale.com/proxy-group: tailnet-ingress
-    tailscale.com/hostname: <name>
-    tailscale.com/tags: tag:k3s
-spec:
-  type: LoadBalancer
-  loadBalancerClass: tailscale
-  allocateLoadBalancerNodePorts: false
-  selector: { ... your pods ... }
-  ports:
-    - { name: https, port: 443, targetPort: <container port>, protocol: TCP }
-```
-
-For an Ingress, use `ingressClassName: tailscale`, the annotation `tailscale.com/proxy-group: tailnet-ingress`, the bare name as `spec.tls[0].hosts[0]`, and no `cert-manager.io/cluster-issuer` annotation (cert-manager would keep requesting a certificate for the bare name, which can never be issued). The `argocd-server` patch in [`apps/argocd/cluster/labk3s/kustomization.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/kustomization.yaml) is a worked example.
-
-On a ProxyGroup, `tailscale.com/tags` tags the Tailscale Service, not the proxies. `tag:k3s` is the labk3s operator's default and in no grant; access goes by the Service's name. The operator creates the Tailscale Service through the API itself.
+`group:admins` and `group:sre` already reach `svc:lab-gateway` (`api:lab-gateway-https`). A new consumer (another group, or a component on another cluster with its `specht-labs.de/tailnet-src` tag) gets its grant from this and its `consumesApis`; the policy pull request in this repo carries it.
 
 ## Check it worked
 
 ```sh
-dig +short <name>.sphinx-map.ts.net
-curl -s -o /dev/null -w '%{http_code}\n' https://<name>.sphinx-map.ts.net/
+dig +short <name>.lab.specht-labs.de
+curl -s -o /dev/null -w '%{http_code}\n' https://<name>.lab.specht-labs.de/
+kubectl --context labk3s -n <app namespace> get httproute <app> -o jsonpath='{.status.parents[0].conditions}'
 ```
 
-A `100.x` address and your app's status code. In the cluster, `kubectl --context labk3s get svc,ingress -A` shows the tailnet name as the external address.
+`100.125.172.162` (the VIP), your app's status code, and the route `Accepted` and `ResolvedRefs`. A 404 from Envoy means the route didn't attach or doesn't match the name.
 
 ## If it didn't
 
-- **No address:** the policy PR isn't merged yet, or the Service isn't in `approve-labk3s-ingress`. The operator's logs (`deployment/operator` in namespace `tailscale`) say what the API refused.
-- **"Required ports are missing"** in the admin console: every replica must serve every port of the Service.
+- **The name resolves elsewhere** (`91.98.1.194`, specht-labs's public wildcard): your resolver cached the answer from before the lab record existed. `dig @1.1.1.1` shows the live one.
+- **Certificate errors on a passthrough name:** the app serves its own certificate; check its Certificate is `Ready` and the app loaded it.
+- **Connection refused or reset under enforcement:** the catalog relation from step 2 is missing; the Cilium docs' *allow a flow* how-to has the details.
 
-!!! warning "Once it's live"
-    Don't delete or rename the Service or Ingress, and don't change `tailscale.com/hostname`, `tailscale.com/proxy-group` or the TLS host: the operator deletes the Tailscale Service with them and the re-created one gets a new VIP. Reusing an existing device's name for a Service costs about 2 minutes of downtime, and Let's Encrypt allows 5 certificates per week for the same name.
+## A Tailscale Service of its own
+
+Only when an app can't sit behind the Gateway (a non-HTTP, non-TLS protocol) does it get its own Tailscale Service, as the labk3s Argo CD's API (`svc:labk3s-argocd-api`) still has: a Service `type: LoadBalancer` with `loadBalancerClass: tailscale` and the annotation `tailscale.com/proxy-group: tailnet-ingress`, its name in `approve-labk3s-ingress` in [`tailscale/policy/auto-approvers.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/auto-approvers.yaml), and an API entity with `specht-labs.de/tailnet-dst: svc:<name>`. [`argocd-api-tailnet.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/argocd/cluster/labk3s/argocd-api-tailnet.yaml) is the example.
+
+!!! warning "Once a Tailscale Service is live"
+    Don't delete or rename its Kubernetes Service, and don't change `tailscale.com/hostname` or `tailscale.com/proxy-group`: the operator deletes the Tailscale Service with them and the re-created one gets a new VIP. For `svc:lab-gateway` that also breaks the DNS record, which pins the VIP.

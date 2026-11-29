@@ -1,16 +1,22 @@
 # Cilium as the CNI
 
-labk3s runs Cilium as its pod network and nothing more. k3s's flannel is off (`flannel-backend: none`), k3s's kube-proxy stays, and Cilium has no Envoy, no L7 proxy, no Hubble relay and no UI. The Helm values are in k8s-deployment [`apps/cilium/cluster/labk3s/helm-values.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/cilium/cluster/labk3s/helm-values.yaml), and Argo CD's `cilium` Application deploys them.
+labk3s runs Cilium as its pod network and network policy engine. k3s's flannel is off (`flannel-backend: none`), k3s's kube-proxy stays, and Cilium has its L7 proxy (`cilium-envoy`) but no Hubble relay and no UI. The Helm values are in k8s-deployment [`apps/cilium/cluster/labk3s/helm-values.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/cilium/cluster/labk3s/helm-values.yaml), and Argo CD's `cilium` Application deploys them.
 
-## The stock kernel is enough
+## The kernel
 
-Cilium needs eBPF and a handful of kernel options. Raspberry Pi OS's own kernels (`6.12.115+rpt-rpi-v8` on the Pi 4s and the CM4 blades, `-rpi-2712` on the leader) have all of them: BPF and its JIT, cgroup BPF, tcx, netkit, VXLAN, ipset. GENEVE is off, so the tunnel is VXLAN. There is no BTF, which Cilium doesn't need. No custom kernel, and the nightly upgrades and kernel reboots keep working as before.
+Cilium needs eBPF and a handful of kernel options. Raspberry Pi OS's own kernels have all of them: BPF and its JIT, cgroup BPF, tcx, netkit, VXLAN, ipset. GENEVE is off, so the tunnel is VXLAN. There is no BTF, which Cilium doesn't need.
 
-## Why there's no Envoy
+Its L7 proxy needed more. Envoy's allocator, tcmalloc, needs a 48-bit virtual address space, and the Pi 4 kernel (`rpi-v8`, which the CM4 blades run too) has 39 bits: Envoy died at start with `MmapAligned() failed` ([cilium/proxy#1027](https://github.com/cilium/proxy/issues/1027)). Until 2026-11-29 Cilium ran with `l7Proxy: false` and no Envoy for that reason. Since then the Pi 4 and CM4 nodes boot a rebuild of the stock kernel with 48-bit addresses ([The 48-bit kernel](kernel-va48.md)); the leader's Pi 5 kernel has 47 bits already.
 
-Cilium's L7 proxy is Envoy, in the `cilium-envoy` DaemonSet. Envoy's allocator, tcmalloc, reserves address space in a way that needs a 48-bit virtual address space. The Pi 4 kernel (`rpi-v8`, which the CM4 blades run too) is built with 39 bits (`CONFIG_ARM64_VA_BITS=39`), so Envoy dies at start with `MmapAligned() failed` ([cilium/cilium#23640](https://github.com/cilium/cilium/issues/23640), [cilium/proxy#1027](https://github.com/cilium/proxy/issues/1027), still open). The usual workaround is a kernel rebuilt with 48-bit addressing, or an Envoy built without tcmalloc. Both mean a rebuild on every release.
+## The L7 proxy
 
-So `l7Proxy: false` and `envoy.enabled: false`. What that rules out: L7 (HTTP, Kafka) network policies, DNS-aware (`toFQDNs`) policies, Cilium's Ingress and Gateway API, and Hubble's HTTP metrics. L3/L4 `NetworkPolicy` and `CiliumNetworkPolicy` work.
+`l7Proxy: true` and `envoy.enabled: true`: `cilium-envoy` runs as a DaemonSet on every node (its metrics on hostNetwork :9964, scraped over the tailnet). What it brings:
+
+- **DNS-aware policies.** The network policy renders an `fqdn:` destination (Cloudflare's API, Let's Encrypt, the Helm chart repositories) as a `toFQDNs` rule, and every pod's DNS goes through Cilium's DNS proxy so it can learn the addresses. Before, those destinations were `entity:world` on the same ports.
+- **HTTP-aware policies**, should a rule need one.
+- **Hubble's HTTP metrics** for traffic the proxy sees.
+
+Envoy Gateway's Envoy (the [lab Gateway](lab-gateway.md)) is a separate deployment and needs the 48-bit kernel too.
 
 ## What stayed the same
 
@@ -38,7 +44,7 @@ So `l7Proxy: false` and `envoy.enabled: false`. What that rules out: L7 (HTTP, K
 
 Metrics are on as on specht-labs: agent, operator and Hubble, each with a ServiceMonitor that Alloy reads, so the shared Cilium dashboards and alerts cover labk3s too. The ServiceMonitor CRDs come from the `prometheus-operator-crds` Application; no Prometheus Operator runs. Alloy scrapes the agents on the nodes' tailnet addresses, so tcp 9962, 9963 and 9965 are in the node mesh.
 
-Network policy for both clusters comes from the Backstage catalog through the Cilium plugin, rolled out in audit mode before anything is denied (being set up for labk3s since 2026-11-29; until then the only enforced policies are the Argo CD chart's own in `argocd`). How that works, how to allow a flow, and the runbook for Cilium's alerts are in the [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/). What's different for labk3s's policy (FQDN destinations as the world on their ports, DNS without the proxy, the API server's tailnet VIP) is in [labk3s: a policy without an L7 proxy](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/explanation/labk3s-without-an-l7-proxy/).
+Network policy for both clusters comes from the Backstage catalog through the Cilium plugin, rolled out in audit mode before anything is denied (labk3s's since 2026-11-29). How that works, how to allow a flow, and the runbook for Cilium's alerts are in the [Cilium docs](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/). labk3s's policy rendered FQDN destinations as the world until its L7 proxy was on; since the evening of 2026-11-29 (k8s-deployment `826ba83f`, `l7Proxy: true` in its policy definition) they are `toFQDNs` rules as on specht-labs. The page [labk3s: a policy without an L7 proxy](https://backstage.k8s.specht-labs.de/docs/default/component/cilium/explanation/labk3s-without-an-l7-proxy/) describes the time before.
 
 ## Bootstrapping a new cluster
 

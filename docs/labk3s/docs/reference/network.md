@@ -7,6 +7,7 @@ The tailnet is `sphinx-map.ts.net`. Grants live in [`tailscale/policy.hujson`](h
 | Service | Name | VIP (2026-11-26) | Ports | Served by | Who may reach it |
 |---|---|---|---|---|---|
 | `svc:labk3s` | `labk3s.sphinx-map.ts.net` | 100.67.145.122 | tcp:6443 (passed through, k3s terminates TLS) | each k3s server: `clusterpi-leader`, `blade-pi1`, `blade-pi2` (`tailscale serve`, task `svc-k3s` in `modules/k3s-server`) | `group:admins`, `group:sre`, `tag:o11y-collector` (isa's probe), `tag:k3s-node` |
+| `svc:lab-gateway` | `*.lab.specht-labs.de`, `lab.specht-labs.de` (Cloudflare A records), `lab-gateway.sphinx-map.ts.net` | 100.125.172.162 | tcp:443 (Envoy terminates TLS with the wildcard certificate, or passes it through by SNI) | ProxyGroup `tailnet-ingress` (Service `envoy-gateway-system/lab-gateway-tailnet`) | `group:admins`, `group:sre` |
 | `svc:lab-argocd` | `lab-argocd.sphinx-map.ts.net` | 100.112.213.104 | tcp:443 (Tailscale terminates TLS) | ProxyGroup `tailnet-ingress` (Ingress `argocd/argocd-server`) | `group:admins`, `group:sre` |
 | `svc:labk3s-argocd-api` | `labk3s-argocd-api.sphinx-map.ts.net` | 100.126.137.0 | tcp:443 (argocd-server terminates TLS) | ProxyGroup `tailnet-ingress` (Service `argocd/argocd-server-tailnet-svc`) | `tag:backstage` |
 

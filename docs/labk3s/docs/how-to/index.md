@@ -10,7 +10,7 @@
 - [Check or roll back the node kernel](check-or-roll-back-the-kernel.md): which kernel a node boots, booting the stock one once with `tryboot`, pinning an older 48-bit release.
 - [Take a node out of service](take-a-node-out-of-service.md): taint a dead node, cordon a suspect one, bring it back.
 - [Restart pods after the nodes change address](restart-pods-after-the-nodes-change-address.md): the ceph-csi node plugin keeps listening on the old IP.
-- [Expose an app on the tailnet](expose-an-app-on-the-tailnet.md): a Tailscale Service on the `tailnet-ingress` ProxyGroup.
+- [Expose an app on the tailnet](expose-an-app-on-the-tailnet.md): a route on the lab Gateway under `*.lab.specht-labs.de`, the catalog relations for Cilium and the tailnet policy, and when an app still needs a Tailscale Service of its own.
 - [Add a worker](add-a-worker.md): a new `clusterpi-worker*` Pi.
 - [Add a server](add-a-server.md): another etcd member, tags and grant first, one at a time.
 - [Replace or re-create a server](replace-or-re-create-the-server.md): one of three servers, the `k3s-init` rule, and what a fresh datastore breaks.

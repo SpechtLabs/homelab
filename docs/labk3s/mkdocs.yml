@@ -39,6 +39,7 @@ nav:
       - k3s over the tailnet: explanation/k3s-over-the-tailnet.md
       - Cilium as the CNI: explanation/cilium.md
       - The 48-bit kernel: explanation/kernel-va48.md
+      - The lab Gateway: explanation/lab-gateway.md
       - Buckle and Argo CD: explanation/buckle-and-argo-cd.md
       - History: explanation/history.md
 validation:
