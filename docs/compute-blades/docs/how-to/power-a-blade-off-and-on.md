@@ -40,13 +40,13 @@ If the agent itself is gone and nothing reacts, remove the blade's PoE power at 
 
 ## Power it on again
 
-A blade that's off stays off until its PoE port is power-cycled: a halted blade keeps drawing about 3 W of PoE, and the comment on the `emergency-poweroff` gesture in [`config.yaml.j2`](https://github.com/SpechtLabs/homelab/blob/main/modules/compute-blade-agent/files/config.yaml.j2) says the same. The blades are on the Lab-TOR switch's ports 1–4, and `nut-wake` on isa power-cycles a host's port through the UniFi API (Elbschloss docs, [UPS and NUT](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/reference/ups-and-nut/)):
+A blade that's off stays off until its PoE port is power-cycled: a halted blade keeps drawing about 3 W of PoE, and the comment on the `emergency-poweroff` gesture in [`config.yaml.j2`](https://github.com/SpechtLabs/homelab/blob/main/modules/compute-blade-agent/files/config.yaml.j2) says the same. The blades are on the Lab-TOR switch's ports 1–4, and `nut-wake` on isa power-cycles a host's port through [unifi-cli](https://github.com/SpechtLabs/unifi-cli) (Elbschloss docs, [UPS and NUT](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/reference/ups-and-nut/)):
 
 ```sh
 ssh cedi@isa "bash -c 'sudo nut-wake --config /etc/nut-wake/hosts.json --wake blade-pi3'"
 ```
 
-Tested on blade-pi1 on 2026-11-28: back 40 s after the cycle. `nut-wake` refuses a host it sees as up (switch port linked up, or answering ping). Unplugging the blade's Ethernet cable and plugging it back in cuts its PoE power just as well.
+Tested on blade-pi1: back 40 s after the cycle on 2026-11-28, and on 2026-11-30 through unifi-cli answering ping after 30 s, SSH after 37 s and Ready in Kubernetes about a minute after the cycle. `nut-wake` refuses a host it sees as up (switch port linked up, or answering ping). Unplugging the blade's Ethernet cable and plugging it back in cuts its PoE power just as well.
 
 ## Hand the node back
 

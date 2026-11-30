@@ -126,4 +126,5 @@ Home Assistant stays on the LAN because `tag:smarthome` has no grant to `svc:nut
     The NUT journals on isa (10 days) and a Pi (30 days, as of 2026-11-26) show no power
     event. The sequence above is what the config and NUT's documented upsmon behaviour say,
     not something anyone has watched end to end. `nut-wake` was tested by hand on blade-pi1
-    (halted, then its port cycled from isa; back in 40 s), not yet after a real outage.
+    (halted, then its port cycled from isa; back in 40 s on 2026-11-28, and in 30 s through
+    unifi-cli on 2026-11-30), not yet after a real outage.

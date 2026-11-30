@@ -85,8 +85,18 @@ up when the UPS went on battery:
 The ports are what UniFi reported on 2026-11-28; `nut-wake` looks them up each run, so recabling
 needs no change. UniFi lists only the clients that are online, so a host that's off keeps the port
 `nut-wake` last saw it on, in its state file. A halted Pi keeps drawing PoE (about 3 W on a blade), which is why the port can
-be cycled; tested on blade-pi1 the same day: back 40 s after the cycle. jumphost, timepi and isa
-aren't in the list: they only go down on FSD, with isa, and nothing is left to wake them.
+be cycled. jumphost, timepi and isa aren't in the list: they only go down on FSD, with isa, and
+nothing is left to wake them.
+
+Tested on blade-pi1, halted by hand, then woken from isa with `nut-wake --wake blade-pi1`:
+
+| Date | Through | Halted blade on port 1 | Back |
+|---|---|---|---|
+| 2026-11-28 | `nut-wake`'s own HTTPS client | about 3.1 W, link down | 40 s after the cycle |
+| 2026-11-30 | unifi-cli 0.1.0 | 3.17 W, link down, no ping (`nut-wake` saw it down 80 s after `poweroff`) | ping after 30 s, SSH after 37 s, Kubernetes node Ready about 60 s after the cycle |
+
+The second run drained the node first and uncordoned it afterwards, the same steps as
+[Power a blade off and on](https://backstage.k8s.specht-labs.de/docs/default/system/compute-blades/how-to/power-a-blade-off-and-on/).
 
 By hand, on isa:
 
