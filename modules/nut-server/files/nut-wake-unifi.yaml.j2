@@ -1,0 +1,20 @@
+# {{ buckle_managed }}
+# unifi-cli's configuration for nut-wake (UNIFI_CONFIG). The API key isn't
+# here: nut-wake passes it as UNIFI_API_KEY, from the unit's credential.
+currentContext: nut-wake
+accounts:
+  - name: nut-wake
+    type: local
+controllers:
+  # The console on the LAN, not through the cloud: waking the hosts mustn't
+  # depend on the internet. Its certificate is self-signed for unifi.local
+  # only (no IP SAN), so /etc/hosts maps the name and caFile trusts exactly
+  # that certificate.
+  - name: console
+    address: {{ vars.nut_wake_unifi_address | to_json }}
+    caFile: /etc/nut-wake/unifi-console.pem
+contexts:
+  - name: nut-wake
+    account: nut-wake
+    controller: console
+    site: Default

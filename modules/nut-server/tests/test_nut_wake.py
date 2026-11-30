@@ -15,7 +15,7 @@ spec = importlib.util.spec_from_loader("nw", loader)
 nw = importlib.util.module_from_spec(spec)
 loader.exec_module(nw)
 
-CFG = {"ups": "ups", "upstream": "x", "unifi_url": "https://h", "unifi_cert_sha256": "", "wol_broadcast": "192.168.0.255",
+CFG = {"ups": "ups", "upstream": "x", "unifi_cli": "/bin/false", "unifi_config": "/dev/null", "wol_broadcast": "192.168.0.255",
        "seen_window": 120, "settle": 120, "retry": 300, "attempts": 2, "max_restore": 1800, "max_event": 43200,
        "hosts": [{"name": "a", "mac": "aa:00:00:00:00:01", "wake": "poe"},
                  {"name": "b", "mac": "aa:00:00:00:00:02", "wake": "poe"},
@@ -174,4 +174,38 @@ run(s, OB, 100)
 run(s, OB, 100 + 43201)
 assert s["phase"] == "idle"
 print("8 ok: a stale on-battery event is forgotten")
+
+# 9. The unifi-cli wrapper against a fake binary: the port map it builds from
+# `clients get` and `ports get`, the power-cycle command it runs, the key in
+# the environment, and a failing unifi-cli as a UnifiError.
+with tempfile.TemporaryDirectory() as d:
+    fake = os.path.join(d, "unifi")
+    with open(fake, "w") as f:
+        f.write(r"""#!/bin/sh
+printf '%s\n' "$*|$UNIFI_API_KEY|$UNIFI_CONFIG" >> "$HOME/calls"
+case "$1 $2" in
+  "clients get") echo '[{"mac":"AA:00:00:00:00:01","ip":"10.0.0.1","online":true,"uplinkDeviceName":"Lab-TOR","uplinkDeviceMac":"D8:B3:00:00:00:01","uplinkPortIdx":3},
+                      {"mac":"aa:00:00:00:00:09","online":true}]' ;;
+  "ports get")   echo '[{"idx":3,"up":true,"poeCapable":true,"poeMode":"auto"},{"idx":4,"up":false,"poeCapable":true,"poeMode":"off"}]' ;;
+  "ports poe")   [ "$4" = 7 ] && { echo "HTTP 422: Port is not supplying power" >&2; exit 1; }; echo ok ;;
+esac
+""")
+    os.chmod(fake, 0o755)
+    u = nw.Unifi(fake, "/etc/nut-wake/unifi.yaml", "k3y", d)
+    m = u.ports_by_mac()
+    assert list(m) == ["aa:00:00:00:00:01"], m
+    p = m["aa:00:00:00:00:01"]
+    assert (p["switch_name"], p["port_idx"], p["up"], p["connected"], p["port_poe"], p["poe_enable"], p["ip"]) == \
+        ("Lab-TOR", 3, True, True, True, True, "10.0.0.1"), p
+    u.power_cycle("Lab-TOR", 3)
+    try:
+        u.power_cycle("Lab-TOR", 7)
+        raise AssertionError("no UnifiError")
+    except nw.UnifiError as e:
+        assert "422" in str(e), e
+    calls = open(os.path.join(d, "calls")).read().splitlines()
+    assert calls[0] == "clients get --wired --output json|k3y|/etc/nut-wake/unifi.yaml", calls
+    assert calls[1].startswith("ports get Lab-TOR --output json|"), calls
+    assert calls[2].startswith("ports poe Lab-TOR 3 cycle --yes|k3y|"), calls
+print("9 ok: the unifi-cli wrapper maps ports, power-cycles and reports failures")
 print("all ok")

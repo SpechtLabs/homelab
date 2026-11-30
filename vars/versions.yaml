@@ -15,6 +15,9 @@ alloy_version: 1.22.0
 rpi_exporter_version: 1.0.11
 # renovate: datasource=github-releases depName=tailscale/tsidp extractVersion=^v(?<version>.*)$
 tsidp_version: 0.0.21
+# unifi-cli on isa: nut-wake power-cycles PoE ports through it (modules/nut-server).
+# renovate: datasource=github-releases depName=SpechtLabs/unifi-cli extractVersion=^v(?<version>.*)$
+unifi_cli_version: 0.1.0
 
 # A commit, not a branch: following main would make every dotfiles push look
 # like drift, auto-corrected on every host within 15 minutes, outside any

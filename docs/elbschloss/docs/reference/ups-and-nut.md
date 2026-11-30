@@ -70,9 +70,9 @@ up when the UPS went on battery:
 
 | Phase | What `nut-wake` does |
 |---|---|
-| on mains | notes every host in `nut_wake_hosts` that is up: its switch port linked up (UniFi `stat/device`, by MAC), or, if UniFi doesn't say so, answering ping at its last IP |
+| on mains | notes every host in `nut_wake_hosts` that is up: UniFi has it online as a wired client on a linked-up switch port (`unifi clients get` and `unifi ports get`, by MAC), or, if UniFi doesn't say so, answering ping at its last IP |
 | `OB` seen (from the UPS Tower directly) | the hosts up in the last `nut_wake_seen_window` (120 s) are the ones to bring back; a host already off stays off |
-| `OL` again for `nut_wake_settle` (120 s) | each of those hosts that is neither linked up nor answering ping is woken: its Lab-TOR PoE port power-cycled through the UniFi Integration API (`POWER_CYCLE`), or a magic packet to 192.168.0.255 for the NUC (`wake: wol`). `nut_wake_attempts` (2) tries, `nut_wake_retry` (300 s) apart, then it gives up |
+| `OL` again for `nut_wake_settle` (120 s) | each of those hosts that is neither linked up nor answering ping is woken: its Lab-TOR PoE port power-cycled with `unifi ports poe <switch> <port> cycle` (the Integration API's `POWER_CYCLE`), or a magic packet to 192.168.0.255 for the NUC (`wake: wol`). `nut_wake_attempts` (2) tries, `nut_wake_retry` (300 s) apart, then it gives up |
 | `OB` again before that | back to waiting for the mains |
 
 | Host | Wakes by |
@@ -83,7 +83,8 @@ up when the UPS went on battery:
 | nuc | Wake-on-LAN (port 18 has no PoE); module `wake-on-lan` arms the NIC, the BIOS must allow it |
 
 The ports are what UniFi reported on 2026-11-28; `nut-wake` looks them up each run, so recabling
-needs no change. A halted Pi keeps drawing PoE (about 3 W on a blade), which is why the port can
+needs no change. UniFi lists only the clients that are online, so a host that's off keeps the port
+`nut-wake` last saw it on, in its state file. A halted Pi keeps drawing PoE (about 3 W on a blade), which is why the port can
 be cycled; tested on blade-pi1 the same day: back 40 s after the cycle. jumphost, timepi and isa
 aren't in the list: they only go down on FSD, with isa, and nothing is left to wake them.
 
@@ -94,10 +95,23 @@ sudo nut-wake --config /etc/nut-wake/hosts.json --status          # what it sees
 sudo nut-wake --config /etc/nut-wake/hosts.json --wake blade-pi1   # wake one host now (refuses if it's up)
 ```
 
-The UniFi controller is the UCG Ultra at `https://192.168.0.1`; its self-signed certificate is
-pinned (`nut_wake_unifi_cert_sha256`, valid until 2029-02-26). Its legacy command endpoint
-(`cmd/devmgr`, what `unifi ports cycle` uses) answers `api.err.NotFound` here; the Integration
-API's port action works.
+`nut-wake` reaches UniFi through [unifi-cli](https://github.com/SpechtLabs/unifi-cli)
+(`/usr/local/bin/unifi`, version `unifi_cli_version` in vars/versions.yaml, since 2026-11-30),
+on the LAN, not through the cloud. The console is the UCG Ultra at 192.168.0.1. Its self-signed
+certificate is for `unifi.local` only (valid until 2029-02-26), so isa's `/etc/hosts` maps
+`unifi.local` to `nut_wake_unifi_ip`, and `/etc/nut-wake/unifi.yaml` trusts exactly that
+certificate (`caFile`, [unifi-console.pem](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/unifi-console.pem)).
+The API key reaches unifi-cli as `UNIFI_API_KEY`, from the unit's credential.
+
+By hand, on isa (in `bash`), the same way `nut-wake` calls it:
+
+```sh
+sudo env UNIFI_CONFIG=/etc/nut-wake/unifi.yaml UNIFI_CREDENTIAL_STORE=file \
+  UNIFI_API_KEY="$(sudo cat /etc/nut-wake/unifi-api-key)" unifi ports get Lab-TOR
+```
+
+The console refuses to power-cycle a port that supplies no power (HTTP 422, "Port is not
+supplying power"): a host whose PoE HAT draws nothing can't be woken this way.
 
 `mise run test-nut-wake` simulates its decisions through power cuts (short and long outages,
 mains flapping, a host that answers ping, no UniFi, no UPS status) with fakes, touching
@@ -131,7 +145,9 @@ nothing; CI runs it on every push ([test_nut_wake.py](https://github.com/SpechtL
 | isa | `/usr/local/sbin/ups-metrics`, `ups-metrics.service`, `ups-metrics.timer` | [ups-metrics.py](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/ups-metrics.py) |
 | isa | `/var/lib/prometheus/node-exporter/ups.prom` | written by `ups-metrics` |
 | isa | `/usr/local/sbin/nut-wake`, `nut-wake.service`, `nut-wake.timer` | [nut-wake.py](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/nut-wake.py) |
-| isa | `/etc/nut-wake/hosts.json` (hosts, UniFi URL and pin, timings) | [nut-wake.json.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/nut-wake.json.j2) |
+| isa | `/etc/nut-wake/hosts.json` (hosts, unifi-cli and its config, timings) | [nut-wake.json.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/nut-wake.json.j2) |
+| isa | `/etc/nut-wake/unifi.yaml` (unifi-cli: the console, its certificate) and `unifi-console.pem` | [nut-wake-unifi.yaml.j2](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/files/nut-wake-unifi.yaml.j2) |
+| isa | `/usr/local/bin/unifi` (unifi-cli, from its GitHub release) and the `unifi.local` line in `/etc/hosts` | nut-server module.yaml |
 | isa | `/etc/nut-wake/unifi-api-key` (root, 0600; the unit reads it as a credential) | secret `UNIFI_API_KEY` |
 | isa | `/var/lib/nut-wake/state.json` | written by `nut-wake`: phase, outage, attempts |
 | isa | `/var/lib/prometheus/node-exporter/nut-wake.prom` | written by `nut-wake` |
@@ -175,7 +191,8 @@ it ([bootstrap/README.md](https://github.com/SpechtLabs/homelab/blob/main/bootst
 | `nut_shutdown_affinity` | `early`; `late` for group `nut-late` | nut-client; buckle.yaml |
 | `nut_onbatt_grace` | `60` | nut-client |
 | `nut_wake_hosts` | the 13 early hosts: name, LAN MAC, `wake: poe` or `wol` | nut-server |
-| `nut_wake_unifi_url`, `nut_wake_unifi_cert_sha256` | `https://192.168.0.1`, the controller's certificate SHA-256 | nut-server |
+| `nut_wake_unifi_address`, `nut_wake_unifi_ip` | `https://unifi.local`, `192.168.0.1` (the `/etc/hosts` line) | nut-server |
+| `unifi_cli_version` | `0.1.0` (Renovate) | vars/versions.yaml |
 | `nut_wake_wol_broadcast` | `192.168.0.255` | nut-server |
 | `nut_wake_seen_window` / `nut_wake_settle` / `nut_wake_retry` / `nut_wake_attempts` | `120` / `120` / `300` / `2` | nut-server |
 | `nut_wake_max_restore` / `nut_wake_max_event` | `1800` (give up on hosts nobody can see) / `43200` (forget an older outage in the state file) | nut-server |

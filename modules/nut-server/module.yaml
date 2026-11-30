@@ -63,11 +63,16 @@ vars:
     - { name: clusterpi-worker3, mac: 'dc:a6:32:fa:cf:0d', wake: poe }
     - { name: clusterpi-worker4, mac: 'dc:a6:32:fa:cf:41', wake: poe }
     - { name: nuc,               mac: 'fc:aa:14:a2:51:a7', wake: wol }
-  # UniFi OS on the UCG Ultra. Its certificate is self-signed (CN=unifi.local,
-  # until 2029-02-26), so it's pinned; a new one makes nut_wake_unifi_up 0.
-  # The API key (secret UNIFI_API_KEY) acts as the UniFi user who created it.
-  nut_wake_unifi_url: https://192.168.0.1
-  nut_wake_unifi_cert_sha256: 63805c95aee99f7258a9841bff15b21d5b55b09b3217e004b17f10333a56da99
+  # UniFi OS on the UCG Ultra, reached through unifi-cli (SpechtLabs/unifi-cli,
+  # vars/versions.yaml) on the LAN. Its certificate is self-signed for
+  # unifi.local only (until 2029-02-26): /etc/hosts maps the name to the
+  # address, and files/unifi-console.pem is the only certificate unifi-cli
+  # trusts there. A new certificate makes nut_wake_unifi_up 0: replace the
+  # file. The API key (secret UNIFI_API_KEY) acts as the UniFi user who
+  # created it.
+  nut_wake_unifi_address: https://unifi.local
+  nut_wake_unifi_ip: 192.168.0.1
+  unifi_cli_arch: '{{ "arm64" if host.facts.hardware.arch == "aarch64" else "amd64" }}'
   nut_wake_wol_broadcast: 192.168.0.255
   # Seconds. Up within seen_window before the outage: woken. settle after the
   # mains return, for hosts that never got as far as powering off; a host
@@ -130,9 +135,31 @@ tasks:
   # ── Waking the early hosts after a short outage ──
   # See nut_wake_hosts above. Every 15 s: on battery it notes which hosts were
   # up; once the mains are back for nut_wake_settle, it wakes those still down.
+  # unifi-cli talks to UniFi for it: which port each host is on, and the
+  # PoE power-cycle (the Integration API's POWER_CYCLE port action).
+  - file.download:
+      url: 'https://github.com/SpechtLabs/unifi-cli/releases/download/v{{ vars.unifi_cli_version }}/unifi-cli_{{ vars.unifi_cli_version }}_linux_{{ vars.unifi_cli_arch }}.tar.gz'
+      dest: '/var/cache/buckle-releases/unifi-cli_{{ vars.unifi_cli_version }}.tar.gz'
+      checksum: 'https://github.com/SpechtLabs/unifi-cli/releases/download/v{{ vars.unifi_cli_version }}/checksums.txt'
+      mode: "0644"
+  - archive.extract:
+      src: '/var/cache/buckle-releases/unifi-cli_{{ vars.unifi_cli_version }}.tar.gz'
+      dest: '/opt/unifi-cli/{{ vars.unifi_cli_version }}'
+      include: [unifi]
+      creates: unifi
+  - file.symlink:
+      path: /usr/local/bin/unifi
+      target: '/opt/unifi-cli/{{ vars.unifi_cli_version }}/unifi'
+      force: true
+  - file.line:
+      path: /etc/hosts
+      line: '{{ vars.nut_wake_unifi_ip }} unifi.local'
+      regex: '\sunifi\.local$'
   - file.copy: { src: nut-wake.py, dest: /usr/local/sbin/nut-wake, mode: "0755" }
   - file.directory: { path: /etc/nut-wake, mode: "0700", owner: root, group: root }
   - file.template: { src: nut-wake.json.j2, dest: /etc/nut-wake/hosts.json, mode: "0644", owner: root, group: root }
+  - file.template: { src: nut-wake-unifi.yaml.j2, dest: /etc/nut-wake/unifi.yaml, mode: "0644", owner: root, group: root }
+  - file.copy: { src: unifi-console.pem, dest: /etc/nut-wake/unifi-console.pem, mode: "0644", owner: root, group: root }
   - file.template: { src: nut-wake-api-key.j2, dest: /etc/nut-wake/unifi-api-key, mode: "0600", owner: root, group: root }
   - file.template:
       src: nut-wake.service.j2

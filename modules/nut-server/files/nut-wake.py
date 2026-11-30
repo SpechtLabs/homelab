@@ -24,10 +24,11 @@ Run every 15 s by nut-wake.timer, as a small state machine kept in
 The UPS status comes from the UPS Tower directly, not from isa's dummy-ups
 proxy, which keeps serving its last values when it loses the UPS Tower.
 
-The switch ports come from UniFi (stat/device: each port's last connected
-MAC), so recabling needs no change here. UniFi's legacy command endpoint
-doesn't power-cycle on this controller (api.err.NotFound); the Integration
-API's port action does.
+UniFi is reached through unifi-cli (SpechtLabs/unifi-cli, configured in
+/etc/nut-wake/unifi.yaml). The switch ports come from its wired clients (MAC,
+switch, port), so recabling needs no change here; a host that's off keeps the
+port it was last seen on, in the state file. The power-cycle is unifi-cli's
+`ports poe <switch> <port> cycle`, the Integration API's POWER_CYCLE action.
 
   nut-wake --config /etc/nut-wake/hosts.json             one run of the timer
   nut-wake --config ... --status                         what it sees now
@@ -36,16 +37,12 @@ API's port action does.
 
 import argparse
 import concurrent.futures
-import hashlib
-import http.client
 import json
 import os
 import socket
-import ssl
 import subprocess
 import sys
 import time
-import urllib.parse
 
 STATE_VERSION = 1
 
@@ -61,109 +58,71 @@ class UnifiError(Exception):
 
 
 class Unifi:
-    """The UniFi OS controller's Network API, with the API key and a pinned
-    certificate (UniFi OS serves a self-signed one)."""
+    """UniFi through unifi-cli (SpechtLabs/unifi-cli): the console on the LAN,
+    as /etc/nut-wake/unifi.yaml configures it (address, and the one
+    certificate it trusts), with the API key in the environment."""
 
-    def __init__(self, url, key, cert_sha256, timeout=10.0):
-        u = urllib.parse.urlsplit(url)
-        if u.scheme != "https" or not u.hostname:
-            raise UnifiError("unifi url must be https://host: %r" % url)
-        self.host, self.port = u.hostname, u.port or 443
-        self.key = key
-        self.pin = cert_sha256.replace(":", "").lower()
+    def __init__(self, binary, config, key, home, timeout=20.0):
+        self.binary = binary
         self.timeout = timeout
-        self._site = None
-        self._device_ids = {}
+        # Its own config, the key, and a writable home for anything it keeps:
+        # the unit's file system is read-only but for the state directory.
+        self.env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": home,
+            "XDG_CONFIG_HOME": home,
+            "XDG_CACHE_HOME": home,
+            "XDG_STATE_HOME": home,
+            "UNIFI_CONFIG": config,
+            "UNIFI_CREDENTIAL_STORE": "file",
+            "UNIFI_API_KEY": key,
+        }
 
-    def request(self, method, path, body=None):
-        ctx = ssl.create_default_context()
-        # Pinned below instead: the certificate is self-signed (CN=unifi.local).
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        conn = http.client.HTTPSConnection(self.host, self.port, timeout=self.timeout, context=ctx)
+    def run(self, *args, json_out=True):
+        argv = [self.binary] + list(args) + (["--output", "json"] if json_out else [])
         try:
-            conn.connect()
-            der = conn.sock.getpeercert(binary_form=True)
-            got = hashlib.sha256(der).hexdigest()
-            if self.pin and got != self.pin:
-                raise UnifiError("certificate sha256 %s, expected %s: not the controller, or its "
-                                 "certificate changed (nut_wake_unifi_cert_sha256)" % (got, self.pin))
-            headers = {"X-API-KEY": self.key, "Accept": "application/json"}
-            data = None
-            if body is not None:
-                data = json.dumps(body).encode()
-                headers["Content-Type"] = "application/json"
-            conn.request(method, path, body=data, headers=headers)
-            resp = conn.getresponse()
-            text = resp.read().decode("utf-8", "replace")
-        except (OSError, http.client.HTTPException) as e:
-            raise UnifiError("%s %s: %s: %s" % (method, path, type(e).__name__, e))
-        finally:
-            conn.close()
-        if resp.status // 100 != 2:
-            raise UnifiError("%s %s: HTTP %d: %s" % (method, path, resp.status, text[:300]))
+            r = subprocess.run(argv, env=self.env, capture_output=True, text=True, timeout=self.timeout)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise UnifiError("unifi %s: %s: %s" % (" ".join(args), type(e).__name__, e))
+        if r.returncode != 0:
+            msg = " ".join(line.strip() for line in (r.stderr or r.stdout).strip().splitlines()[-4:])
+            raise UnifiError("unifi %s: exit %d: %s" % (" ".join(args), r.returncode, msg[:400]))
+        if not json_out:
+            return None
         try:
-            return json.loads(text) if text.strip() else {}
+            return json.loads(r.stdout)
         except ValueError:
-            raise UnifiError("%s %s: not JSON: %s" % (method, path, text[:200]))
+            raise UnifiError("unifi %s: not JSON: %s" % (" ".join(args), r.stdout[:200]))
 
     def ports_by_mac(self):
-        """{client mac: port} over every switch, from each port's last
-        connection. A MAC seen on several ports keeps the connected one, else
-        the most recently seen."""
-        data = self.request("GET", "/proxy/network/api/s/default/stat/device").get("data", [])
+        """{client mac: port} for the wired clients UniFi has online now, with
+        their switch port's link and PoE. A host that's off isn't listed:
+        nut-wake keeps the port it last saw it on in its state."""
+        clients = [c for c in self.run("clients", "get", "--wired") or []
+                   if c.get("mac") and c.get("uplinkDeviceName") and c.get("uplinkPortIdx")]
+        ports = {}
+        for sw in sorted({c["uplinkDeviceName"] for c in clients}):
+            for p in self.run("ports", "get", sw) or []:
+                ports[(sw, p.get("idx"))] = p
         out = {}
-        for dev in data:
-            for p in dev.get("port_table") or []:
-                lc = p.get("last_connection") or {}
-                mac = (lc.get("mac") or "").lower()
-                if not mac:
-                    continue
-                port = {
-                    "switch_mac": (dev.get("mac") or "").lower(),
-                    "switch_name": dev.get("name") or dev.get("model") or "",
-                    "port_idx": p.get("port_idx"),
-                    "up": bool(p.get("up")),
-                    "connected": bool(lc.get("connected")),
-                    "ip": lc.get("ip") or "",
-                    "last_seen": lc.get("last_seen") or 0,
-                    "port_poe": bool(p.get("port_poe")),
-                    "poe_enable": bool(p.get("poe_enable")),
-                }
-                old = out.get(mac)
-                if old is None or (port["connected"], port["last_seen"]) > (old["connected"], old["last_seen"]):
-                    out[mac] = port
+        for c in clients:
+            sw, idx = c["uplinkDeviceName"], c["uplinkPortIdx"]
+            p = ports.get((sw, idx), {})
+            out[c["mac"].lower()] = {
+                "switch_mac": (c.get("uplinkDeviceMac") or "").lower(),
+                "switch_name": sw,
+                "port_idx": idx,
+                "up": bool(p.get("up")),
+                "connected": bool(c.get("online", True)),
+                "ip": c.get("ip") or "",
+                "last_seen": 0,
+                "port_poe": bool(p.get("poeCapable")),
+                "poe_enable": (p.get("poeMode") or "off") != "off",
+            }
         return out
 
-    def site_id(self):
-        if self._site is None:
-            sites = self.request("GET", "/proxy/network/integration/v1/sites").get("data", [])
-            match = [s for s in sites if s.get("internalReference") == "default"] or sites
-            if not match:
-                raise UnifiError("no site")
-            self._site = match[0]["id"]
-        return self._site
-
-    def device_id(self, mac):
-        if mac not in self._device_ids:
-            site = self.site_id()
-            offset = 0
-            while True:
-                page = self.request("GET", "/proxy/network/integration/v1/sites/%s/devices?limit=200&offset=%d"
-                                    % (site, offset))
-                for d in page.get("data", []):
-                    self._device_ids[(d.get("macAddress") or "").lower()] = d["id"]
-                offset += page.get("count", 0)
-                if not page.get("count") or offset >= page.get("totalCount", 0):
-                    break
-        if mac not in self._device_ids:
-            raise UnifiError("no UniFi device with MAC %s" % mac)
-        return self._device_ids[mac]
-
-    def power_cycle(self, switch_mac, port_idx):
-        path = "/proxy/network/integration/v1/sites/%s/devices/%s/interfaces/ports/%d/actions" % (
-            self.site_id(), self.device_id(switch_mac), port_idx)
-        self.request("POST", path, {"action": "POWER_CYCLE"})
+    def power_cycle(self, switch_name, port_idx):
+        self.run("ports", "poe", switch_name, str(int(port_idx)), "cycle", "--yes", json_out=False)
 
 
 # ── Hosts ──
@@ -293,7 +252,7 @@ def wake(cfg, unifi, state, name, dry_run=False):
     if dry_run:
         return "poe", None
     try:
-        unifi.power_cycle(port["switch_mac"], int(port["port_idx"]))
+        unifi.power_cycle(port["switch_name"], int(port["port_idx"]))
         return "poe", None
     except (UnifiError, KeyError, ValueError) as e:
         return "poe", str(e)
@@ -431,7 +390,7 @@ def read_key(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--config", required=True, help="hosts.json: hosts, UniFi URL and pin, timings")
+    ap.add_argument("--config", required=True, help="hosts.json: hosts, unifi-cli and its config, timings")
     ap.add_argument("--state", default="/var/lib/nut-wake/state.json")
     ap.add_argument("--dir", help="node_exporter textfile directory for nut-wake.prom")
     ap.add_argument("--api-key-file", help="default: $CREDENTIALS_DIRECTORY/unifi-api-key, else /etc/nut-wake/unifi-api-key")
@@ -448,7 +407,7 @@ def main():
     key_file = a.api_key_file or (os.path.join(os.environ["CREDENTIALS_DIRECTORY"], "unifi-api-key")
                                   if os.environ.get("CREDENTIALS_DIRECTORY") else "/etc/nut-wake/unifi-api-key")
     key = read_key(key_file)
-    unifi = Unifi(cfg["unifi_url"], key, cfg["unifi_cert_sha256"]) if key else None
+    unifi = Unifi(cfg["unifi_cli"], cfg["unifi_config"], key, os.path.dirname(os.path.abspath(a.state))) if key else None
     state = load_state(a.state)
     now = time.time()
 

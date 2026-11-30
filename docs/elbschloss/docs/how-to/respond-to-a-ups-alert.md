@@ -118,10 +118,11 @@ would stay off until someone power-cycles them.
 ssh cedi@isa "bash -c 'systemctl status nut-wake.timer --no-pager; journalctl -u nut-wake -n 5 -o cat --no-pager'"
 ```
 
-- `certificate sha256 ..., expected ...`: the controller has a new certificate. Check that
-    `https://192.168.0.1` is still the UCG Ultra, then put the new fingerprint from the message
-    into `nut_wake_unifi_cert_sha256` (modules/nut-server) and push.
-- `HTTP 401`: the API key was revoked or its user removed. Create a key in UniFi OS (Settings →
+- `unifi ... exit 1` with a certificate error (`x509: ...`): the console has a new certificate.
+    Check that 192.168.0.1 is still the UCG Ultra, then replace
+    `modules/nut-server/files/unifi-console.pem` with the one it serves now
+    (`echo | openssl s_client -connect 192.168.0.1:443 | openssl x509`) and push.
+- `HTTP 401` from unifi-cli: the API key was revoked or its user removed. Create a key in UniFi OS (Settings →
     Control Plane → Integrations), write it to `/etc/buckle/secrets/UNIFI_API_KEY` on isa and run
     the `nut-server` module on isa again (or push).
 - A timeout or `No route to host`: the controller is down or isa lost the LAN.

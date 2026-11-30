@@ -12,7 +12,8 @@ StateDirectory=nut-wake
 StateDirectoryMode=0700
 TimeoutStartSec=60s
 # Root for the textfile directory and the credential; it only talks to upsd
-# on the UPS Tower, the UniFi controller, ping and a UDP broadcast.
+# on the UPS Tower, the UniFi console (through unifi-cli, which gets the
+# state directory as its home), ping and a UDP broadcast.
 ReadWritePaths={{ vars.o11y_textfile_dir }}
 ProtectSystem=strict
 ProtectHome=yes
@@ -22,4 +23,5 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-MemoryMax=64M
+# unifi-cli (Go) runs in this cgroup too.
+MemoryMax=256M

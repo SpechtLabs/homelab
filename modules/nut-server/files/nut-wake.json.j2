@@ -1,8 +1,8 @@
 {
   "ups": {{ vars.nut_ups_name | to_json }},
   "upstream": {{ vars.nut_upstream_host | to_json }},
-  "unifi_url": {{ vars.nut_wake_unifi_url | to_json }},
-  "unifi_cert_sha256": {{ vars.nut_wake_unifi_cert_sha256 | to_json }},
+  "unifi_cli": "/usr/local/bin/unifi",
+  "unifi_config": "/etc/nut-wake/unifi.yaml",
   "wol_broadcast": {{ vars.nut_wake_wol_broadcast | to_json }},
   "seen_window": {{ vars.nut_wake_seen_window }},
   "settle": {{ vars.nut_wake_settle }},
