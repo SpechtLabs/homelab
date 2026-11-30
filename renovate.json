@@ -74,7 +74,8 @@
       "matchDepNames": [
         "compute-blade-community/compute-blade-agent",
         "github:compute-blade-community/compute-blade-agent",
-        "cedi/rpi_exporter"
+        "cedi/rpi_exporter",
+        "SpechtLabs/unifi-cli"
       ],
       "minimumReleaseAge": null
     },
