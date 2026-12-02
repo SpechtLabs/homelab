@@ -46,6 +46,13 @@ tasks:
         test -d "/usr/lib/modules/$(ls "$d/usr/lib/modules")"
     id: rpi-kernel-install
     notify: [reboot]
+  # Stock kernel updates still install the stock kernels and build their
+  # initramfs; without this, mkinitramfs fails on a node booted from the
+  # 48-bit kernel (files/initramfs-va48.conf says why), and apt stops with
+  # the kernel packages half-configured (blade-pi1, nightly-upgrades,
+  # 2026-12-02).
+  - file.copy: { src: initramfs-va48.conf, dest: /etc/initramfs-tools/conf.d/va48.conf, mode: "0644" }
+    id: rpi-kernel-initramfs-modules
   # Boot it. Only after the install above: a kernel= naming a missing file
   # leaves the Pi without a kernel.
   - file.ini:
