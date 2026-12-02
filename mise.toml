@@ -17,6 +17,7 @@ python = "3.14.4"
 node = "24.22.3"
 markdownlint-cli2 = "0.24.2"
 "npm:markdown-link-check" = "3.15.0"
+actionlint = "1.7.12"
 
 [tasks.validate]
 description = "Validate the config and dry-plan every host in fixtures/facts"
@@ -89,7 +90,7 @@ bladectl discover --save || true
 echo "try: bladectl -A get fan; bladectl -A events"
 '''
 
-# Every docs check CI runs (.github/workflows/validate.yml calls `mise run
+# Every docs check CI runs (.github/workflows/ci.yml calls `mise run
 # docs`); run it before pushing.
 [tasks.docs]
 description = "Check the docs: Markdown lint, links, and a strict build of every TechDocs site"

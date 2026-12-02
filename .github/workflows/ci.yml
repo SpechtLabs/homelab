@@ -1,0 +1,186 @@
+name: ci
+
+# All of CI in one workflow. `changes` decides which jobs a change needs; the
+# others are skipped. `CI OK` always runs last and is the one required check
+# on main (ruleset), so a PR is never waiting for a check that was skipped.
+#
+# Every check is a mise task (mise.toml): CI only sets up the environment and
+# calls it, so `mise run <task>` locally runs exactly what CI runs.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      buckle: ${{ steps.filter.outputs.buckle }}
+      k3s: ${{ steps.filter.outputs.k3s }}
+      scripts: ${{ steps.filter.outputs.scripts }}
+      docs: ${{ steps.filter.outputs.docs }}
+      renovate: ${{ steps.filter.outputs.renovate }}
+      tailscale: ${{ steps.filter.outputs.tailscale }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          # A file counts if it matches a pattern and no '!' pattern.
+          predicate-quantifier: some-with-excludes
+          # A change to this workflow runs every job.
+          filters: |
+            buckle:
+              - '**'
+              - '!docs/**'
+              - '!**/*.md'
+            k3s:
+              - vars/versions.yaml
+              - .github/workflows/ci.yml
+            scripts:
+              - modules/nut-server/**
+              - mise.toml
+              - .github/workflows/ci.yml
+            docs:
+              - '**/*.md'
+              - 'docs/**'
+              - .markdownlint-cli2.yaml
+              - .markdown-link-check.json
+              - mise.toml
+              - .github/workflows/ci.yml
+              # Docs link repo files, checked against the working tree: a
+              # file deleted or moved can break a link without touching a page.
+              - deleted|renamed: '**'
+            renovate:
+              - renovate.json
+              - .github/workflows/ci.yml
+            tailscale:
+              - tailscale/policy.hujson
+              - .github/workflows/ci.yml
+
+  k3s-one-minor:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.k3s == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - name: k3s_version moves at most one minor
+        run: mise run check-k3s-minor
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+
+  buckle:
+    needs: changes
+    if: needs.changes.outputs.buckle == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - name: buckle validate
+        run: mise run validate
+      - name: Install qemu-user (for the emulated x86-64-v2 CPU)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user
+      - name: buckle validate on the NUC's CPU (x86-64-v2, no AVX)
+        run: mise run validate-x86-64-v2
+
+  # Scripts the hosts run, simulated: nut-wake's decisions through power cuts.
+  scripts:
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - name: mise run test-nut-wake
+        run: mise run test-nut-wake
+
+  # The Markdown and the TechDocs sites under docs/: markdownlint, links, and
+  # a strict mkdocs build of every site the way Backstage builds them.
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - name: mise run docs
+        run: mise run docs
+
+  # Renovate merges dependency updates on its own (renovate.json), so a broken
+  # config would quietly stop all updates: validate it with Renovate's own checker.
+  renovate-config:
+    needs: changes
+    if: needs.changes.outputs.renovate == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: lts/*
+      - name: renovate-config-validator
+        run: npx --yes --package renovate -- renovate-config-validator --strict renovate.json
+
+  # Tests the tailnet policy on PRs and applies it on main. This repo is the
+  # only writer: the admin console shows the policy as managed here.
+  tailscale-policy:
+    needs: changes
+    if: needs.changes.outputs.tailscale == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: tailscale-policy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Test policy
+        if: github.event_name == 'pull_request'
+        uses: tailscale/gitops-acl-action@5a4a17f5708e9bf96f4ee915a95e9f83c2eebe1a # v1
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tailnet: ${{ secrets.TS_TAILNET }}
+          action: test
+          policy-file: tailscale/policy.hujson
+
+      - name: Apply policy
+        if: github.event_name == 'push'
+        uses: tailscale/gitops-acl-action@5a4a17f5708e9bf96f4ee915a95e9f83c2eebe1a # v1
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tailnet: ${{ secrets.TS_TAILNET }}
+          action: apply
+          policy-file: tailscale/policy.hujson
+
+  # The required check. Runs even when a job above failed or was skipped:
+  # skipped is fine, failed or cancelled is not.
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs:
+      - changes
+      - k3s-one-minor
+      - buckle
+      - scripts
+      - docs
+      - renovate-config
+      - tailscale-policy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every needed job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::not passed: $bad"
+            exit 1
+          fi

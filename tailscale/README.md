@@ -3,7 +3,7 @@
 `policy.hujson` is generated: Backstage renders it from the catalog (`policy/` here and the
 services' `specht-labs.de/tailnet-*` annotations) and keeps a pull request open from the
 branch `backstage/tailnet-policy`. Change the catalog, not this file; merging the pull request
-applies the policy (`.github/workflows/tailscale.yaml`).
+applies the policy (job `tailscale-policy` in `.github/workflows/ci.yml`).
 
 Everything else is in the tailnet docs ([Backstage](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/), [source](../docs/tailnet/docs/index.md)):
 

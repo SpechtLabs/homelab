@@ -8,7 +8,7 @@ the Buckle server, tsidp, the NUT proxy (and NUT primary) and the o11y collector
 
 The NUC did all of this before. It's a Celeron (x86-64-v2, no AVX) on Ubuntu 24.10, which is
 end of life, and Buckle 2.14.0's amd64 build crashed on it with `SIGILL`. That crash is why
-`validate.yml` still runs `buckle validate` on an emulated Nehalem CPU: the NUC still runs a
+`ci.yml` still runs `buckle validate` on an emulated Nehalem CPU: the NUC still runs a
 Buckle agent. The move to isa happened without downtime for the hosts. The Buckle server's
 part took about two minutes without a control plane
 ([bootstrap/README.md](https://github.com/SpechtLabs/homelab/blob/main/bootstrap/README.md),

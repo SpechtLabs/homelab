@@ -12,7 +12,7 @@ with).
 ## Minor and patch releases
 
 1. Let Renovate do it. It waits three days after the release, then opens the PR and merges it
-   itself once every check passes. `validate.yml` runs `buckle validate` with the new CLI, and again
+   itself once every check passes. CI (`ci.yml`) runs `buckle validate` with the new CLI, and again
    under an emulated x86-64-v2 CPU, because 2.14.0's amd64 build crashed the NUC with SIGILL.
 2. The merge rolls out like any change. `modules/buckle` runs `buckle update --to <version>` on
    each host (one GitHub API call per host) and restarts the agent 90 s after the run, from a

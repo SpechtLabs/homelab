@@ -16,7 +16,7 @@ flowchart LR
   cat["Catalog: tailscale/policy/*.yaml,<br/>API and Component annotations,<br/>Users and Groups (backstage_resources)"]
   bs["Backstage tailnet plugin<br/>renders the policy (hourly)"]
   pr["PR from backstage/tailnet-policy<br/>(tailscale/policy.hujson)"]
-  wf["tailscale.yaml workflow"]
+  wf["tailscale-policy CI job"]
   ts["Tailnet sphinx-map.ts.net"]
   cat --> bs --> pr
   pr -- "test on the PR" --> wf

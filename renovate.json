@@ -46,7 +46,7 @@
   ],
   "packageRules": [
     {
-      "description": "Automerge digest, pin, patch and minor updates. A merge to main is a deploy: Buckle rolls it out to the fleet, core hosts first, and pauses on the first failed health check. Renovate merges itself (platformAutomerge off) because main has no required checks, so GitHub's automerge would not wait; Renovate waits for every check on the PR, buckle validate included.",
+      "description": "Automerge digest, pin, patch and minor updates. A merge to main is a deploy: Buckle rolls it out to the fleet, core hosts first, and pauses on the first failed health check. Renovate merges itself (platformAutomerge off) and waits for every check on the PR, buckle validate included; main requires only the CI OK check, which sums up the jobs ci.yml ran.",
       "matchUpdateTypes": [
         "digest",
         "pin",
@@ -111,7 +111,7 @@
       "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$"
     },
     {
-      "description": "k3s minors are cluster upgrades and must not skip a minor. They automerge one at a time: validate.yml fails a PR that moves k3s_version by more than one minor from main (the next minor's PR passes once the previous one merged and Renovate rebased it), and only on Monday mornings, so each upgrade has a week to roll out before the next.",
+      "description": "k3s minors are cluster upgrades and must not skip a minor. They automerge one at a time: ci.yml fails a PR that moves k3s_version by more than one minor from main (the next minor's PR passes once the previous one merged and Renovate rebased it), and only on Monday mornings, so each upgrade has a week to roll out before the next.",
       "matchDepNames": [
         "k3s-io/k3s"
       ],
@@ -126,7 +126,7 @@
       "platformAutomerge": false
     },
     {
-      "description": "Buckle: the fleet's pin (vars/versions.yaml) and the CLI (mise.toml, which Renovate's mise manager names github:SierraSoftworks/buckle) in one PR, so CI validates with the binary the fleet gets; validate.yml runs it on an x86-64-v2 CPU like the NUC's, which catches a release the NUC can't run (2.14.0 crashed it with SIGILL). Without the second name, 2.22.2 reached mise.toml alone and left the fleet on 2.22.0 (2026-11-26). Majors stay off: a protocol break between server and agents would stop every rollout until both sides match.",
+      "description": "Buckle: the fleet's pin (vars/versions.yaml) and the CLI (mise.toml, which Renovate's mise manager names github:SierraSoftworks/buckle) in one PR, so CI validates with the binary the fleet gets; ci.yml runs it on an x86-64-v2 CPU like the NUC's, which catches a release the NUC can't run (2.14.0 crashed it with SIGILL). Without the second name, 2.22.2 reached mise.toml alone and left the fleet on 2.22.0 (2026-11-26). Majors stay off: a protocol break between server and agents would stop every rollout until both sides match.",
       "matchDepNames": [
         "SierraSoftworks/buckle",
         "github:SierraSoftworks/buckle"

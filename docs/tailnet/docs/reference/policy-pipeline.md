@@ -15,7 +15,7 @@ Everything that takes part in getting a policy onto the tailnet.
 | [`tailscale/policy/node-attrs.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/node-attrs.yaml) | node attributes (`type: nodeAttr`) |
 | [`tailscale/policy/tests.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/tests.yaml), [`ssh-tests.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/ssh-tests.yaml) | tests (`type: test`, `tests` / `sshTests`) |
 | [`tailscale/catalog-info.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/catalog-info.yaml) | the Resource `tailnet` |
-| [`.github/workflows/tailscale.yaml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/tailscale.yaml) | `tailscale/gitops-acl-action`: `test` on pull requests, `apply` on pushes to `main`, both only when `policy.hujson` or the workflow changes. Secrets `TS_OAUTH_ID`, `TS_OAUTH_SECRET`, `TS_TAILNET`; one run at a time (`concurrency: tailscale-policy`) |
+| [`.github/workflows/ci.yml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/ci.yml), job `tailscale-policy` | `tailscale/gitops-acl-action`: `test` on pull requests, `apply` on pushes to `main`, both only when `policy.hujson` or the workflow changes (skipped otherwise; the required check is `CI OK`). Secrets `TS_OAUTH_ID`, `TS_OAUTH_SECRET`, `TS_TAILNET`; one run at a time (`concurrency: tailscale-policy`) |
 | every `catalog-info.yaml` with `specht-labs.de/tailnet-*` | the annotations ([Catalog annotations](annotations.md)) |
 
 All entities in `tailscale/policy/` are `apiVersion: specht-labs.de/v1alpha1`,
