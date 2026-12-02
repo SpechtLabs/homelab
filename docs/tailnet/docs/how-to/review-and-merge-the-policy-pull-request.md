@@ -42,9 +42,10 @@ a minute. A grant you remove stops traffic right away.
    gh pr checks <number> --repo SpechtLabs/homelab
    ```
 
-   The `tailscale policy` workflow's "Test policy" step sends the file to
-   Tailscale, which parses it and runs its `tests` and `sshTests`. Don't merge
-   a red run: the apply would fail the same way.
+   The `tailscale-policy` job's "Test policy" step sends the file to
+   Tailscale, which parses it and runs its `tests` and `sshTests`; `CI OK`
+   goes green only once it passed. Don't merge a red run: the apply would
+   fail the same way.
 5. Merge it.
 
    ```sh
@@ -54,10 +55,11 @@ a minute. A grant you remove stops traffic right away.
 6. Watch the apply.
 
    ```sh
-   gh run list --repo SpechtLabs/homelab --workflow tailscale.yaml --limit 2
+   gh run list --repo SpechtLabs/homelab --workflow ci.yml --event push --branch main --limit 1
+   gh run view <run-id> --repo SpechtLabs/homelab
    ```
 
-   The newest run (event `push`, branch `main`) should be `success`. If
+   The merge's run should show the `tailscale-policy` job as `success`. If
    Tailscale rejects the policy, the previous one stays live.
 
 ## Check it worked

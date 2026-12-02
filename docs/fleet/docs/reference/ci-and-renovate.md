@@ -1,17 +1,23 @@
 # CI and Renovate
 
-`main` has no required checks. Renovate merges its own PRs only after every check on the PR
+All of CI is one workflow, [`ci.yml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/ci.yml), on PRs and pushes to `main`. Its `changes` job
+looks at the changed files and starts only the jobs below that the change needs; a change to
+`ci.yml` itself starts all of them. `CI OK` runs last, always, and is the one required check on
+`main` (ruleset `tailscale needs CI`): it passes when every other job passed or was skipped, and
+fails on a failed or cancelled one. Renovate merges its own PRs only after every check on the PR
 passed, and a merge to `main` is a fleet rollout.
 
-## Workflows
+## Jobs
 
-| Workflow | Trigger | Job | What it checks |
-|---|---|---|---|
-| [`validate.yml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/validate.yml) | PRs, pushes to `main` | `k3s-one-minor` (PRs only) | `k3s_version` moves at most one minor from `main` |
-| | | `buckle` | `buckle validate --config .` with `--facts` for every `fixtures/facts/*.json` (dry plan per host); the same again with the pinned linux-amd64 binary under `qemu-x86_64 -cpu Nehalem` |
-| | | `docs` | `mise run docs`: every TechDocs site under `docs/` built strict |
-| [`renovate-config.yaml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/renovate-config.yaml) | changes to `renovate.json` | `validate` | `renovate-config-validator --strict` |
-| [`tailscale.yaml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/tailscale.yaml) | changes to `tailscale/policy.hujson` | `policy` | Tests the tailnet policy on PRs, applies it on `main` ([tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)) |
+| Job | Runs when the change touches | What it checks |
+|---|---|---|
+| `k3s-one-minor` | `vars/versions.yaml` (PRs only) | `k3s_version` moves at most one minor from `main` |
+| `buckle` | anything but `docs/` and Markdown | `buckle validate --config .` with `--facts` for every `fixtures/facts/*.json` (dry plan per host); the same again with the pinned linux-amd64 binary under `qemu-x86_64 -cpu Nehalem` |
+| `scripts` | `modules/nut-server/`, `mise.toml` | `mise run test-nut-wake` |
+| `docs` | Markdown, `docs/`, the markdownlint and link-check configs, `mise.toml`, any deleted or renamed file | `mise run docs`: Markdown lint, links, every TechDocs site under `docs/` built strict |
+| `renovate-config` | `renovate.json` | `renovate-config-validator --strict` |
+| `tailscale-policy` | `tailscale/policy.hujson` | Tests the tailnet policy on PRs, applies it on `main` ([tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)) |
+| `CI OK` | always | every job above passed or was skipped |
 
 The Nehalem run exists because Buckle 2.14.0's amd64 build used instructions the NUC's Celeron
 (x86-64-v2, no AVX) lacks and crashed with SIGILL. The NUC still runs an agent.

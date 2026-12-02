@@ -14,7 +14,7 @@ The rules in [`renovate.json`](https://github.com/SpechtLabs/homelab/blob/main/r
 | Minor | Automerges, but only before 6am on Mondays, one minor per PR |
 | Major | Automerges once the release is 7 days old |
 
-The CI job `k3s-one-minor` in [`validate.yml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/validate.yml) fails any PR that moves `k3s_version` more than one minor from `main`. Kubernetes can't skip a minor; the next minor's PR passes once Renovate rebases it after the previous merge. A merge on `main` starts a Buckle rollout, so the Monday schedule gives each minor a week to settle.
+The CI job `k3s-one-minor` in [`ci.yml`](https://github.com/SpechtLabs/homelab/blob/main/.github/workflows/ci.yml) fails any PR that moves `k3s_version` more than one minor from `main`. Kubernetes can't skip a minor; the next minor's PR passes once Renovate rebases it after the previous merge. A merge on `main` starts a Buckle rollout, so the Monday schedule gives each minor a week to settle.
 
 ## Upgrade by hand
 

@@ -43,7 +43,7 @@ permissions to the admin account. The backups hold secrets.
 - **Add an agent doesn't work.** It needs a Tailscale OAuth client to mint tagged keys, and
   `provisioning` is commented out in `server.yaml`. New hosts join the tailnet by hand
   ([Enrol a new host](../how-to/enrol-a-new-host.md)).
-- **A comment that still says NUC.** `validate.yml`'s Nehalem step still names the NUC's CPU;
+- **A comment that still says NUC.** The `buckle` CI job's Nehalem step still names the NUC's CPU;
   that's still why it matters (the NUC runs an agent), though the server is on isa now.
 - **apt calls die after 30 minutes.** Buckle's apt timeout isn't configurable. A long
   dist-upgrade on an SD card (clusterpi-worker2, 361 packages, 2026-11-19) got killed mid-configure;

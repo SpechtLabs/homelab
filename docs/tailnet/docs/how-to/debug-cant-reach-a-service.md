@@ -35,7 +35,8 @@ login and device), and Backstage. Everything below is read-only.
    Present but the policy on `main` is older? Check the last apply:
 
    ```sh
-   gh run list --repo SpechtLabs/homelab --workflow tailscale.yaml --limit 3
+   sha=$(gh api 'repos/SpechtLabs/homelab/commits?path=tailscale/policy.hujson&per_page=1' --jq '.[0].sha')
+   gh run list --repo SpechtLabs/homelab --workflow ci.yml --event push --commit "$sha"
    gh pr list --repo SpechtLabs/homelab --head backstage/tailnet-policy
    ```
 

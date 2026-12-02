@@ -49,7 +49,7 @@ Everything in the repo that names it:
 | [catalog/hardware.yaml](https://github.com/SpechtLabs/homelab/blob/main/catalog/hardware.yaml) | the `nuc` Resource |
 | [bootstrap/server.yaml](https://github.com/SpechtLabs/homelab/blob/main/bootstrap/server.yaml), `server-breakglass.yaml` | `100.122.149.90` in `trusted_proxies` (a leftover from the server move); the live copy on isa too |
 | [tailscale/policy/policy.yaml](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/policy.yaml), [ssh-tests.yaml](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/ssh-tests.yaml) | the `nuc` host and its SSH and port tests; Backstage re-renders `policy.hujson` |
-| `.github/workflows/validate.yml`, `mise.toml`, `renovate.json` | the Nehalem check exists for the NUC; decide whether to keep it |
+| `.github/workflows/ci.yml` (job `buckle`), `mise.toml`, `renovate.json` | the Nehalem check exists for the NUC; decide whether to keep it |
 | comments in modules, the README, `schedules/nightly-upgrades.yaml` | "the NUC" mentions |
 
 Then remove the agent from Buckle ([Fleet docs](https://backstage.k8s.specht-labs.de/docs/default/system/fleet/)),
