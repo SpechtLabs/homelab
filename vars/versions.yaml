@@ -23,7 +23,7 @@ unifi_cli_version: 0.1.0
 # like drift, auto-corrected on every host within 15 minutes, outside any
 # rollout. Renovate proposes newer commits as PRs instead.
 # renovate: datasource=git-refs depName=https://github.com/cedi/dotfiles branch=main
-dotfiles_ref: 64a7ca3c5900720fdd609c0f7da38232e788abcc
+dotfiles_ref: 019aaa68f85bb4161797565b6b46dc3f1b925f9d
 
 # Ceph (modules/ceph): the image cephadm bootstraps with and its cephadm, the
 # same release (download.ceph.com/rpm-<version>/el9/noarch/cephadm; no
