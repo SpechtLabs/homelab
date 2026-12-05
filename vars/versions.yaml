@@ -44,4 +44,4 @@ argocd_seed_ksops_version: 4.5.1
 # (modules/rpi-kernel), built by SpechtLabs/rpi-kernel from Raspberry Pi OS's
 # own kernel package; its tag is the Debian version with '+' as '-'.
 # renovate: datasource=github-releases depName=SpechtLabs/rpi-kernel extractVersion=^v(?<version>.*)$
-rpi_kernel_va48_version: 6.12.115-1-rpt1
+rpi_kernel_va48_version: 6.12.119-1-rpt1
