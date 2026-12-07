@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - name: k3s_version moves at most one minor
         run: mise run check-k3s-minor
         env:
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - name: buckle validate
         run: mise run validate
       - name: Install qemu-user (for the emulated x86-64-v2 CPU)
@@ -97,7 +97,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - name: mise run test-nut-wake
         run: mise run test-nut-wake
 
@@ -109,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5
       - name: mise run docs
         run: mise run docs
 
