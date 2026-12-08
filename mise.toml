@@ -7,7 +7,7 @@ yq = "4.54.3"
 # Mermaid blocks render only in Backstage (its TechDocs addon); locally they
 # stay code blocks.
 "pipx:mkdocs" = { version = "1.6.1", uvx_args = "--with mkdocs-techdocs-core==1.7.1 --with mkdocs-roadmap==1.4.2" }
-uv = "0.13.12"
+uv = "0.13.13"
 # The Python on isa (Ubuntu 26.04), for the tests of the scripts it runs
 # (`mise run test-nut-wake`).
 python = "3.15.2"
