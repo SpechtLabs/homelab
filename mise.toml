@@ -14,7 +14,7 @@ python = "3.15.3"
 # Markdown checks (`mise run docs`): markdownlint-cli2 reads its globs and
 # rules from .markdownlint-cli2.yaml, markdown-link-check its config from
 # .markdown-link-check.json. Both are npm packages, run with this node.
-node = "26.14.0"
+node = "26.15.0"
 markdownlint-cli2 = "0.24.2"
 "npm:markdown-link-check" = "3.15.0"
 actionlint = "1.7.12"
