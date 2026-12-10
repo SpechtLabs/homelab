@@ -11,7 +11,6 @@ against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (
 | `dotfiles` | `debian` | all | cedi/dotfiles at `dotfiles_ref` for the login account (`admin_user`), fish as its login shell |
 | `tailscale` | `debian` | all | Keeps tailscaled installed and current, `--ssh`, an exit node where `tailscale_exit_node` is set; never touches tags |
 | `alloy` | `debian` | all | Grafana Alloy: own exporters and logs to Loki/Mimir/Tempo (homelab, or spechtlabs on meet), local scrapes from `o11y_local_scrapes` plus `o11y_role_scrapes` (etcd on the k3s servers); OTLP receiver and remote scrapes on the collector |
-| `rex` | `debian` | all | Rex's login server, reached at `<host>:7297` through the host's own tailscaled (`tailnet://` listener, not Rex's built-in Tailscale); admins log in as `admin_user`, or as root when they ask for it |
 | `ptp-facts` | `debian` | all | Script fact `host.facts.script.ptp`: is timepi on this host's LAN, does that NIC timestamp PTP in hardware |
 | `buckle` | (no `when`) | all | Buckle at `buckle_version`; owns the `server:` line of `agent.yaml`; restarts the agent (and the server on isa) 90 s after the run |
 | `pi-facts` | `pi` | Pis | Script fact `host.facts.script.rpi`: HAT EEPROM, NVMe, GPIO PPS input |
