@@ -14,6 +14,8 @@ Run them on a host: `sudo buckle health`. Names in the UI and API are `<module>/
 | `alloy/ready` | yes | `http://127.0.0.1:12345/-/ready` |
 | `alloy/unit` | yes | `alloy` active, up 30 s |
 | `tailscale/connected` | yes | `tailscale ip -4` succeeds |
+| `rex/unit` | yes | `rex-login-server` active, up 30 s |
+| `rex/tailnet-listener` | yes | Something listens on `:7297` (the login server's `tailnet://` listener) |
 | `pi-firmware/watchdog-armed` | yes | systemd's `RuntimeWatchdogUSec` is `15s` |
 | `rpi-exporter/metrics` | yes | `:9243` answers with metrics |
 | `nut-client/monitor` | yes | `nut-monitor` active, up 30 s |

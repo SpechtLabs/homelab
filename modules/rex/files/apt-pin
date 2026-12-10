@@ -1,0 +1,6 @@
+# Managed by Buckle (modules/rex).
+# Debian and Ubuntu ship an unrelated package named rex ((R)?ex, a Perl
+# automation tool); take rex from the Rex repository instead.
+Package: rex
+Pin: origin pkgs.superlogical.com
+Pin-Priority: 1001
