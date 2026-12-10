@@ -37,7 +37,7 @@ ceph_cephadm_sha256: 4cc603527d44ad8e753e1ed8a8e65cdcc05584fed74d1407425e0ae17ae
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.*)$
 argocd_seed_kustomize_version: 5.8.3
 # renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.*)$
-argocd_seed_helm_version: 4.3.2
+argocd_seed_helm_version: 4.3.3
 # renovate: datasource=github-releases depName=viaduct-ai/kustomize-sops extractVersion=^v(?<version>.*)$
 argocd_seed_ksops_version: 4.5.1
 # The rpi-v8 kernel with 48-bit virtual addresses on the Pi 4/CM4 labk3s nodes
