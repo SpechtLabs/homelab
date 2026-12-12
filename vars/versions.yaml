@@ -14,7 +14,7 @@ alloy_version: 1.22.0
 # renovate: datasource=github-releases depName=cedi/rpi_exporter extractVersion=^v(?<version>.*)$
 rpi_exporter_version: 1.0.11
 # renovate: datasource=github-releases depName=tailscale/tsidp extractVersion=^v(?<version>.*)$
-tsidp_version: 0.0.21
+tsidp_version: 0.0.22
 # unifi-cli on isa: nut-wake power-cycles PoE ports through it (modules/nut-server).
 # renovate: datasource=github-releases depName=SpechtLabs/unifi-cli extractVersion=^v(?<version>.*)$
 unifi_cli_version: 0.2.0
