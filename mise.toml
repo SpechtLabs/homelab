@@ -1,7 +1,7 @@
 [tools]
 "github:SierraSoftworks/buckle" = "2.22.2"
 "github:compute-blade-community/compute-blade-agent" = "0.11.5"
-yq = "4.54.3"
+yq = "4.55.1"
 # TechDocs: mkdocs with the plugin set Backstage's image builds with
 # (SpechtLabs/backstage packages/backend/Dockerfile), for `mise run docs`.
 # Mermaid blocks render only in Backstage (its TechDocs addon); locally they
