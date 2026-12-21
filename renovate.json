@@ -150,6 +150,18 @@
         "SpechtLabs/rpi-kernel"
       ],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>\\d+)-rpt(?<revision>\\d+)$"
+    },
+    {
+      "description": "alloy comes from Grafana's apt repository (modules/alloy installs alloy=<version>*), which can lag a GitHub release by days or skip it: v1.23.0 was on GitHub for a week and never in apt, and every host failed to install it. Renovate reads the version list from apt instead (arm64, most of the fleet).",
+      "matchDatasources": [
+        "deb"
+      ],
+      "matchDepNames": [
+        "alloy"
+      ],
+      "registryUrls": [
+        "https://apt.grafana.com?suite=stable&components=main&binaryArch=arm64"
+      ]
     }
   ]
 }
