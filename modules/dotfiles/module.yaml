@@ -6,18 +6,27 @@ tags: [base, user]
 vars:
   dotfiles_repo: https://github.com/cedi/dotfiles.git
   dotfiles_ref: main
-  dotfiles_preset: server          # server, core or full
+  dotfiles_preset: server          # server or core (core adds Kubernetes tools and git-tool)
+  # How the admin account gets its tools:
+  #   nix    - nix/bootstrap-linux.sh: Nix + home-manager
+  #            (homeConfigurations.<preset>-<user>-<arch>), at dotfiles_ref
+  #   legacy - install_linux.sh (apt + mise), at dotfiles_legacy_ref, the last
+  #            commit that has it
+  # Hosts move one at a time (buckle.yaml); legacy goes once none is left.
+  dotfiles_method: legacy
+  dotfiles_legacy_ref: main
   # The fleet sets /usr/bin/fish (vars/defaults.yaml); "" leaves the shell alone.
   login_shell: ""
 tasks:
-  # The shell's package, for a managed login shell.
+  # The shell's package, for a managed login shell. It stays apt's on purpose:
+  # logging in must not depend on the Nix store.
   - apt.package: { name: '{{ vars.login_shell | basename }}' }
     id: login-shell-package
     when: 'vars.login_shell != ""'
 
   - git.repository:
       repo: '{{ vars.dotfiles_repo }}'
-      ref: '{{ vars.dotfiles_ref }}'
+      ref: '{{ vars.dotfiles_ref if vars.dotfiles_method == "nix" else vars.dotfiles_legacy_ref }}'
       path: '{{ vars.admin_home }}/.dotfiles'
       owner: '{{ vars.admin_user }}'
     id: dotfiles-checkout
@@ -31,18 +40,94 @@ tasks:
   # ref (a commit, or a branch via origin/) so a branch default works too.
   - command.run:
       run: >-
-        want=$(git rev-parse --verify -q "origin/{{ vars.dotfiles_ref }}^{commit}" ||
-        git rev-parse --verify "{{ vars.dotfiles_ref }}^{commit}") &&
+        want=$(git rev-parse --verify -q "origin/{{ vars.dotfiles_legacy_ref }}^{commit}" ||
+        git rev-parse --verify "{{ vars.dotfiles_legacy_ref }}^{commit}") &&
         test "$(git rev-parse HEAD)" = "$want" &&
         bash install_linux.sh --yes --preset {{ vars.dotfiles_preset }} &&
         mkdir -p "$HOME/.local/state" &&
-        echo "{{ vars.dotfiles_ref }}" > "$HOME/.local/state/buckle-dotfiles"
-      unless: 'grep -qx "{{ vars.dotfiles_ref }}" "{{ vars.admin_home }}/.local/state/buckle-dotfiles"'
+        echo "{{ vars.dotfiles_legacy_ref }}" > "$HOME/.local/state/buckle-dotfiles"
+      unless: 'grep -qx "{{ vars.dotfiles_legacy_ref }}" "{{ vars.admin_home }}/.local/state/buckle-dotfiles"'
       cwd: '{{ vars.admin_home }}/.dotfiles'
       user: '{{ vars.admin_user }}'
       env: { HOME: '{{ vars.admin_home }}', TERM: dumb, DOTFILES_NO_UPDATE: "1" }   # no terminal here; the pin decides the commit
       timeout: 20m
     id: dotfiles-install
+    when: 'vars.dotfiles_method == "legacy"'
+    removal: leave
+
+  # Nix: the bootstrap runs as root (it installs Nix, then builds and activates
+  # the admin's home-manager configuration as the admin), once per pinned
+  # commit, with the same guard and a marker that names the method.
+  - command.run:
+      run: >-
+        want=$(git -c safe.directory='*' rev-parse --verify -q "origin/{{ vars.dotfiles_ref }}^{commit}" ||
+        git -c safe.directory='*' rev-parse --verify "{{ vars.dotfiles_ref }}^{commit}") &&
+        test "$(git -c safe.directory='*' rev-parse HEAD)" = "$want" &&
+        bash nix/bootstrap-linux.sh {{ vars.admin_user }} {{ vars.dotfiles_preset }} &&
+        install -d -o {{ vars.admin_user }} "{{ vars.admin_home }}/.local/state" &&
+        echo "nix {{ vars.dotfiles_ref }}" > "{{ vars.admin_home }}/.local/state/buckle-dotfiles"
+      unless: 'grep -qx "nix {{ vars.dotfiles_ref }}" "{{ vars.admin_home }}/.local/state/buckle-dotfiles"'
+      cwd: '{{ vars.admin_home }}/.dotfiles'
+      env: { TERM: dumb }
+      timeout: 30m
+    id: dotfiles-nix
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+
+  # What install_linux.sh put outside any home-manager profile. On a Nix host
+  # the admin's profile has all of it, so it goes: the third-party apt packages
+  # and their repositories, and the binaries it downloaded to /usr/local/bin.
+  # Distro basics (git, curl, tmux, htop, ...) stay, for root and the modules.
+  - apt.package:
+      names: [eza, gh, git-delta, kubectl, neovim, stow]
+      state: absent
+    id: dotfiles-legacy-packages
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/sources.list.d/gierens.list }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/sources.list.d/deb_gierens_de.list }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/keyrings/gierens.gpg }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/sources.list.d/github-cli.list }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/keyrings/githubcli-archive-keyring.gpg }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/sources.list.d/kubernetes.list }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/sources.list.d/pkgs_k8s_io_core_stable_v1_31_deb.list }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/oh-my-posh }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/yq }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/k9s }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/kubectx }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/kubens }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/helm }
+    when: 'vars.dotfiles_method == "nix"'
+    removal: leave
+  - file.absent: { path: /usr/local/bin/zoxide }
+    when: 'vars.dotfiles_method == "nix"'
     removal: leave
 
   - user.account:
