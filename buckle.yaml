@@ -112,8 +112,9 @@ vars:
     file: vars/host-meet.yaml
   - when: 'host.id == "timepi"'
     file: vars/host-timepi.yaml
+  # The first host on Nix + home-manager for its admin's tools (modules/dotfiles).
   - when: 'host.id == "jumphost"'
-    values: { dotfiles_preset: core }
+    values: { dotfiles_preset: core, dotfiles_method: nix }
 
 # References only. On the server these resolve under
 # secrets.providers.file.root (/etc/buckle/secrets).
