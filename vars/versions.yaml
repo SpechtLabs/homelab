@@ -23,11 +23,11 @@ unifi_cli_version: 0.2.0
 # like drift, auto-corrected on every host within 15 minutes, outside any
 # rollout. Renovate proposes newer commits as PRs instead.
 # renovate: datasource=git-refs depName=https://github.com/cedi/dotfiles branch=main
-dotfiles_ref: 3cefe75f6dd4581fbeff5b51f5930687ecf6bbdf
-# Hosts still on dotfiles_method: legacy stay at this commit, the last one
+dotfiles_ref: 844aae72f632d2bbec618da510231623cf793698
+# Hosts still on dotfiles_method: legacy stay at this commit, the newest one
 # every host installed with install_linux.sh (the dotfiles repo no longer has
 # it). Not Renovate's: it goes once no host is on legacy.
-dotfiles_legacy_ref: 2e7c2412681a144655fd7334e2402493c020bd84
+dotfiles_legacy_ref: a64cb62ca3e3e79314b432abf9ea0c76710d97c1
 
 # Ceph (modules/ceph): the image cephadm bootstraps with and its cephadm, the
 # same release (download.ceph.com/rpm-<version>/el9/noarch/cephadm; no
