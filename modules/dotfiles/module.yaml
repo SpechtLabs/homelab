@@ -12,8 +12,9 @@ vars:
   #            (homeConfigurations.<preset>-<user>-<arch>), at dotfiles_ref
   #   legacy - install_linux.sh (apt + mise), at dotfiles_legacy_ref, the last
   #            commit that has it
-  # Hosts move one at a time (buckle.yaml); legacy goes once none is left.
-  dotfiles_method: legacy
+  # Every host is on nix but the ones buckle.yaml keeps on legacy; legacy goes
+  # once none is left.
+  dotfiles_method: nix
   dotfiles_legacy_ref: main
   # The fleet sets /usr/bin/fish (vars/defaults.yaml); "" leaves the shell alone.
   login_shell: ""
