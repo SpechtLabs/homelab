@@ -38,7 +38,7 @@ grant.
    ```
 
    Reuse a host tag that already exists if this host serves other Services
-   (`tag:nas` serves four).
+   (`tag:nas` serves five).
 4. Let that tag, and only that tag, advertise the Service: add it to an
    entity in [`tailscale/policy/auto-approvers.yaml`](https://github.com/SpechtLabs/homelab/blob/main/tailscale/policy/auto-approvers.yaml)
    (`services: { svc:<name>: [tag:<host-tag>] }`). Never approve a Service

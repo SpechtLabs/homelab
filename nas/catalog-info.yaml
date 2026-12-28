@@ -182,6 +182,51 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  name: sleeve
+  description: >-
+    Sorts dropped music into the library that Jellyfin reads (compose project
+    `sleeve`), on the tailnet as https://sleeve.sphinx-map.ts.net (Tailscale
+    Service svc:sleeve).
+  annotations:
+    github.com/project-slug: SpechtLabs/homelab
+  links:
+    - url: https://sleeve.sphinx-map.ts.net
+      title: sleeve
+spec:
+  type: website
+  owner: group:spechtlabs
+  system: elbschloss
+  lifecycle: experimental
+  providesApis:
+    - api:sleeve-web
+  dependsOn:
+    - resource:nas
+    - resource:tailnet
+    - component:synology-dsm
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: sleeve-web
+  title: sleeve web
+  description: sleeve's web page and HTTP API, behind the Tailscale Service svc:sleeve.
+  annotations:
+    # No tailnet-allow: group:admins reach every Service, and nobody else
+    # should. sleeve also checks the Tailscale login itself (SLEEVE_USERS).
+    specht-labs.de/tailnet-dst: svc:sleeve
+    specht-labs.de/tailnet-ports: tcp:443
+spec:
+  type: http
+  owner: group:spechtlabs
+  system: elbschloss
+  lifecycle: experimental
+  definition: |
+    Base URL: https://sleeve.sphinx-map.ts.net (svc:sleeve, tcp:443)
+    The container listens on 127.0.0.1:8337 of the NAS only.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
   name: obsidian-livesync
   title: Obsidian LiveSync (CouchDB)
   description: >-

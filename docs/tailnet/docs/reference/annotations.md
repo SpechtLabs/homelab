@@ -43,6 +43,7 @@ The annotations Backstage's tailnet plugin reads
 | `synology-dsm-https` | `svc:nas` | tcp:5001 | group:synology-users | same |
 | `synology-drive` | `svc:nas` | tcp:6690 | group:synology-users | same |
 | `jellyfin-web` | `svc:stream` | tcp:443 | group:synology-users | same |
+| `sleeve-web` | `svc:sleeve` | tcp:443 | | same |
 | `nas-nfs` | `svc:nfs` | tcp:2049 | | same |
 | `nas-node-exporter` | `svc:node-exporter` | tcp:9100 | | same |
 | `home-assistant-api` | `svc:hass` | tcp:443, tcp:8123 | group:hass-users | homelab `catalog/home-assistant.yaml` |
