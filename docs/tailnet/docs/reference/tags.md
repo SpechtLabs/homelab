@@ -34,7 +34,7 @@ the exception, because their operator mints the proxies' keys.
 |---|---|---|---|
 | `tag:buckle-server` | admins | isa | `svc:buckle` (also a source: `svc:nfs`) |
 | `tag:nut-server` | admins | isa | `svc:nut` |
-| `tag:nas` | admins | nas-elbschloss | `svc:nas`, `svc:stream`, `svc:node-exporter`, `svc:nfs` |
+| `tag:nas` | admins | nas-elbschloss | `svc:nas`, `svc:stream`, `svc:sleeve`, `svc:node-exporter`, `svc:nfs` |
 | `tag:k3s-server` | admins | the three k3s servers: clusterpi-leader, blade-pi1, blade-pi2 | `svc:labk3s`, one host per server (also a source: `svc:nfs`; and the etcd mesh, `tag:k3s-server` to `tag:k3s-server` on tcp:2379, 2380) |
 | `tag:hass-server` | admins | hass-elbschloss (advertised by the Home Assistant Tailscale add-on's `advertise_tags`) | `svc:hass` |
 | `tag:specht-labs-ingress` | admins, `tag:k8s-operator` | specht-labs-ingress-0, -1 | `svc:lgtm`, `svc:argocd`, `svc:backstage` |

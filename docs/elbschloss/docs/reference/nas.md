@@ -41,6 +41,11 @@ As `sudo /var/packages/Tailscale/target/bin/tailscale serve get-config --all` pr
         "tcp:9100": "tcp://localhost:9100"
       }
     },
+    "svc:sleeve": {
+      "endpoints": {
+        "tcp:443": "http://127.0.0.1:8337"
+      }
+    },
     "svc:stream": {
       "endpoints": {
         "tcp:443": "http://localhost:8096"
@@ -54,7 +59,7 @@ The node itself serves nothing (`tailscale serve status`: "No serve config"). ta
 this in its state file: it survives reboots and package updates, not an uninstall.
 
 The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6690;
-`svc:stream` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
+`svc:stream` tcp:443; `svc:sleeve` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
 
 ## Shared folders that matter here
 
