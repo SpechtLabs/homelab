@@ -1,4 +1,4 @@
-// Homelab tailnet (sphinx-map.ts.net). Rendered by Backstage from 66 Tailscale
+// Homelab tailnet (sphinx-map.ts.net). Rendered by Backstage from 67 Tailscale
 // entities and the catalog's users and groups; change those, not this file.
 // https://backstage.k8s.specht-labs.de/catalog/default/tailscale/sphinx-map
 {
@@ -391,6 +391,28 @@
 					{
 						"extraClaims": {
 							"groups": ["grafana-viewers"],
+						},
+						"includeInUserInfo": true,
+					},
+				],
+			},
+		},
+		// Synology users sign in to sleeve through tsidp
+		// group:synology-users get groups ["sleeve-users"] in their tsidp tokens, which
+		// sleeve's SLEEVE_OIDC_GROUPS lets in.
+		{
+			"src": ["group:synology-users"],
+			"dst": ["tag:tsidp"],
+			"ip": ["tcp:443"],
+			"app": {
+				"tailscale.com/cap/tsidp": [
+					{
+						"users":     ["group:synology-users"],
+						"resources": ["sleeve"],
+					},
+					{
+						"extraClaims": {
+							"groups": ["sleeve-users"],
 						},
 						"includeInUserInfo": true,
 					},
