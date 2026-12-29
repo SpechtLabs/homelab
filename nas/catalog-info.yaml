@@ -185,7 +185,7 @@ metadata:
   name: sleeve
   description: >-
     Sorts dropped music into the library that Jellyfin reads (compose project
-    `sleeve`), on the tailnet as https://sleeve.sphinx-map.ts.net (Tailscale
+    `media`), on the tailnet as https://sleeve.sphinx-map.ts.net (Tailscale
     Service svc:sleeve).
   annotations:
     github.com/project-slug: SpechtLabs/homelab
@@ -232,7 +232,7 @@ metadata:
   name: navidrome
   description: >-
     Streams the music library to the browser and to Subsonic apps (compose
-    project `navidrome`), on the tailnet as https://needle.sphinx-map.ts.net
+    project `media`), on the tailnet as https://needle.sphinx-map.ts.net
     (Tailscale Service svc:needle). It mounts the library read-only.
   annotations:
     github.com/project-slug: SpechtLabs/homelab

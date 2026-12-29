@@ -75,7 +75,7 @@ The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6
 | `/volume1/backup/github-backup` | GitHub repositories and stars | `github-backup`, hourly |
 | `/volume1/backup/hass` | Home Assistant's `Automatic_backup_<HA version>_<date>_01.00_<n>.tar` and `_meta.json` | Home Assistant at 01:00, DSM user `hass`, over the LAN |
 | `/volume1/docker/<project>` | compose projects | you, by hand |
-| `/volume1/Media` | Jellyfin's library (`/data/media` in the container) | |
+| `/volume1/Media` | Jellyfin's library (`/data/media` in the container); `Music/` is also Navidrome's, `.sleeve/` is sleeve's inbox and attic | sleeve (`Music/`), you |
 
 ## NFS
 
@@ -108,7 +108,7 @@ Deployed through DSM's Container Manager, one Project per directory. Containers 
 
 | Project | Repo | NAS directory | Containers running | Ports |
 |---|---|---|---|---|
-| `media` | [nas/media](https://github.com/SpechtLabs/homelab/tree/main/nas/media) | `/volume1/docker/media` | `jellyfin` (`jellyfin/jellyfin:latest`, host network) | 8096; 1900, 7359 discovery |
+| `media` | [nas/media](https://github.com/SpechtLabs/homelab/tree/main/nas/media) | `/volume1/docker/media` | `jellyfin` (`jellyfin/jellyfin:latest`, host network), `sleeve` and `navidrome` (pinned, networks of their own; since 2026-12) | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome) |
 | `o11y` | [nas/o11y](https://github.com/SpechtLabs/homelab/tree/main/nas/o11y) | `/volume1/docker/o11y` | `NodeExporter` (`prom/node-exporter:latest`), `SNMPExporter` (`prom/snmp-exporter:latest`), `cAdvisor` (`gcr.io/cadvisor/cadvisor:latest`), all host network | 9100, 9116, 8123 |
 | `obsidian` | [nas/obsidian](https://github.com/SpechtLabs/homelab/tree/main/nas/obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (`couchdb:3.3.3`, host network) | 5984 |
 | `backup` | [nas/backup](https://github.com/SpechtLabs/homelab/tree/main/nas/backup) | `/volume1/docker/backup` | `github-backup` (`ghcr.io/sierrasoftworks/github-backup:v3.3.5`, host network), hourly into `/volume1/backup/github-backup` | |
@@ -124,6 +124,7 @@ repo show their shape.
 
 | File on the NAS | Holds | Example in the repo |
 |---|---|---|
+| `/volume1/docker/media/.env` | sleeve's AcoustID and Jellyfin API keys, and its tsidp client ID and secret | [nas/media/.env.example](https://github.com/SpechtLabs/homelab/blob/main/nas/media/.env.example) |
 | `/volume1/docker/obsidian/.env` | `COUCHDB_PASSWORD`, the `obsidian_admin` password CouchDB creates on first start | [nas/obsidian/.env.example](https://github.com/SpechtLabs/homelab/blob/main/nas/obsidian/.env.example) |
 | `/volume1/docker/obsidian/data/etc/local.d/docker.ini` | CouchDB's accounts (`obsidian_admin`, `obsidian_user`) and cookie secret, written by CouchDB | none: CouchDB's data |
 | `/volume1/docker/backup/github-backup/config.yaml` | github-backup's entries, each with a GitHub username and token (`!UsernamePassword`) | [nas/backup/github-backup/config.example.yaml](https://github.com/SpechtLabs/homelab/blob/main/nas/backup/github-backup/config.example.yaml) |
@@ -148,5 +149,6 @@ an ACL for a NUT server, which the NAS doesn't run any more.
 
 `resource:nas`, `component:synology-dsm` (APIs `nas-nfs`, `synology-dsm-web`,
 `synology-dsm-https`, `synology-drive`), `component:jellyfin` (`jellyfin-web`),
+`component:sleeve` (`sleeve-web`), `component:navidrome` (`navidrome-web`),
 `component:obsidian-livesync`, `component:github-backup`, and in the observability System `component:nas-exporters`
 (`nas-node-exporter`). All in [nas/catalog-info.yaml](https://github.com/SpechtLabs/homelab/blob/main/nas/catalog-info.yaml).
