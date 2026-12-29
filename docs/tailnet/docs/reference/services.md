@@ -12,7 +12,7 @@ exists, whichever host serves it.
 | `svc:nas` | 100.87.152.84 | nas-elbschloss | tcp:443 (DSM), tcp:5001 (DSM HTTPS, mobile apps), tcp:6690 (Drive) | `group:synology-users` (all three); `tag:o11y-collector` (443) |
 | `svc:stream` | 100.115.192.64 | nas-elbschloss | tcp:443 (Jellyfin) | `group:synology-users`, `tag:o11y-collector` |
 | `svc:sleeve` | 100.114.158.56 | nas-elbschloss | tcp:443 (sleeve) | `group:synology-users` |
-| `svc:navidrome` | - | nas-elbschloss | tcp:443 (Navidrome) | `group:synology-users` |
+| `svc:needle` | - | nas-elbschloss | tcp:443 (Navidrome) | `group:synology-users` |
 | `svc:node-exporter` | 100.118.146.244 | nas-elbschloss | tcp:9100 | `tag:o11y-collector` |
 | `svc:nfs` | 100.123.239.59 | nas-elbschloss | tcp:2049 (NFS v4.1) | `tag:buckle-server`, `tag:k3s-server` (nightly backups, [`modules/nas-backup`](https://github.com/SpechtLabs/homelab/blob/main/modules/nas-backup/module.yaml)) |
 | `svc:hass` | 100.81.129.181 | hass-elbschloss (Home Assistant add-on's `services:`) | tcp:443 (HTTPS), tcp:8123 (plain HTTP) | `group:hass-users`, `tag:o11y-collector` |
@@ -28,7 +28,7 @@ exists, whichever host serves it.
 |---|---|---|---|---|
 | `svc:buckle` | admin console | `approve-buckle`: `tag:buckle-server` | by hand on isa ([`bootstrap/README.md`](https://github.com/SpechtLabs/homelab/blob/main/bootstrap/README.md)) | `api:buckle-api`, `api:buckle-agent-api` ([`modules/buckle-server/catalog-info.yaml`](https://github.com/SpechtLabs/homelab/blob/main/modules/buckle-server/catalog-info.yaml)) |
 | `svc:nut` | admin console | `approve-nut`: `tag:nut-server` | [`modules/nut-server`](https://github.com/SpechtLabs/homelab/blob/main/modules/nut-server/module.yaml) | `api:nut` |
-| `svc:nas`, `svc:stream`, `svc:sleeve`, `svc:navidrome`, `svc:node-exporter`, `svc:nfs` | admin console | `approve-nas`: `tag:nas` | by hand on the NAS ([`nas/README.md`](https://github.com/SpechtLabs/homelab/blob/main/nas/README.md)) | [`nas/catalog-info.yaml`](https://github.com/SpechtLabs/homelab/blob/main/nas/catalog-info.yaml) |
+| `svc:nas`, `svc:stream`, `svc:sleeve`, `svc:needle`, `svc:node-exporter`, `svc:nfs` | admin console | `approve-nas`: `tag:nas` | by hand on the NAS ([`nas/README.md`](https://github.com/SpechtLabs/homelab/blob/main/nas/README.md)) | [`nas/catalog-info.yaml`](https://github.com/SpechtLabs/homelab/blob/main/nas/catalog-info.yaml) |
 | `svc:hass` | admin console | `approve-hass`: `tag:hass-server` | the Home Assistant Tailscale add-on | `api:home-assistant-api` ([`catalog/home-assistant.yaml`](https://github.com/SpechtLabs/homelab/blob/main/catalog/home-assistant.yaml)) |
 | `svc:labk3s` | admin console | `approve-labk3s`: `tag:k3s-server` | [`modules/k3s-server`](https://github.com/SpechtLabs/homelab/blob/main/modules/k3s-server/module.yaml) on each server; `k3s-svc` advertises it once the local `/readyz` is ok and drains it when k3s stops | `api:labk3s-kubernetes-api` |
 | `svc:lgtm`, `svc:argocd`, `svc:backstage` | the operator, from the Kubernetes Service | `approve-specht-labs-ingress`: `tag:specht-labs-ingress` | [`tailnet-services.yaml`](https://github.com/SpechtLabs/k8s-deployment/blob/main/apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml) | `api:loki-push`, `mimir-remote-write`, `tempo-otlp`, `argocd-api`, `backstage-web` |

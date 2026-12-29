@@ -232,13 +232,13 @@ metadata:
   name: navidrome
   description: >-
     Streams the music library to the browser and to Subsonic apps (compose
-    project `navidrome`), on the tailnet as https://navidrome.sphinx-map.ts.net
-    (Tailscale Service svc:navidrome). It mounts the library read-only.
+    project `navidrome`), on the tailnet as https://needle.sphinx-map.ts.net
+    (Tailscale Service svc:needle). It mounts the library read-only.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
   links:
-    - url: https://navidrome.sphinx-map.ts.net
-      title: Navidrome
+    - url: https://needle.sphinx-map.ts.net
+      title: needle (Navidrome)
 spec:
   type: website
   owner: group:spechtlabs
@@ -256,11 +256,11 @@ kind: API
 metadata:
   name: navidrome-web
   title: Navidrome web
-  description: Navidrome's web player and Subsonic API, behind the Tailscale Service svc:navidrome.
+  description: Navidrome's web player and Subsonic API, behind the Tailscale Service svc:needle.
   annotations:
     # The same people as Jellyfin. Navidrome takes the Tailscale login as the
     # user and creates an account at the first visit.
-    specht-labs.de/tailnet-dst: svc:navidrome
+    specht-labs.de/tailnet-dst: svc:needle
     specht-labs.de/tailnet-ports: tcp:443
     specht-labs.de/tailnet-allow: group:synology-users
 spec:
@@ -269,7 +269,7 @@ spec:
   system: elbschloss
   lifecycle: experimental
   definition: |
-    Base URL: https://navidrome.sphinx-map.ts.net (svc:navidrome, tcp:443)
+    Base URL: https://needle.sphinx-map.ts.net (svc:needle, tcp:443)
     The container listens on 127.0.0.1:4533 of the NAS only.
 ---
 apiVersion: backstage.io/v1alpha1

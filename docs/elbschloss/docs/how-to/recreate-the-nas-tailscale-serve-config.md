@@ -28,7 +28,7 @@ admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/de
     sudo $ts serve --service=svc:nas --tcp=6690 tcp://localhost:6690
     sudo $ts serve --service=svc:stream --https=443 http://localhost:8096
     sudo $ts serve --service=svc:sleeve --https=443 http://127.0.0.1:8337
-    sudo $ts serve --service=svc:navidrome --https=443 http://127.0.0.1:4533
+    sudo $ts serve --service=svc:needle --https=443 http://127.0.0.1:4533
     sudo $ts serve --service=svc:node-exporter --tcp=9100 tcp://localhost:9100
     sudo $ts serve --service=svc:nfs --tcp=2049 tcp://127.0.0.1:2049
     ```
@@ -70,6 +70,6 @@ hasn't reached the NAS for 26 h.
 
 - `svc:nas` still empty after serving: the Service definition in the admin console may list a
   port the NAS doesn't serve. The definitions are `svc:nas` tcp:443, 5001, 6690; `svc:stream`
-  tcp:443; `svc:sleeve` tcp:443; `svc:navidrome` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
+  tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
 - `http://nas.sphinx-map.ts.net` gets nothing by design: `svc:nas` has no port 80.
 - Background: [The NAS and Tailscale](../explanation/nas-and-tailscale.md).
