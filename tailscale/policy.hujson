@@ -161,11 +161,13 @@
 			// svc:labk3s-argocd-api for Backstage) went on 2026-11-29; both are behind the
 			// Gateway at https://argo.lab.specht-labs.de.
 			"svc:lab-gateway": ["tag:labk3s-ingress"],
-			// The NAS serves svc:nas, svc:stream, svc:node-exporter and svc:nfs
+			// The NAS serves svc:nas, svc:stream, svc:sleeve, svc:node-exporter and svc:nfs
 			// Jellyfin (`tailscale serve --service=svc:stream --https=443
-			// http://localhost:8096`), DSM (tcp:443, tcp:5001) and Drive (tcp:6690)
-			// (nas/README.md), the node_exporter (tcp:9100) and NFS v4.1 (tcp:2049).
+			// http://localhost:8096`), sleeve (tcp:443), DSM (tcp:443, tcp:5001) and Drive
+			// (tcp:6690) (nas/README.md), the node_exporter (tcp:9100) and NFS v4.1
+			// (tcp:2049).
 			"svc:stream": ["tag:nas"],
+			"svc:sleeve": ["tag:nas"],
 			"svc:nas": ["tag:nas"],
 			"svc:node-exporter": ["tag:nas"],
 			"svc:nfs": ["tag:nas"],
@@ -532,6 +534,13 @@
 			"src": ["tag:buckle-agent"],
 			"dst": ["svc:nut"],
 			"ip":  ["tcp:3493"],
+		},
+		// From the catalog: sleeve-web
+		// Used by group:synology-users (tailnet-allow).
+		{
+			"src": ["group:synology-users"],
+			"dst": ["svc:sleeve"],
+			"ip":  ["tcp:443"],
 		},
 		// From the catalog: jellyfin-web
 		// Consumed by o11y-collector. Used by group:synology-users (tailnet-allow).
