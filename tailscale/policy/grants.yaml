@@ -260,6 +260,31 @@ spec:
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
+  name: grant-tsidp-sleeve
+  title: Synology users sign in to sleeve through tsidp
+  description: >-
+    group:synology-users get groups ["sleeve-users"] in their tsidp tokens,
+    which sleeve's SLEEVE_OIDC_GROUPS lets in.
+spec:
+  type: grant
+  target: tailscale:sphinx-map
+  owner: group:spechtlabs
+  system: tailnet
+  appliesTo: [component:tsidp, component:sleeve]
+  src: [group:synology-users]
+  dst: [tag:tsidp]
+  ip: ['tcp:443']
+  app:
+    tailscale.com/cap/tsidp:
+      - users: [group:synology-users]
+        resources: [sleeve]
+      - extraClaims:
+          groups: [sleeve-users]
+        includeInUserInfo: true
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Tailscale
+metadata:
   name: grant-tsidp-argocd-sre
   title: SREs sign in to Argo CD through tsidp, read only
   description: >-

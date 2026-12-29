@@ -11,7 +11,7 @@ in the Tailscale admin console.
 |---|---|---|---|---|
 | `svc:nas` | `https://nas.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `https+insecure://localhost:5001` (DSM)<br>tcp:5001: `tcp://localhost:5001` (DSM HTTPS, the mobile apps)<br>tcp:6690: `tcp://localhost:6690` (Drive sync) | `group:synology-users` (443, 5001, 6690); `tag:o11y-collector` (443) |
 | `svc:stream` | `https://stream.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://localhost:8096` (Jellyfin) | `group:synology-users`, `tag:o11y-collector` (443) |
-| `svc:sleeve` | `https://sleeve.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://127.0.0.1:8337` (sleeve) | `group:synology-users` (443), and `SLEEVE_USERS` in sleeve's own `.env` |
+| `svc:sleeve` | `https://sleeve.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://127.0.0.1:8337` (sleeve) | `group:synology-users` (443); sleeve signs people in through tsidp and checks the `sleeve-users` claim |
 | `svc:needle` | `https://needle.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://127.0.0.1:4533` (Navidrome) | `group:synology-users` (443); Navidrome signs people in by their Tailscale login |
 | `svc:node-exporter` | `http://node-exporter.sphinx-map.ts.net:9100` | nas-elbschloss | tcp:9100: `tcp://localhost:9100` | `tag:o11y-collector` |
 | `svc:nfs` | `nfs.sphinx-map.ts.net:/volume1/...` | nas-elbschloss | tcp:2049: `tcp://127.0.0.1:2049` (NFS v4.1) | `tag:buckle-server` |
