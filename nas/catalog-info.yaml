@@ -211,10 +211,12 @@ metadata:
   title: sleeve web
   description: sleeve's web page and HTTP API, behind the Tailscale Service svc:sleeve.
   annotations:
-    # No tailnet-allow: group:admins reach every Service, and nobody else
-    # should. sleeve also checks the Tailscale login itself (SLEEVE_USERS).
+    # The same people as Jellyfin. sleeve checks the Tailscale login a second
+    # time: a new member also has to go into SLEEVE_USERS in
+    # /volume1/docker/sleeve/.env on the NAS.
     specht-labs.de/tailnet-dst: svc:sleeve
     specht-labs.de/tailnet-ports: tcp:443
+    specht-labs.de/tailnet-allow: group:synology-users
 spec:
   type: http
   owner: group:spechtlabs
