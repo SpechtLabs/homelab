@@ -15,6 +15,7 @@ with the other grants annotations can't express.
 | `grant-tsidp-grafana-admins` | `group:admins` | `tag:tsidp` tcp:443 | `extraClaims.groups: [grafana-admins]`, `includeInUserInfo` | Grafana maps it to its Admin role |
 | `grant-tsidp-grafana-sre` | `group:sre` | `tag:tsidp` tcp:443 | `extraClaims.groups: [grafana-viewers]`, `includeInUserInfo` | Grafana maps it to its Viewer role (read only) |
 | `grant-tsidp-synology` | `group:synology-users` | `tag:tsidp` tcp:443 | `users: [group:synology-users]`, `resources: [synology]` | Synology users sign in to DSM through tsidp |
+| `grant-tsidp-sleeve` | `group:synology-users` | `tag:tsidp` tcp:443 | `users: [group:synology-users]`, `resources: [sleeve]`; `extraClaims.groups: [sleeve-users]`, `includeInUserInfo` | Synology users sign in to sleeve through tsidp; its `SLEEVE_OIDC_GROUPS` lets the claim in |
 | `grant-tsidp-argocd-admins` | `group:admins` | `tag:tsidp` tcp:443 | `extraClaims.groups: [argocd-admins]`, `includeInUserInfo` | both Argo CDs map it to `role:org-admin` |
 | `grant-tsidp-argocd-sre` | `group:sre` | `tag:tsidp` tcp:443 | `users: [group:sre]`, `resources: [argocd]`; `extraClaims.groups: [argocd-viewers]`, `includeInUserInfo` | SREs sign in to Argo CD through tsidp; both Argo CDs map the claim to `role:readonly` |
 | `grant-tka-admins` | `group:admins` | `tag:tka` tcp:8123 | `specht-labs.de/cap/tka`: `role: cluster-admin`, `period: 1h` | cluster-admin on both clusters (`tka`, `lab-tka`) for an hour at a time |
@@ -25,7 +26,8 @@ with the other grants annotations can't express.
 tsidp unions list claims across grants: an admin's token carries
 `groups: ["buckle-admins", "grafana-admins", "argocd-admins"]`, an SRE's
 `groups: ["buckle-readers", "grafana-viewers", "argocd-viewers"]`, and someone
-in both groups all six; each app takes the strongest it finds.
+in both groups all six; each app takes the strongest it finds. Synology users
+carry `sleeve-users` on top.
 
 ## Plain grants kept in `grants.yaml`
 

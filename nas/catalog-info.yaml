@@ -211,9 +211,9 @@ metadata:
   title: sleeve web
   description: sleeve's web page and HTTP API, behind the Tailscale Service svc:sleeve.
   annotations:
-    # The same people as Jellyfin. sleeve checks the Tailscale login a second
-    # time: a new member also has to go into SLEEVE_USERS in
-    # /volume1/docker/sleeve/.env on the NAS.
+    # The same people as Jellyfin. sleeve signs them in through tsidp and lets
+    # in who has the sleeve-users claim (grant-tsidp-sleeve), so a new member of
+    # the group needs nothing on the NAS.
     specht-labs.de/tailnet-dst: svc:sleeve
     specht-labs.de/tailnet-ports: tcp:443
     specht-labs.de/tailnet-allow: group:synology-users
