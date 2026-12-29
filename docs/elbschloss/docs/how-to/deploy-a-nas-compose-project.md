@@ -8,11 +8,11 @@ project. Buckle can't do this: DSM has no apt and Buckle doesn't run containers.
 [Synology NAS](../reference/nas.md#compose-projects).
 
 !!! warning "Secrets stay on the NAS"
-    `obsidian/.env` and `backup/github-backup/config.yaml` exist only on the NAS and are
-    gitignored; the repo has `*.example` files instead
+    `media/.env`, `obsidian/.env` and `backup/github-backup/config.yaml` exist only on the NAS
+    and are gitignored; the repo has `*.example` files instead
     ([Synology NAS](../reference/nas.md#secrets-that-stay-on-the-nas)). Never copy with
     `--delete`, which would remove them. A project whose secret file is missing on the NAS
-    fails to start (`obsidian` names its `.env` in `env_file`).
+    fails to start (`media` and `obsidian` name their `.env` in `env_file`).
 
 1. See how the NAS's copy differs from the repo's, from the repo root:
 
@@ -40,7 +40,8 @@ project. Buckle can't do this: DSM has no apt and Buckle doesn't run containers.
     `docker-compose.yaml`.
 
 !!! note
-    The images are tagged `latest`. Whether a rebuild pulls newer images isn't recorded here;
+    Most images are tagged `latest`; sleeve and Navidrome are pinned, so after Renovate bumps one
+    in the repo, the NAS still needs these steps. Whether a rebuild pulls newer images isn't recorded here;
     Container Manager's project actions decide that.
 
 ## Check it worked
