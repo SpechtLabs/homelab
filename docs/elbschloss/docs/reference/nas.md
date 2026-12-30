@@ -38,7 +38,7 @@ As `sudo /var/packages/Tailscale/target/bin/tailscale serve get-config --all` pr
     },
     "svc:needle": {
       "endpoints": {
-        "tcp:443": "http://127.0.0.1:4533"
+        "tcp:443": "http://127.0.0.1:4534"
       }
     },
     "svc:node-exporter": {
@@ -59,6 +59,9 @@ As `sudo /var/packages/Tailscale/target/bin/tailscale serve get-config --all` pr
   }
 }
 ```
+
+`get-config` leaves out paths. `svc:needle` has five more handlers, for `/rest`, `/api`, `/auth`,
+`/app` and `/share`, which go to the same path on `http://127.0.0.1:4533` (Navidrome).
 
 The node itself serves nothing (`tailscale serve status`: "No serve config"). tailscaled keeps
 this in its state file: it survives reboots and package updates, not an uninstall.
