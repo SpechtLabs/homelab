@@ -65,8 +65,11 @@ services:
     volumes:
       - /volume1/Media/Music:/music:ro
       - /volume1/docker/media/navidrome:/data
+      # Keeps songs in their playlists when sleeve renames them.
+      - /volume1/docker/media/navidrome.toml:/navidrome.toml:ro
     environment:
       TZ: Europe/Berlin
+      ND_CONFIGFILE: /navidrome.toml
       ND_BASEURL: https://needle.sphinx-map.ts.net
       # Tailscale signs people in. The first one to open the page becomes the
       # administrator, everybody after that a normal user.
