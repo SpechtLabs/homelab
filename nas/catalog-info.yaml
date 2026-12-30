@@ -231,20 +231,47 @@ kind: Component
 metadata:
   name: navidrome
   description: >-
-    Streams the music library to the browser and to Subsonic apps (compose
-    project `media`), on the tailnet as https://needle.sphinx-map.ts.net
-    (Tailscale Service svc:needle). It mounts the library read-only.
+    Streams the music library to needle and to other Subsonic apps (compose
+    project `media`), on the tailnet under /rest, /api, /auth, /app and /share
+    of https://needle.sphinx-map.ts.net (Tailscale Service svc:needle). It
+    mounts the library read-only.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
   links:
-    - url: https://needle.sphinx-map.ts.net
-      title: needle (Navidrome)
+    - url: https://needle.sphinx-map.ts.net/app/
+      title: Navidrome
 spec:
   type: website
   owner: group:spechtlabs
   system: elbschloss
   lifecycle: experimental
   providesApis:
+    - api:navidrome-web
+  dependsOn:
+    - resource:nas
+    - resource:tailnet
+    - component:synology-dsm
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: needle-web-player
+  title: needle (web)
+  description: >-
+    The music player for the browser (compose project `media`), at
+    https://needle.sphinx-map.ts.net. It hands out the page; the page talks to
+    Navidrome on the same address.
+  annotations:
+    github.com/project-slug: SpechtLabs/needle-web-player
+  links:
+    - url: https://needle.sphinx-map.ts.net
+      title: needle
+spec:
+  type: website
+  owner: group:spechtlabs
+  system: elbschloss
+  lifecycle: experimental
+  consumesApis:
     - api:navidrome-web
   dependsOn:
     - resource:nas
@@ -270,6 +297,7 @@ spec:
   lifecycle: experimental
   definition: |
     Base URL: https://needle.sphinx-map.ts.net (svc:needle, tcp:443)
+    Paths /rest, /api, /auth, /app and /share; everything else is needle's page.
     The container listens on 127.0.0.1:4533 of the NAS only.
 ---
 apiVersion: backstage.io/v1alpha1

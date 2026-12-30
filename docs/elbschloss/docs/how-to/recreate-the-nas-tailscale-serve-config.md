@@ -28,7 +28,10 @@ admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/de
     sudo $ts serve --service=svc:nas --tcp=6690 tcp://localhost:6690
     sudo $ts serve --service=svc:stream --https=443 http://localhost:8096
     sudo $ts serve --service=svc:sleeve --https=443 http://127.0.0.1:8337
-    sudo $ts serve --service=svc:needle --https=443 http://127.0.0.1:4533
+    for path in rest api auth app share; do
+      sudo $ts serve --service=svc:needle --https=443 --set-path=/$path http://127.0.0.1:4533/$path
+    done
+    sudo $ts serve --service=svc:needle --https=443 http://127.0.0.1:4534
     sudo $ts serve --service=svc:node-exporter --tcp=9100 tcp://localhost:9100
     sudo $ts serve --service=svc:nfs --tcp=2049 tcp://127.0.0.1:2049
     ```
@@ -40,7 +43,11 @@ admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/de
 
     ```sh
     sudo $ts serve get-config --all
+    sudo $ts serve status --json
     ```
+
+    `get-config` leaves paths out, so only `status --json` shows the five of `svc:needle` that
+    go to Navidrome.
 
     Six Services, eight endpoints, as in the reference.
 

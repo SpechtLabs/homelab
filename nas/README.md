@@ -1,7 +1,7 @@
 # Synology NAS
 
 Compose projects for the Synology, deployed through DSM's Container Manager (not Buckle):
-`media` (Jellyfin, sleeve and Navidrome), `o11y` (exporters), `obsidian` (CouchDB for Obsidian LiveSync) and
+`media` (Jellyfin, sleeve, Navidrome and needle), `o11y` (exporters), `obsidian` (CouchDB for Obsidian LiveSync) and
 `backup` (github-backup). Their secrets stay on the NAS and out of git (`.gitignore`):
 `media/.env`, `obsidian/.env` and `backup/github-backup/config.yaml`; the `*.example` files next to them
 show the shape.

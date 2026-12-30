@@ -1,9 +1,9 @@
 version: "3.9"
 
 # Everything that works on /volume1/Media: Jellyfin plays it, sleeve sorts new
-# music into /volume1/Media/Music, Navidrome streams that folder. sleeve's keys
-# are in .env next to this file on the NAS, never in git; .env.example shows the
-# shape.
+# music into /volume1/Media/Music, Navidrome streams that folder and needle plays
+# it in the browser. sleeve's keys are in .env next to this file on the NAS,
+# never in git; .env.example shows the shape.
 #
 # Nginx Proxy Manager (80/81/443) used to be here too; it was
 # gone from the NAS by 2026-11 and Home Assistant is reached through svc:hass,
@@ -57,9 +57,9 @@ services:
     container_name: navidrome
     restart: unless-stopped
     user: "1027:100" # the owner of the music
-    # Only the NAS itself can connect. Tailscale Serve (svc:needle) passes
-    # requests on and says who is asking; anybody who reaches the port directly
-    # could claim to be you.
+    # Only the NAS itself can connect. Tailscale Serve (svc:needle) passes /rest,
+    # /api, /auth, /app and /share on and says who is asking; anybody who
+    # reaches the port directly could claim to be you.
     ports:
       - "127.0.0.1:4533:4533"
     volumes:
@@ -85,6 +85,21 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [navidrome]
+
+  # The page at https://needle.sphinx-map.ts.net. It only hands out files: the
+  # browser asks Navidrome itself, on the same address (see the paths above),
+  # so this container needs no way to reach it.
+  needle:
+    image: ghcr.io/spechtlabs/needle-web-player:v0.1.0@sha256:8cbb3e50e7004c91a71d9e07993bea43aa80afcf1d56dd9e3e7380fd74638688
+    container_name: needle
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4534:8080"
+    environment:
+      USER_HEADER: Tailscale-User-Login
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
 # Navidrome trusts the login that a request names if it comes from this
 # network's gateway, which is the NAS itself. No other container belongs here.
