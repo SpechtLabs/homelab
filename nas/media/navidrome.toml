@@ -1,0 +1,7 @@
+# Lets Navidrome recognize a song by the ID that sleeve writes, so playlists,
+# stars and play counts survive new names. https://sleeve.specht-labs.de/guides/navidrome/
+# has the steps. The rest of PID.Track is Navidrome's own default.
+PID.Track = "sleeve_id|musicbrainz_trackid|albumid,discnumber,tracknumber,title"
+
+[Tags.sleeve_id]
+Aliases = ["sleeve_id", "txxx:sleeve_id", "----:com.apple.itunes:sleeve_id"]
