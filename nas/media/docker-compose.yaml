@@ -24,7 +24,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.7@sha256:576b59b6e2ab6452510d53b364a39d203edba212391d3489c7babf331786814f
+    image: ghcr.io/spechtlabs/sleeve:v0.1.8@sha256:347a97ec68f55155f055499beaf30a240550968456390e629ac6d6ef05250ca7
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
@@ -47,6 +47,8 @@ services:
       SLEEVE_OIDC_GROUPS: sleeve-users
       SLEEVE_JELLYFIN_URL: http://host.docker.internal:8096
       SLEEVE_JELLYFIN_PATH: /data/media/Music
+      # Navidrome knows songs by this ID, see navidrome.toml.
+      SLEEVE_SONG_IDS: "true"
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
