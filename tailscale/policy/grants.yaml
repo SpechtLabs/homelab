@@ -169,6 +169,32 @@ spec:
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
+  name: grant-tsidp-aigw-admins
+  title: Admins administer the AI gateway
+  description: >-
+    group:admins get groups ["aigw-admins"] in their tsidp tokens, which the
+    AI gateway's auth.adminGroups names (k8s-deployment
+    apps/ai-gateway/cluster/specht-labs/aigw.yaml): they see everyone's usage
+    and change grants, blocks and limits. Everybody else who signs in is a
+    user with a budget.
+spec:
+  type: grant
+  target: tailscale:sphinx-map
+  owner: group:spechtlabs
+  system: tailnet
+  appliesTo: [component:tsidp, component:ai-gateway]
+  src: [group:admins]
+  dst: [tag:tsidp]
+  ip: ['tcp:443']
+  app:
+    tailscale.com/cap/tsidp:
+      - extraClaims:
+          groups: [aigw-admins]
+        includeInUserInfo: true
+---
+apiVersion: specht-labs.de/v1alpha1
+kind: Tailscale
+metadata:
   name: grant-tsidp-buckle-sre
   title: SREs read Buckle
   description: >-
