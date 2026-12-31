@@ -26,7 +26,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.12@sha256:716175e4e5df91ade72037e6be05935601dbd058bbade75a8895566c8be10ec3
+    image: ghcr.io/spechtlabs/sleeve:v0.1.13@sha256:810390fc880ead66827f0caedffad2fc2880c00c5aa3f9895ff8425aa7cda3c0
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
