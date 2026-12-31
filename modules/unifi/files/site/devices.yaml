@@ -1,6 +1,7 @@
-# UniFi devices: port names, IP settings, radios. Ports not listed here, and what
-# isn't stated for a port, stay as they are. PoE is left out: nut-wake power-cycles
-# hosts through these ports.
+# UniFi devices: port names, IP settings, and the WiFi radios of each access point:
+# ng is 2.4 GHz, na 5 GHz, 6e 6 GHz; ht is the channel width in MHz.
+# Ports not listed here, and what isn't stated for a port, stay as they are. PoE is
+# left out: nut-wake power-cycles hosts through these ports.
 ---
 apiVersion: network.unifi.specht-labs.de/v1alpha1
 kind: Device
@@ -8,8 +9,8 @@ metadata:
   name: BeaAP
 spec:
   radio_table:
-    na: { channel: auto, ht: 80, tx_power_mode: high }
-    ng: { channel: 11, ht: 20, tx_power_mode: auto }
+    na: { channel: auto, ht: 80, tx_power_mode: high, min_rssi_enabled: false }
+    ng: { channel: 11, ht: 20, tx_power_mode: auto, min_rssi_enabled: false }
 ---
 apiVersion: network.unifi.specht-labs.de/v1alpha1
 kind: Device
@@ -66,9 +67,9 @@ metadata:
   name: OfficeAP
 spec:
   radio_table:
-    6e: { channel: auto, ht: 160, tx_power_mode: high }
-    na: { channel: auto, ht: 80, tx_power_mode: high }
-    ng: { channel: 6, ht: 20, tx_power_mode: low }
+    6e: { channel: auto, ht: 160, tx_power_mode: high, min_rssi_enabled: false }
+    na: { channel: auto, ht: 80, tx_power_mode: high, min_rssi_enabled: false }
+    ng: { channel: 6, ht: 20, tx_power_mode: low, min_rssi_enabled: false }
 ---
 apiVersion: network.unifi.specht-labs.de/v1alpha1
 kind: Device
