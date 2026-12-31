@@ -1,5 +1,5 @@
 name: unifi
-description: The UniFi site's configuration as manifests (files/site), applied from isa with unifi-cli; the fixed DHCP leases and the local DNS records.
+description: The UniFi site's configuration as manifests (files/site), applied from isa with unifi-cli; networks, WiFi, internet failover, guest portal, security settings, fixed DHCP leases and local DNS records.
 when: 'host.groups contains "unifi"'
 # nut-server installs unifi-cli, maps unifi.local in /etc/hosts and writes the
 # console's certificate, unifi-cli's config and the API key (/etc/nut-wake).
@@ -11,11 +11,13 @@ tags: [network]
 # minutes. Nothing is ever deleted (no --prune): a manifest removed here leaves
 # its object in UniFi.
 #
-# Not here on purpose: networks, WiFi, firewall. A mistake there can cut isa
-# off from the console, and then nothing could put it right.
+# Not here on purpose, because a mistake couldn't be put right from here: the
+# LAN's own subnet, VLAN and zone (isa reaches the console through them) and how
+# the internet connections come up (Buckle fetches this repo through them).
 #
 # The repo is public. Write the few fields a manifest needs by hand; don't
 # commit a `unifi export`, which lists every device that was ever on the LAN.
+# No passphrases and no public addresses: what isn't stated stays as it is.
 tasks:
   - file.directory: { path: /etc/unifi, mode: "0700", owner: root, group: root }
   - file.directory: { path: /etc/unifi/site, mode: "0700", owner: root, group: root }
@@ -25,6 +27,18 @@ tasks:
   - file.copy: { src: site/known-clients.yaml, dest: /etc/unifi/site/known-clients.yaml, mode: "0600", owner: root, group: root }
     notify: [apply]
   - file.copy: { src: site/dns.yaml, dest: /etc/unifi/site/dns.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/networks.yaml, dest: /etc/unifi/site/networks.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/wifi.yaml, dest: /etc/unifi/site/wifi.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/internet.yaml, dest: /etc/unifi/site/internet.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/guest-portal.yaml, dest: /etc/unifi/site/guest-portal.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/security.yaml, dest: /etc/unifi/site/security.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/traffic-lists.yaml, dest: /etc/unifi/site/traffic-lists.yaml, mode: "0600", owner: root, group: root }
     notify: [apply]
 
   # Drift: someone changed a managed field in UniFi. The guard runs at plan

@@ -1,0 +1,34 @@
+# Internet connections: which one is used when. How a connection comes up (type,
+# VLAN, addresses) is left out: without internet, Buckle can't fetch the commit that
+# would fix it. WAN addresses don't belong in this public repo either.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Internet
+metadata:
+  name: Internet 1
+spec:
+  wan_failover_priority: 1
+  wan_load_balance_type: weighted
+  wan_load_balance_weight: 50
+  wan_smartq_enabled: false
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Internet
+metadata:
+  name: LTE Uplink
+spec:
+  wan_failover_priority: 2
+  wan_load_balance_type: failover-only
+  wan_load_balance_weight: 50
+  wan_smartq_enabled: false
+---
+# The 5G backup (U5G Backup)
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Internet
+metadata:
+  name: UniFi 5G A
+spec:
+  wan_failover_priority: 3
+  wan_load_balance_type: failover-only
+  wan_load_balance_weight: 50
+  wan_smartq_enabled: false

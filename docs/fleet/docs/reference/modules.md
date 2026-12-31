@@ -21,7 +21,7 @@ against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (
 | `pi-tools` | `pi5` | Pi 5s | rpi-clone |
 | `nut-client` | `nut-client` | Pis, nuc | upsmon + upssched against `svc:nut`; early or late (`nut-late`) shutdown |
 | `nut-server` | `nut-server` | isa | upsd proxying the UPS Tower to the Pis, the NUC, the NAS and Home Assistant, served as `svc:nut` |
-| `unifi` | `unifi` | isa | The UniFi site's fixed DHCP leases and local DNS records from manifests, applied with unifi-cli; never deletes ([Change the UniFi config](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/how-to/change-the-unifi-config/)) |
+| `unifi` | `unifi` | isa | The UniFi site's networks, WiFi, internet failover, guest portal, security settings, fixed DHCP leases and local DNS records from manifests, applied with unifi-cli; never deletes ([Change the UniFi config](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/how-to/change-the-unifi-config/)) |
 | `time-sync` | `ntp-client` | home LAN hosts but timepi | chrony from timepi; PTP with hardware timestamps where `ptp-client`, NTP elsewhere; public pool as fallback |
 | `ptp-server` | `ptp-grandmaster` | timepi | gpsd + PPS discipline ntpsec; ptp4l/phc2sys serve PTP; time metrics as textfiles |
 | `tsidp` | `tsidp` | isa | The tailnet's OIDC provider (`idp.sphinx-map.ts.net`) |

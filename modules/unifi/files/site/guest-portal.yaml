@@ -1,0 +1,22 @@
+# The guest WiFi's portal. The guest password is set in the UniFi app only.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Setting
+metadata:
+  name: guest_access
+spec:
+  portal_enabled: true
+  auth: hotspot
+  voucher_enabled: true
+  password_enabled: false
+  payment_enabled: false
+  radius_enabled: false
+  expire: 480
+  expire_number: 8
+  expire_unit: 60
+  redirect_enabled: false
+  restricted_subnet_1: 192.168.0.0/24
+  portal_customized: false
+  portal_customized_title: Elbschloss Guest Wifi
+  portal_customized_success_text: Willkommen im Elbschloss
+  portal_customized_languages: [de-DE]

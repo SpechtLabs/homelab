@@ -1,0 +1,48 @@
+# Intrusion detection, DNS filtering and encrypted DNS.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Setting
+metadata:
+  name: ips
+spec:
+  # ids only reports, ips also blocks
+  ips_mode: ids
+  enabled_networks:
+    - f01c173c-9a75-4f45-8fbd-6fcbdfb7a323 # Guest Network
+  enabled_categories:
+    - emerging-attackresponse
+    - botcc
+    - ciarmy
+    - compromised
+    - dshield
+    - emerging-exploit
+    - emerging-malware
+    - emerging-mobile
+    - emerging-netbios
+    - emerging-rpc
+    - emerging-scan
+    - emerging-shellcode
+    - emerging-telnet
+    - tor
+    - emerging-webserver
+    - emerging-worm
+    - dark-web-blocker-list
+    - malicious-hosts
+  dns_filtering: true
+  honeypot_enabled: true
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Setting
+metadata:
+  name: doh
+spec:
+  state: "off"
+---
+# The gateway: no UPnP or NAT-PMP, so nothing on the LAN opens a port by itself
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Setting
+metadata:
+  name: usg
+spec:
+  upnp_enabled: false
+  upnp_nat_pmp_enabled: false
