@@ -302,7 +302,7 @@ metadata:
   name: tag-specht-labs-ingress
   title: specht-labs tailnet ingress
   description: >-
-    The tailnet-ingress ProxyGroup on specht-labs: hosts svc:lgtm, svc:argocd and svc:backstage.
+    The tailnet-ingress ProxyGroup on specht-labs: hosts svc:lgtm, svc:argocd, svc:backstage and svc:aigw.
 spec:
   type: tag
   target: tailscale:sphinx-map

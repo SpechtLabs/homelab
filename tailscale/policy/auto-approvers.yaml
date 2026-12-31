@@ -97,7 +97,7 @@ apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
 metadata:
   name: approve-specht-labs-ingress
-  title: The specht-labs tailnet Gateway serves LGTM, Argo CD and Backstage
+  title: The specht-labs tailnet Gateway serves LGTM, Argo CD, Backstage and the AI gateway
   description: >-
     k8s-deployment apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml.
 spec:
@@ -109,6 +109,7 @@ spec:
     svc:lgtm: [tag:specht-labs-ingress]
     svc:argocd: [tag:specht-labs-ingress]
     svc:backstage: [tag:specht-labs-ingress]
+    svc:aigw: [tag:specht-labs-ingress]
 ---
 apiVersion: specht-labs.de/v1alpha1
 kind: Tailscale
