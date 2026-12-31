@@ -1,5 +1,6 @@
 # WiFi networks. The passphrase is set in the UniFi app only: a manifest that
-# doesn't state it keeps it. Never write it here.
+# doesn't state it keeps it. Never write it here. The access points' radios (channel,
+# width, power) are in devices.yaml.
 ---
 apiVersion: network.unifi.specht-labs.de/v1alpha1
 kind: WifiBroadcast
@@ -36,3 +37,12 @@ spec:
     type: CAPTIVE_PORTAL
   securityConfiguration:
     type: OPEN
+---
+# UniFi's own channel planning. Off: the channels are those in devices.yaml.
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Setting
+metadata:
+  name: radio_ai
+spec:
+  enabled: false
+  auto_enabled: false

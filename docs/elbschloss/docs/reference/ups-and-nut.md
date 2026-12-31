@@ -206,7 +206,7 @@ NAS out, so give it a upsd user of its own before rotating that one.
 | `nut_onbatt_grace` | `60` | nut-client |
 | `nut_wake_hosts` | the 13 early hosts: name, LAN MAC, `wake: poe` or `wol` | nut-server |
 | `nut_wake_unifi_address`, `nut_wake_unifi_ip` | `https://unifi.local`, `192.168.0.1` (the `/etc/hosts` line) | nut-server |
-| `unifi_cli_version` | `0.1.0` (Renovate) | vars/versions.yaml |
+| `unifi_cli_version` | `0.2.2` (Renovate) | vars/versions.yaml |
 | `nut_wake_wol_broadcast` | `192.168.0.255` | nut-server |
 | `nut_wake_seen_window` / `nut_wake_settle` / `nut_wake_retry` / `nut_wake_attempts` | `120` / `120` / `300` / `2` | nut-server |
 | `nut_wake_max_restore` / `nut_wake_max_event` | `1800` (give up on hosts nobody can see) / `43200` (forget an older outage in the state file) | nut-server |

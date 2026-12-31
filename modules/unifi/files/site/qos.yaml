@@ -1,0 +1,85 @@
+# QoS rules. The app categories are UniFi's own numbers.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: QoSRule
+metadata:
+  name: Critical Apps Prioritization
+spec:
+  destination:
+    app_category_ids:
+      - 17
+      - 7
+      - 5
+      - 3
+      - 6
+      - 13
+    matching_target: APP_CATEGORY
+    port_matching_type: ANY
+  download_burst: "OFF"
+  enabled: true
+  index: 10001
+  objective: PRIORITIZE
+  schedule:
+    mode: EVERY_WEEK
+    repeat_on_days:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    time_all_day: false
+    time_range_end: "22:00"
+    time_range_start: "09:00"
+  source:
+    matching_target: ANY
+  upload_burst: "OFF"
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: QoSRule
+metadata:
+  name: Gaming
+spec:
+  destination:
+    app_category_ids:
+      - 8
+    matching_target: APP_CATEGORY
+    port_matching_type: ANY
+  download_burst: "OFF"
+  enabled: true
+  index: 10002
+  objective: PRIORITIZE
+  schedule:
+    mode: EVERY_WEEK
+    repeat_on_days:
+      - fri
+      - sat
+      - sun
+    time_all_day: false
+    time_range_end: "00:00"
+    time_range_start: "18:00"
+  source:
+    matching_target: ANY
+  upload_burst: "OFF"
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: QoSRule
+metadata:
+  name: Streaming
+spec:
+  destination:
+    app_category_ids:
+      - 24
+      - 4
+    matching_target: APP_CATEGORY
+    port_matching_type: ANY
+  download_burst: "OFF"
+  enabled: true
+  index: 10003
+  objective: PRIORITIZE
+  schedule:
+    mode: EVERY_DAY
+    time_range_end: "23:59"
+    time_range_start: "18:00"
+  source:
+    matching_target: ANY
+  upload_burst: "OFF"

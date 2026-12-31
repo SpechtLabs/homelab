@@ -1,0 +1,106 @@
+# UniFi devices: port names, IP settings, and the WiFi radios of each access point:
+# ng is 2.4 GHz, na 5 GHz, 6e 6 GHz; ht is the channel width in MHz.
+# Ports not listed here, and what isn't stated for a port, stay as they are. PoE is
+# left out: nut-wake power-cycles hosts through these ports.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: BeaAP
+spec:
+  radio_table:
+    na: { channel: auto, ht: 80, tx_power_mode: high, min_rssi_enabled: false }
+    ng: { channel: 11, ht: 20, tx_power_mode: auto, min_rssi_enabled: false }
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: Elbschloss
+spec:
+  port_overrides:
+    "1": { name: Bea AP }
+    "2": { name: USW Flex Mini }
+    "3": { name: Bea PC }
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: Gamerhöhle
+spec:
+  radio_table:
+    6e: { channel: auto, ht: "160" }
+    na: { channel: auto, ht: "80" }
+    ng: { channel: 11, ht: "20" }
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: Lab-TOR
+spec:
+  port_overrides:
+    "1": { name: Blade 1 }
+    "2": { name: Blade 2 }
+    "3": { name: Blade 3 }
+    "4": { name: Blade 4 }
+    "5": { name: Jumphost }
+    "6": { name: CEPH 1 }
+    "7": { name: CEPH 2 }
+    "8": { name: CEPH 3 }
+    "9": { name: labk3s 1 }
+    "10": { name: labk3s 2 }
+    "11": { name: labk3s 3 }
+    "12": { name: labk3s 4 }
+    "13": { name: labk3s 5 }
+    "14": { name: 5G Backup }
+    "15": { name: Home Assistant }
+    "16": { name: Office AP }
+    "17": { name: Time }
+    "18": { name: NUC }
+    "19": { name: NAS }
+    "22": { name: Uplink }
+    "23": { name: UPS }
+    "24": { name: Uplink }
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: OfficeAP
+spec:
+  radio_table:
+    6e: { channel: auto, ht: 160, tx_power_mode: high, min_rssi_enabled: false }
+    na: { channel: auto, ht: 80, tx_power_mode: high, min_rssi_enabled: false }
+    ng: { channel: 6, ht: 20, tx_power_mode: low, min_rssi_enabled: false }
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: U5G Backup
+spec:
+  mbb_overrides:
+    sim:
+      - current_apn:
+          apn: internet
+          auth_type: NONE
+          password: ""
+          pdp_type: IPv4v6
+          roaming: true
+          username: ""
+        data_limit_enabled: false
+        data_soft_limit_display_unit: MB
+        data_warning_threshold: 90
+        reset_date: 1
+        reset_policy: month
+        slot: 1
+        use_custom_apn: false
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: Device
+metadata:
+  name: UPS Tower
+spec:
+  config_network:
+    type: static
+    ip: 192.168.0.154
+    netmask: 255.255.255.0
+    gateway: 192.168.0.1
+    dns1: 192.168.0.1

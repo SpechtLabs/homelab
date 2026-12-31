@@ -17,11 +17,14 @@ yours to change in the app.
 | File | What's in it |
 |---|---|
 | `networks.yaml` | LAN (DHCP range only) and Guest Network with its VLAN and subnet |
-| `wifi.yaml` | Elbschloss and Elbschloss Guest, without the passphrase |
+| `wifi.yaml` | Elbschloss and Elbschloss Guest, without the passphrase; automatic channel planning (off) |
 | `internet.yaml` | Failover order: Internet 1, LTE Uplink, 5G |
 | `guest-portal.yaml` | The guest WiFi's portal |
 | `security.yaml` | Intrusion detection, DNS filtering, encrypted DNS, UPnP |
 | `traffic-lists.yaml` | Port lists the firewall policies use |
+| `content-filter.yaml` | Ad blocking |
+| `qos.yaml` | Which app categories go first, and when |
+| `devices.yaml` | The access points' WiFi radios (channel, width, power), port names, the UPS Tower's address, the 5G modem |
 | `known-clients.yaml` | Fixed DHCP leases |
 | `dns.yaml` | Local DNS records |
 
@@ -58,6 +61,68 @@ yours to change in the app.
 3. Open a PR and merge it. The rollout applies it on isa. If UniFi refuses the change, the run on
     isa fails and the rollout pauses.
 
+## Add a VLAN with its own WiFi
+
+This takes two PRs, because the WiFi's manifest needs the ID UniFi gives the new network.
+
+1. Add the network to `networks.yaml`, with a VLAN and a subnet nothing else uses:
+
+    ```yaml
+    ---
+    apiVersion: network.unifi.specht-labs.de/v1alpha1
+    kind: Network
+    metadata:
+      name: IoT
+    spec:
+      management: GATEWAY
+      enabled: true
+      vlanId: 20
+      internetAccessEnabled: true
+      isolationEnabled: true # can't reach the other networks
+      cellularBackupEnabled: false
+      mdnsForwardingEnabled: true
+      zoneId: 82f6a0b9-04d9-4a5c-9541-ad45fa4d6bfe # Internal
+      ipv4Configuration:
+        autoScaleEnabled: false
+        hostIpAddress: 192.168.20.1
+        prefixLength: 24
+        dhcpConfiguration:
+          mode: SERVER
+          ipAddressRange: { start: 192.168.20.10, stop: 192.168.20.254 }
+          leaseTimeSeconds: 86400
+          pingConflictDetectionEnabled: true
+    ```
+
+    `unifi diff` shows it as `+ create`. Merge, and wait for the rollout.
+
+2. Create the WiFi once by hand. Its passphrase can't be in this repo, and UniFi doesn't accept a new
+   WiFi without one:
+
+    ```sh
+    unifi wifi create "Elbschloss IoT" --network IoT --security WPA2_PERSONAL --passphrase-stdin < passphrase.txt
+    rm passphrase.txt
+    ```
+
+3. Add the WiFi to `wifi.yaml` without the passphrase, and merge. `unifi networks get -o wide` shows
+   the network's ID:
+
+    ```yaml
+    ---
+    apiVersion: network.unifi.specht-labs.de/v1alpha1
+    kind: WifiBroadcast
+    metadata:
+      name: Elbschloss IoT
+    spec:
+      enabled: true
+      broadcastingFrequenciesGHz: [2.4]
+      network:
+        type: SPECIFIC
+        networkId: <the network's ID>
+    ```
+
+To put a switch port on the VLAN, run `unifi ports set Lab-TOR 21 --network IoT`. No manifest here
+states a port's VLAN, so it stays that way.
+
 ## Remove a lease or a record
 
 Nothing here deletes anything in UniFi. Remove the manifest, merge, wait for the rollout, then
@@ -81,8 +146,7 @@ Buckle.
 - Passphrases and the guest password: change them in the app.
 - Firewall policies, and the address list and group `Synology NAS`: they hold or use the NAS's
   public IPv6 address.
-- The address of a UniFi device, such as the UPS Tower: UniFi refuses a lease for it. Set it in the
-  app under UniFi Devices > the device > Settings > IP Settings.
+- PoE per port: nut-wake switches it to power-cycle a host.
 
 ## If it didn't
 

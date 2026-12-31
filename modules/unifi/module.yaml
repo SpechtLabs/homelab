@@ -40,6 +40,12 @@ tasks:
     notify: [apply]
   - file.copy: { src: site/traffic-lists.yaml, dest: /etc/unifi/site/traffic-lists.yaml, mode: "0600", owner: root, group: root }
     notify: [apply]
+  - file.copy: { src: site/content-filter.yaml, dest: /etc/unifi/site/content-filter.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/qos.yaml, dest: /etc/unifi/site/qos.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/devices.yaml, dest: /etc/unifi/site/devices.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
 
   # Drift: someone changed a managed field in UniFi. The guard runs at plan
   # time, against the manifests already on the host, so a changed manifest is

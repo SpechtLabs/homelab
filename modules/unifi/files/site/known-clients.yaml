@@ -1,6 +1,6 @@
 # Fixed DHCP leases. The name is the device's MAC address. A UniFi device (the
 # UPS Tower, a switch, an access point) can't have one: UniFi refuses it, and
-# its static IP is set on the device.
+# its static IP is in devices.yaml.
 ---
 # NAS
 apiVersion: network.unifi.specht-labs.de/v1alpha1
