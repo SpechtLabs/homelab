@@ -24,7 +24,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.8@sha256:347a97ec68f55155f055499beaf30a240550968456390e629ac6d6ef05250ca7
+    image: ghcr.io/spechtlabs/sleeve:v0.1.9@sha256:a76158705c2d29726637d428f485f190005e078517ab95329313d2c7bbc62b2a
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
@@ -49,6 +49,8 @@ services:
       SLEEVE_JELLYFIN_PATH: /data/media/Music
       # Navidrome knows songs by this ID, see navidrome.toml.
       SLEEVE_SONG_IDS: "true"
+      # Looks up genre, tempo and mood, and offers them on the Library page.
+      SLEEVE_DETAILS: "true"
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
