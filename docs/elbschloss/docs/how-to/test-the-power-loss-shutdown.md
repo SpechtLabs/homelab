@@ -14,7 +14,7 @@ safe test checks each link and the rendered config; it doesn't cut power.
 1. Walk the chain from the UPS to a client, as in
     [Check the UPS and the NUT chain](check-the-ups-and-the-nut-chain.md), steps 1 to 6. Every
     link must answer `OL`, isa's upsmon must be logged in as the primary, and
-    `upsc -c ups@localhost` on isa must list one line per upsmon (16).
+    `upsc -c ups@localhost` on isa must list one line per upsmon (17).
 
 2. Check an early host's rendered config:
 
@@ -59,13 +59,13 @@ safe test checks each link and the rendered config; it doesn't cut power.
     `nut-client` on every Pi and the NUC, and `nut-late` only on jumphost and timepi. The groups
     are in [buckle.yaml](https://github.com/SpechtLabs/homelab/blob/main/buckle.yaml).
 
-6. Check the NAS's own UPS client still points at the UPS Tower:
+6. Check the NAS's own UPS client still points at isa:
 
     ```sh
     ssh -J cedi@nyx king@nas.local 'sudo grep -E "^(ups_mode|upsslave_server|upsslave_enabled)" /usr/syno/etc/ups/synoups.conf'
     ```
 
-    `ups_mode="slave"`, `upsslave_server="192.168.0.154"`, `upsslave_enabled="yes"`.
+    `ups_mode="slave"`, `upsslave_server="192.168.0.118"`, `upsslave_enabled="yes"`.
 
 ## Check it worked
 

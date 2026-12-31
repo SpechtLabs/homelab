@@ -29,9 +29,9 @@ or can't read the UPS through `svc:nut`. The steps below confirm on the hosts wh
 
     A different status here than in step 1: the proxy on isa is the problem; go to step 3. No
     answer here: the UPS or its network is the problem. Check that the UPS Tower still has
-    192.168.0.154 (`ping UPSTower.local` from the Mac shows its current address; its DHCP lease
-    has to stay fixed) and open its web UI. A new address goes into `nut_upstream_host`
-    (modules/nut-server) and DSM's UPS settings.
+    192.168.0.154 (`ping UPSTower.local` from the Mac shows its current address; it's a static
+    IP, set in UniFi under the device's IP Settings) and open its web UI. A new address goes
+    into `nut_upstream_host` (modules/nut-server).
 
 3. Check the services on isa:
 
@@ -76,8 +76,8 @@ or can't read the UPS through `svc:nut`. The steps below confirm on the hosts wh
     ssh cedi@isa "bash -c 'upsc -c ups@localhost'"
     ```
 
-    One `127.0.0.1` line per logged-in upsmon: 16 with every Pi, the NUC and isa's primary up.
-    The same number is `ups_clients` in Grafana.
+    One line per logged-in upsmon: 17 with every Pi, the NUC, the NAS and isa's primary up. The
+    NAS is `192.168.0.64`, the rest are `127.0.0.1`. The same number is `ups_clients` in Grafana.
 
 7. On a client, check upsmon itself:
 
@@ -87,6 +87,18 @@ or can't read the UPS through `svc:nut`. The steps below confirm on the hosts wh
 
     `active`, and `# Shutdown affinity: early` with `START-TIMER onbatt_shutdown 60` (or
     `late` with only `AT FSD` on jumphost and timepi).
+
+8. On the NAS, check that no UPS event is stuck:
+
+    ```sh
+    ssh -J cedi@nyx king@nas.local 'ps -ef | grep -E "synoups|upsc " | grep -v grep; ls /tmp/ups.safedown'
+    ```
+
+    No processes, and `No such file or directory`. A `synoups` that stays for minutes blocks
+    every later event, a power cut included. The cause so far was one hung `upsc` (2026-12-30):
+    if `/tmp/ups.safedown` doesn't exist, end that `upsc` with `sudo kill <pid>`, and the queue
+    clears in a minute or two. If the file does exist, don't: a queued `online` event would
+    reboot the NAS.
 
 ## Check it worked
 

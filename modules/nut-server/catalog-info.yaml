@@ -8,7 +8,7 @@ metadata:
   title: NUT server
   description: >-
     upsd on isa: re-exports the UPS Tower's own NUT server (dummy-ups proxy)
-    to the Pis, the NUC and Home Assistant, so they don't all poll the UPS.
+    to the Pis, the NUC, the NAS and Home Assistant, so they don't all poll the UPS.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
 spec:

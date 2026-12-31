@@ -23,7 +23,7 @@ carries a lot.
 |---|---|---|
 | Buckle server (`svc:buckle`) | every agent, you in the UI | No rollouts, no actions, no UI. Hosts keep running what they last applied. |
 | tsidp (the `idp` node) | Buckle's sign-in, DSM's SSO, Grafana, Argo CD and Backstage on specht-labs (over Funnel), labk3s's Argo CD | Nobody signs in to anything that uses tsidp. Dex on both clusters gives up if idp is unreachable at its start, until kubelet restarts it. |
-| NUT proxy (`svc:nut`) and primary | upsmon on 14 Pis and the NUC, Home Assistant; the UPS metrics and alerts | Clients lose the UPS, and nobody sets FSD. On line power that's a warning after 300 s (`NOCOMMWARNTIME`) and `UPS — metrics stale` in Grafana. During a power cut nothing tells the early hosts to go, though a client whose UPS vanishes while it's on battery counts it as critical after `DEADTIME` and shuts down anyway. |
+| NUT proxy (`svc:nut`) and primary | upsmon on 14 Pis, the NUC and the NAS, Home Assistant; the UPS metrics and alerts | Clients lose the UPS, and nobody sets FSD. On line power that's a warning after 300 s (`NOCOMMWARNTIME`) and `UPS — metrics stale` in Grafana, except on the NAS: DSM goes into safe mode after those 300 s. During a power cut nothing tells the early hosts to go, though a client whose UPS vanishes while it's on battery counts it as critical after `DEADTIME` and shuts down anyway. |
 | o11y collector | the labk3s cluster's OTLP, the NAS's metrics, all six availability probes | The NAS goes dark in Grafana, and the Buckle, tsidp, labk3s API, NAS, Jellyfin and Home Assistant SLOs lose their data at once. |
 
 The Buckle groups `buckle-server`, `tsidp`, `nut-server` and `o11y-collector` all select
@@ -34,7 +34,8 @@ until the agent restarts, so a tag-derived role couldn't move in one rollout.
 
 The Services. Agents dial `buckle.sphinx-map.ts.net` and NUT clients dial
 `nut.sphinx-map.ts.net`, not isa, so a replacement host takes over by serving the same Service;
-no client changes. tsidp is the exception: it can't be a Service (it needs Funnel, and its
+no client changes. The NAS and Home Assistant are the exception for NUT: they use isa's LAN address,
+192.168.0.118. tsidp is the other one: it can't be a Service (it needs Funnel, and its
 capability grants match on its own address), so it stays the `idp` node, and its state in
 `/data` (node key, `oidc-key.json`, `oidc-funnel-clients.json`) has to move with it.
 

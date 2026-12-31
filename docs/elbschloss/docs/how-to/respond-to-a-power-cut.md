@@ -23,9 +23,12 @@ either; these steps assume you can get to isa, over the tailnet or on the LAN
     `UPS on battery for 60s - shutting down system` first. Don't fight it: there's nothing
     to save by keeping them up.
 
-3. isa, jumphost, timepi and the NAS keep running until the UPS reports battery low. Then isa,
+3. Expect the NAS to go into DSM's safe mode after 5 minutes on battery: its services stop and
+    its volumes are unmounted, so Jellyfin, NFS and the file shares are gone from then on.
+
+4. isa, jumphost and timepi keep running until the UPS reports battery low. Then isa,
     the NUT primary, sets FSD: jumphost and timepi power off at once, isa within about 35 s
-    after them. The NAS follows DSM's own UPS settings. If you'd rather have the fleet down
+    after them. If you'd rather have the fleet down
     sooner (a long outage, a known repair), set FSD by hand:
 
     ```sh
@@ -66,7 +69,7 @@ either; these steps assume you can get to isa, over the tailnet or on the LAN
 
 4. Check the NUT chain end to end:
     [Check the UPS and the NUT chain](check-the-ups-and-the-nut-chain.md), steps 1 and 5. The
-    client count from `upsc -c ups@localhost` tells you how many are back: 16 with all 15 secondaries and isa's own primary.
+    client count from `upsc -c ups@localhost` tells you how many are back: 17 with all 16 secondaries (the NAS is one) and isa's own primary.
 
 5. Let the other Systems recover and check them in their own docs:
     [Ceph](https://backstage.k8s.specht-labs.de/docs/default/system/ceph/),

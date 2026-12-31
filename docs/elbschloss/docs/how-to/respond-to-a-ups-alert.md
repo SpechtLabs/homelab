@@ -25,7 +25,8 @@ The house lost mains power a minute ago.
     `ups.status: OB DISCHRG`.
 
 2. Expect the early hosts (labk3s, Ceph, the blades, the NUC) to power off now, 60 s into the
-   outage. jumphost, timepi and isa stay up until the UPS reports low battery.
+   outage, and the NAS to go into safe mode after 5 minutes. jumphost, timepi and isa stay up
+   until the UPS reports low battery.
 3. Follow [Respond to a power cut](respond-to-a-power-cut.md).
 
 It resolves when `ups_status{flag="OB"}` drops back to 0. A blip that ends within 60 s fires
@@ -53,8 +54,9 @@ after 15 s (`HOSTSYNC`), but isa itself won't, and goes down hard when the batte
 ## UPS — forced shutdown (FSD) set {#ups-forced-shutdown}
 
 FSD is set on isa's upsd: on low battery, or because someone ran `upsmon -c fsd`. Every NUT host
-powers off; isa waits up to 30 s for them to log out, then shuts down itself. The NAS doesn't
-see FSD and follows DSM's own UPS settings.
+powers off; isa waits up to 30 s for them to log out, then shuts down itself. The NAS sees FSD
+too and goes into safe mode, unless the UPS is on mains (someone set FSD by hand): then DSM
+ignores it.
 
 Once the power is back, see [Respond to a power cut](respond-to-a-power-cut.md#once-power-is-back).
 FSD clears when upsd starts again with isa.
@@ -62,9 +64,10 @@ FSD clears when upsd starts again with isa.
 ## UPS — UPS Tower unreachable from isa {#ups-upstream-unreachable}
 
 isa can't read `ups.status` from the UPS Tower itself. isa's proxy (`dummy-ups`) then keeps
-serving the last values it had, so isa, every client and Grafana see a UPS that never changes:
-in a power cut no host shuts down, and the battery runs flat under all of them. This happened
-on 2026-11-28, when the UPS Tower's DHCP lease moved it from .156 to .154.
+serving the last values it had, so isa, every client, the NAS and Grafana see a UPS that never
+changes: in a power cut no host shuts down, and the battery runs flat under all of them. This
+happened on 2026-11-28, when the UPS Tower's DHCP lease moved it from .156 to .154. Its address
+has been static since 2026-12-31.
 
 1. Read the UPS Tower directly from isa:
 
@@ -73,9 +76,9 @@ on 2026-11-28, when the UPS Tower's DHCP lease moved it from .156 to .154.
     ```
 
 2. `No route to host` or a timeout: find the UPS Tower's current address from the Mac with
-    `ping UPSTower.local`. If it moved, give it back its reserved address on the router, or set
-    `nut_upstream_host` in `modules/nut-server/module.yaml` (and DSM's UPS settings) to the new
-    one and push. No answer at all: the UPS Tower's network card or its link is down; open its
+    `ping UPSTower.local`. If it moved, set it back to 192.168.0.154 in UniFi (UniFi Devices >
+    UPS Tower > Settings > IP Settings, Static), or set `nut_upstream_host` in
+    `modules/nut-server/module.yaml` to the new one and push. No answer at all: the UPS Tower's network card or its link is down; open its
     web UI or power-cycle the network card.
 3. The answer differs from `upsc ups@localhost ups.status`: restart the proxy with
     `sudo systemctl restart nut-driver@ups` on isa.
@@ -133,7 +136,9 @@ ssh cedi@isa "bash -c 'systemctl status nut-wake.timer --no-pager; journalctl -u
 
 isa hasn't read the UPS through its own upsd for over 5 minutes. If isa shut down in a power
 cut, that's expected; the alert resolves once isa is back. Otherwise the chain is broken, and
-with it the power-loss shutdown.
+with it the power-loss shutdown. If it's isa's upsd that's down, hurry: after 5 minutes without
+it the NAS goes into safe mode, even on mains power. To prevent that, turn off UPS support in DSM
+(Control Panel > Hardware & Power > UPS) until isa is back.
 
 1. Read the UPS the way `ups-metrics` does:
 
