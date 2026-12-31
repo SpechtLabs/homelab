@@ -119,6 +119,17 @@ Rolled out by Buckle, one module each. The versions are in the compose files.
 | `obsidian` | [nas-obsidian](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (CouchDB, host network) | 5984 |
 | `backup` | [nas-github-backup](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-github-backup) | `/volume1/docker/backup` | `github-backup` (host network), hourly into `/volume1/backup/github-backup` | |
 
+`github-backup` copies, with every branch and tag but no pull requests, issues or releases:
+
+- cedi's own repositories, private ones included, and those of SierraSoftworks and SpechtLabs, all
+  without forks
+- everything in bio-routing, compute-blade-community and fam-kienzler, and `connorjaydunn/blog`
+- everything cedi starred, in `stars/`
+
+To restore one, clone it from `/volume1/backup/github-backup/<owner>/<repo>` and use its
+`refs/remotes/origin/*`: only those are updated. The copy's own `main` stays where it was when it was
+first cloned.
+
 Nginx Proxy Manager (80, 81, 443) used to be part of `media`; its old data is still in
 `/volume1/docker/media/nginx-proxy/`.
 
