@@ -111,7 +111,7 @@ Deployed through DSM's Container Manager, one Project per directory. Containers 
 
 | Project | Repo | NAS directory | Containers running | Ports |
 |---|---|---|---|---|
-| `media` | [nas/media](https://github.com/SpechtLabs/homelab/tree/main/nas/media) | `/volume1/docker/media` | `jellyfin` (`jellyfin/jellyfin:latest`, host network), `sleeve` and `navidrome` (pinned, networks of their own; since 2026-12) | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome) |
+| `media` | [nas/media](https://github.com/SpechtLabs/homelab/tree/main/nas/media) | `/volume1/docker/media` | `jellyfin` (`jellyfin/jellyfin:10.10.7`, host network), `sleeve` and `navidrome` (pinned, networks of their own; since 2026-12) | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome) |
 | `o11y` | [nas/o11y](https://github.com/SpechtLabs/homelab/tree/main/nas/o11y) | `/volume1/docker/o11y` | `NodeExporter` (`prom/node-exporter:latest`), `SNMPExporter` (`prom/snmp-exporter:latest`), `cAdvisor` (`gcr.io/cadvisor/cadvisor:latest`), all host network | 9100, 9116, 8123 |
 | `obsidian` | [nas/obsidian](https://github.com/SpechtLabs/homelab/tree/main/nas/obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (`couchdb:3.3.3`, host network) | 5984 |
 | `backup` | [nas/backup](https://github.com/SpechtLabs/homelab/tree/main/nas/backup) | `/volume1/docker/backup` | `github-backup` (`ghcr.io/sierrasoftworks/github-backup:v3.3.5`, host network), hourly into `/volume1/backup/github-backup` | |
