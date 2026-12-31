@@ -30,7 +30,7 @@ the next rollout. Then, on the NAS:
 
 ```sh
 sudo /volume1/@buckle/bin/nas-serve check /volume1/@buckle/serve.json && echo ok
-sudo /volume1/@buckle/bin/nas-compose check /volume1/docker/media navidrome.toml:navidrome && echo ok
+sudo /volume1/@buckle/bin/nas-compose check /volume1/docker/media navidrome.toml:navidrome sleeve.yaml:sleeve && echo ok
 ```
 
 ## If it didn't

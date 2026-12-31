@@ -9,10 +9,11 @@ removal: { policy: leave }
 tasks:
   - file.template: { src: env.j2, dest: /volume1/docker/media/.env, mode: "0600" }
   - file.copy: { src: navidrome.toml, dest: /volume1/docker/media/navidrome.toml, mode: "0644" }
+  - file.copy: { src: sleeve.yaml, dest: /volume1/docker/media/sleeve.yaml, mode: "0644" }
   - file.copy: { src: docker-compose.yaml, dest: /volume1/docker/media/docker-compose.yaml, mode: "0644" }
   - command.run:
-      run: [/volume1/@buckle/bin/nas-compose, up, /volume1/docker/media, 'navidrome.toml:navidrome']
-      unless: /volume1/@buckle/bin/nas-compose check /volume1/docker/media navidrome.toml:navidrome
+      run: [/volume1/@buckle/bin/nas-compose, up, /volume1/docker/media, 'navidrome.toml:navidrome', 'sleeve.yaml:sleeve']
+      unless: /volume1/@buckle/bin/nas-compose check /volume1/docker/media navidrome.toml:navidrome sleeve.yaml:sleeve
       timeout: 20m      # AudioMuse's image is 4 GB
     id: nas-media-up
 health:
@@ -30,6 +31,6 @@ health:
     required: false
   - name: converged
     command:
-      run: [/volume1/@buckle/bin/nas-compose, check, /volume1/docker/media, 'navidrome.toml:navidrome']
+      run: [/volume1/@buckle/bin/nas-compose, check, /volume1/docker/media, 'navidrome.toml:navidrome', 'sleeve.yaml:sleeve']
       expect: { exit: 0 }
     timeout: 60s

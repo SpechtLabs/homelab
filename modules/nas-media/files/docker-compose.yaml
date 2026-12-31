@@ -26,7 +26,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.9@sha256:a76158705c2d29726637d428f485f190005e078517ab95329313d2c7bbc62b2a
+    image: ghcr.io/spechtlabs/sleeve:v0.1.10@sha256:51bdfa113bb9afed4bcc86f92220aa071a07a6a865b145fc4a5030389c9d9cbf
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
@@ -41,18 +41,10 @@ services:
       # can't cross mounts, and sleeve refuses to start if it has to.
       - /volume1/Media:/media
       - /volume1/docker/media/sleeve:/data
+      - /volume1/docker/media/sleeve.yaml:/etc/sleeve/sleeve.yaml:ro
     env_file: [.env]
     environment:
       TZ: Europe/Berlin
-      SLEEVE_ORIGINS: https://sleeve.sphinx-map.ts.net
-      SLEEVE_OIDC_ISSUER: https://idp.sphinx-map.ts.net
-      SLEEVE_OIDC_GROUPS: sleeve-users
-      SLEEVE_JELLYFIN_URL: http://host.docker.internal:8096
-      SLEEVE_JELLYFIN_PATH: /data/media/Music
-      # Navidrome knows songs by this ID, see navidrome.toml.
-      SLEEVE_SONG_IDS: "true"
-      # Looks up genre, tempo and mood, and offers them on the Library page.
-      SLEEVE_DETAILS: "true"
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
