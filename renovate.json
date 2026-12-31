@@ -90,6 +90,37 @@
       "platformAutomerge": false
     },
     {
+      "description": "The NAS's Postgres (AudioMuse's database): a new major can't read the old one's data directory, so it would never start again without a dump and restore by hand. #124 merged one by itself.",
+      "matchFileNames": [
+        "nas/**",
+        "modules/nas-*/**"
+      ],
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Jellyfin and CouchDB on the NAS convert their data at some minor versions and can't go back without a backup: anything but a patch waits for a tick on the Dependency Dashboard and is merged by hand.",
+      "matchFileNames": [
+        "nas/**",
+        "modules/nas-*/**"
+      ],
+      "matchPackageNames": [
+        "jellyfin/jellyfin",
+        "couchdb"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
       "description": "Group GitHub Actions updates together.",
       "matchManagers": [
         "github-actions"

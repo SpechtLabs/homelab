@@ -8,7 +8,9 @@ version: "3.9"
 services:
   couchdb-obsidian-livesync:
     container_name: obsidian-livesync
-    image: couchdb:3.5.4
+    # What runs on the NAS. A newer minor may convert the data for good: back it
+    # up before raising this.
+    image: couchdb:3.3.3@sha256:307a3f5276f64c0db28f226b7b5c180b8f2c851afa681cfb4fbb1b1fe7fd5587
     restart: unless-stopped
     network_mode: host
     env_file: [.env]

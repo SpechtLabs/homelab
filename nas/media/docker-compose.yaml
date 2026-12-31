@@ -11,7 +11,9 @@ version: "3.9"
 # /volume1/docker/media/nginx-proxy on the NAS.
 services:
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    # Pinned on purpose: a newer minor or major converts the database for good.
+    # Back it up before raising this.
+    image: jellyfin/jellyfin:10.10.7@sha256:7ae36aab93ef9b6aaff02b37f8bb23df84bb2d7a3f6054ec8fc466072a648ce2
     container_name: jellyfin
     restart: unless-stopped
     network_mode: host
@@ -171,7 +173,9 @@ services:
     networks: [navidrome, audiomuse]
 
   audiomuse-db:
-    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    # The data directory belongs to major 15; another major can't read it. A new
+    # major needs a dump and a restore into an empty directory.
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
     container_name: audiomuse-db
     restart: unless-stopped
     user: "1027:100"
