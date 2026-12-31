@@ -120,8 +120,13 @@ This takes two PRs, because the WiFi's manifest needs the ID UniFi gives the new
         networkId: <the network's ID>
     ```
 
-To put a switch port on the VLAN, run `unifi ports set Lab-TOR 21 --network IoT`. No manifest here
-states a port's VLAN, so it stays that way.
+To put a switch port on the VLAN, look up the port with `unifi ports get Lab-TOR`, then run
+`unifi ports set Lab-TOR <port> --network IoT`. No manifest here states a port's VLAN, so it stays
+that way.
+
+!!! danger "Not isa's port"
+    `unifi ports set` changes the port at once. Moving isa (Lab-TOR port 21) or an uplink off the LAN
+    cuts isa off from the console, and Buckle can't undo it.
 
 ## Remove a lease or a record
 
