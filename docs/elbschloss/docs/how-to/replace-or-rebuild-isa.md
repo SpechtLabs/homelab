@@ -10,6 +10,9 @@ while they move, is in [isa, and why so much runs on it](../explanation/isa.md).
   server's move costs about two minutes without a control plane; hosts aren't affected.
 - Copy between hosts over the LAN (`ssh -A` from your machine): Tailscale SSH refuses
   host-to-host logins.
+- The NAS reads the UPS from isa's LAN address, 192.168.0.118, and goes into safe mode if
+  nothing answers there for 5 minutes, even on mains power. Turn off UPS support in DSM (Control
+  Panel > Hardware & Power > UPS) before the old isa goes away.
 - The new host needs Ubuntu, passwordless sudo for `cedi` (`/etc/sudoers.d/90-cedi` on isa,
   made by hand; the dotfiles installer needs it), and Tailscale.
 
@@ -64,6 +67,10 @@ while they move, is in [isa, and why so much runs on it](../explanation/isa.md).
 
     The module's serve task has `removal: leave`, so leaving the group doesn't remove it.
 
+    The NAS and Home Assistant don't use the Service but 192.168.0.118. Either move that fixed
+    lease in UniFi to the new host's MAC address, or enter the new address in both. Then turn UPS
+    support in DSM back on.
+
 6. **Collector.** Nothing to copy: `o11y-collector` brings the OTLP receiver, the NAS scrapes
    and the probes ([vars/group-o11y-collector.yaml](https://github.com/SpechtLabs/homelab/blob/main/vars/group-o11y-collector.yaml)).
    Anything that sends OTLP to isa by name or address must follow; see the
@@ -78,7 +85,7 @@ On the new host:
 
 ```sh
 upsc ups@localhost ups.status        # OL
-upsc -c ups@localhost                # one 127.0.0.1 line per upsmon, 16 in total
+upsc -c ups@localhost                # one line per upsmon, 17 in total (the NAS is 192.168.0.64)
 sudo tailscale serve get-config --all   # svc:buckle and svc:nut
 systemctl is-active tsidp alloy buckle-server nut-server nut-monitor ups-metrics.timer
 ```

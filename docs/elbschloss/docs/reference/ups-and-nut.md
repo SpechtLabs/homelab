@@ -11,7 +11,7 @@ from `upsc ups@localhost` on isa, 2026-11-26.
 | | |
 |---|---|
 | Model | Ubiquiti `TOWER_1000VA_230V`, line-interactive, 1000 VA / 600 W nominal |
-| Address | 192.168.0.154 (`UPSTower.local`), NUT on 3493 with SSL, UPS name `ups` |
+| Address | 192.168.0.154 (`UPSTower.local`), NUT on 3493 with SSL, UPS name `ups`. Static since 2026-12-31, set on the device: UniFi Devices > UPS Tower > Settings > IP Settings |
 | Logins | accepts any; reading it needs none, and isa's proxy only reads |
 | Instant commands | `load.off`, `load.on`, `shutdown.reboot`, `test.battery.start` (`upscmd -l ups@192.168.0.154`); no `ups.delay.shutdown`, no `battery.charge.low` or `battery.runtime.low` |
 | Runtime | `battery.runtime` 1157 s (about 19 min) at `ups.load` 22 % with everything on it |
@@ -31,21 +31,22 @@ flowchart LR
   svc(["svc:nut<br/>nut.sphinx-map.ts.net:3493"])
   pis["upsmon, secondary<br/>14 Pis + nuc"]
   hass["Home Assistant<br/>192.168.0.118:3493, LAN, reads only"]
-  nas["NAS: DSM UPS client"]
+  nas["NAS: DSM upsmon, secondary<br/>192.168.0.118:3493, LAN"]
   ups --> drv --> upsd --> svc --> pis
   upsd --> mon
   upsd --> met
   upsd --> hass
-  ups --> nas
+  upsd --> nas
 ```
 
 upsd sees every `svc:nut` client as `127.0.0.1`, and isa's own upsmon too; it authenticates by
-user and password, so that's fine. `upsc -c ups@localhost` on isa lists one `127.0.0.1` line
-per logged-in upsmon: 16 with every Pi, the NUC and isa's primary up. Home Assistant only reads
+user and password, so that's fine. The NAS comes over the LAN and shows up as `192.168.0.64`.
+`upsc -c ups@localhost` on isa lists one line per logged-in upsmon: 17 with every Pi, the NUC,
+the NAS and isa's primary up. Home Assistant only reads
 variables and doesn't log in, so it isn't counted and doesn't take part in the shutdown.
 
 The FSD flag lives in isa's upsd, not in the UPS: `upsc ups@localhost ups.status` shows it,
-`upsc ups@192.168.0.154` doesn't. The NAS watches the UPS Tower directly and never sees it.
+`upsc ups@192.168.0.154` doesn't. The NAS reads isa's upsd, so it sees the flag.
 
 ## Who shuts down when
 
@@ -54,7 +55,7 @@ The FSD flag lives in isa's upsd, not in the UPS: `upsc ups@localhost ups.status
 | clusterpi-leader, clusterpi-worker1..4, storagepi-ceph1..3, blade-pi1..4, nuc | `nut-client`, `nut_shutdown_affinity: early` | upssched starts timer `onbatt_shutdown`, 60 s (`nut_onbatt_grace`); then `systemctl poweroff -i`. `ONLINE` cancels it | `immediate_shutdown`: `systemctl poweroff -i` | 5 s |
 | jumphost, timepi | `nut-client` + `nut-late` (affinity `late`) | nothing | `delayed_shutdown`: `systemctl poweroff -i` right away | 180 s |
 | isa | `nut-server`: primary | nothing | it sets FSD itself, on `OB LB`; then waits up to `HOSTSYNC` (30 s, `nut_hostsync`) for the secondaries to log out, then `FINALDELAY`, then `SHUTDOWNCMD` | 5 s (`nut_finaldelay`) |
-| NAS | DSM, not Buckle | DSM's own UPS settings (Control Panel, not in the repo) | doesn't see isa's FSD | |
+| NAS | DSM, not Buckle ([settings](nas.md#the-ups-client)) | DSM starts timer `waittimeup`, 300 s; then safe mode: services stopped, volumes unmounted | safe mode, unless `ups.status` still says `OL` | 5 s |
 | Home Assistant | not managed | reads UPS status only; nothing shuts it down | | |
 
 `SHUTDOWNCMD` is `/sbin/shutdown -h +0` everywhere. A secondary that sees `OB LB` without FSD
@@ -179,13 +180,16 @@ Units: `nut-server`, `nut-monitor`, `nut-driver@ups`, `ups-metrics.timer` and `n
 | upsd user | Rights | Who logs in | Password (on the Buckle server, `/etc/buckle/secrets/`) |
 |---|---|---|---|
 | `admin` (`nut_admin_user`) | `actions = set, fsd`, `instcmds = all`, `upsmon primary` | isa's upsmon | `NUT_ADMIN_PASSWORD` |
-| `monuser` (`nut_monitor_user`) | `upsmon secondary` | the Pis and the NUC | `NUT_MONITOR_PASSWORD` |
+| `monuser` (`nut_monitor_user`) | `upsmon secondary` | the Pis, the NUC and the NAS (DSM) | `NUT_MONITOR_PASSWORD` |
 
 `UNIFI_API_KEY` (same directory) is a UniFi Network API key for `nut-wake`. It acts as the UniFi
 user who created it; today that's the key from the admin's own `unifi-cli` config.
 
 Rotating the NUT passwords changes both ends; they're in the same revision, so one rollout does
 it ([bootstrap/README.md](https://github.com/SpechtLabs/homelab/blob/main/bootstrap/README.md)).
+The NAS isn't in that rollout, and DSM's Control Panel has no field for the login: DSM writes the
+user and password into `/etc/ups/upsmon.conf` itself. A new `NUT_MONITOR_PASSWORD` would lock the
+NAS out, so give it a upsd user of its own before rotating that one.
 
 ## Vars
 

@@ -27,8 +27,10 @@ sequenceDiagram
   I->>I: shutdown -h
 ```
 
-The NAS isn't in this: DSM is a network UPS client of the UPS Tower itself and follows its own
-settings. Home Assistant only reads the status.
+The NAS isn't in the diagram because Buckle doesn't configure it, but since 2026-12-31 it hangs
+off isa too: DSM's upsmon is a secondary of isa's upsd, over the LAN. DSM goes into safe mode
+(it stops its services and unmounts the volumes) at whichever comes first: 5 minutes on battery,
+low battery, or isa's FSD. Home Assistant only reads the status.
 
 ## Why early and late
 
@@ -119,6 +121,22 @@ before the battery was empty. Nothing is up to wake anyone then.
 The catalog's reason is that the fifteen clients shouldn't all poll the UPS. The proxy also
 gives them one name, `svc:nut`, that can move to another host without touching a client.
 Home Assistant stays on the LAN because `tag:smarthome` has no grant to `svc:nut`.
+
+## Why the NAS reads isa, not the UPS
+
+Until 2026-12-31 DSM polled the UPS Tower directly. When the UPS dropped off the network for a
+moment on 2026-12-30, one `upsc` that DSM had started hung and never returned. DSM's handler,
+`/usr/syno/bin/synoups`, takes a lock and runs one event at a time, so every later event queued
+behind it, and a power cut would have too: DSM's upsmon has an empty `SHUTDOWNCMD`, so that
+script is its only way to react.
+
+isa's proxy keeps answering while the UPS Tower is briefly away, so the NAS no longer sees those
+drops. It costs two things:
+
+- **The NAS depends on isa.** If isa's upsd is gone for 5 minutes (`NOCOMMWARNTIME` 300), DSM goes
+  into safe mode, even on mains power. Before longer work on isa, turn off UPS support in DSM.
+- **The NAS shares isa's blind spot.** While the proxy serves old values, the NAS doesn't notice a
+  power cut either. `UPS — UPS Tower unreachable from isa` is the alert for that.
 
 ## Still unverified
 

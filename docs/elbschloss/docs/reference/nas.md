@@ -143,10 +143,31 @@ node-exporter runs with `--collector.disable-defaults` plus `stat`, `time`, `cpu
 |---|---|---|
 | SSO through tsidp | Control Panel > Domain/LDAP > SSO Client | redirect URI `https://nas.sphinx-map.ts.net`, no trailing slash; tsidp client `synology` |
 | NFS permissions | Control Panel > Shared Folder > Edit > NFS Permissions | `127.0.0.1`, non-privileged ports allowed |
-| UPS | `/usr/syno/etc/ups/synoups.conf` | `ups_mode="slave"`, `upsslave_server="192.168.0.154"`: a network UPS client of the UPS Tower, not of isa |
+| UPS | Control Panel > Hardware & Power > UPS; stored in `/usr/syno/etc/ups/synoups.conf` | `ups_mode="slave"`, `upsslave_server="192.168.0.118"`: a network UPS client of isa, not of the UPS Tower (since 2026-12-31) |
 
 The UPS file also has `ups_acl="192.168.0.72|192.168.0.62"` (the NUC and Home Assistant). That's
 an ACL for a NUT server, which the NAS doesn't run any more.
+
+## The UPS client
+
+DSM's upsmon logs in to isa's upsd as `monuser`, a secondary (`MONITOR ups@192.168.0.118 1 monuser
+... slave` in `/etc/ups/upsmon.conf`). It has an empty `SHUTDOWNCMD`: what happens on an event is
+up to `/usr/syno/bin/synoups`, which upssched runs, one event at a time behind the lock
+`/tmp/synoups.lock`.
+
+| Event | DSM does |
+|---|---|
+| On battery for 300 s (`ups_wait_time`) | safe mode |
+| Battery low, or FSD on isa | safe mode |
+| isa's upsd unreachable for 300 s (`NOCOMMWARNTIME`) | safe mode, on mains power too |
+
+Safe mode stops every service and unmounts the volumes. Before entering it, `synoups` reads
+`ups.status` once more and does nothing if that says `OL`. `/tmp/ups.safedown` exists while the
+NAS is in safe mode; the next `ONLINE` event then reboots it.
+
+!!! warning "Unverified"
+    This is what DSM's config and script say (read on 2026-12-31). No power cut or long isa
+    outage has been watched on the NAS since the switch.
 
 ## Catalog entities
 
