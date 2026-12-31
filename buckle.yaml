@@ -55,6 +55,10 @@ fleet:
     nut-server: 'host.id == "isa"'
     nut-client: 'host.facts.hardware.raspberry_pi.version != null || host.id == "nuc"'
     nut-late:   'host.id in ["jumphost", "timepi"]'
+    # Applies the UniFi site's manifests (modules/unifi). Always the nut-server
+    # host, which has unifi-cli and the API key; by id because a group can't
+    # select on another group.
+    unifi:      'host.id == "isa"'
     # Wake-on-LAN armed in the OS: the x86 hosts on the home LAN (isa, the
     # NUC). Pis can't wake on LAN; isa wakes them over PoE instead.
     wake-on-lan: 'host.facts.hardware.arch == "x86_64" && host.facts.script.ptp.lan == true'
@@ -134,8 +138,9 @@ secrets:
   JITSI_JVB_PASSWORD:     { file: /etc/buckle/secrets/JITSI_JVB_PASSWORD }
   JITSI_FOCUS_PASSWORD:   { file: /etc/buckle/secrets/JITSI_FOCUS_PASSWORD }
   JITSI_TURN_SECRET:      { file: /etc/buckle/secrets/JITSI_TURN_SECRET }
-  # UniFi Network API key on isa (modules/nut-server, nut-wake): power-cycles
-  # the PoE port of an early host that stayed off after a short outage.
+  # UniFi Network API key on isa: nut-wake (modules/nut-server) power-cycles
+  # the PoE port of an early host that stayed off after a short outage, and
+  # modules/unifi applies the site's manifests.
   UNIFI_API_KEY:          { file: /etc/buckle/secrets/UNIFI_API_KEY }
 
 rollout:

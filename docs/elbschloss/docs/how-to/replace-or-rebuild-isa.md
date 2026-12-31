@@ -21,7 +21,7 @@ while they move, is in [isa, and why so much runs on it](../explanation/isa.md).
    `tag:nut-server`, `tag:o11y-collector`, `tag:tsidp-client`. Each one opens a grant or an
    auto-approval the roles need ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)).
 
-2. **The host id.** The groups `buckle-server`, `tsidp`, `nut-server` and `o11y-collector`,
+2. **The host id.** The groups `buckle-server`, `tsidp`, `nut-server`, `unifi` and `o11y-collector`,
    the `core` phase and `vars/host-isa.yaml` all select `host.id == "isa"` in
    [buckle.yaml](https://github.com/SpechtLabs/homelab/blob/main/buckle.yaml). Rebuilding
    under the same name: remove the old `isa` device from the tailnet first, or the new one

@@ -18,7 +18,7 @@ by themselves.
       `agents.trusted_proxies` (keep the old one until the move is done).
     - `buckle.yaml`: point the id-based roles at `<new>`: `buckle-server` (its backups of the
       database and secrets follow the group, `vars/backups.yaml`), and whichever of
-      `o11y-collector`, `tsidp`, `nut-server` move with it; the `core` phase's list.
+      `o11y-collector`, `tsidp`, `nut-server` (with `unifi`) move with it; the `core` phase's list.
     - The tailnet policy (via the
       [tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)):
       `<new>` needs `tag:buckle-server` (approver of `svc:buckle`, and its access to `svc:nfs` for

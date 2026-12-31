@@ -1,0 +1,57 @@
+# Fixed DHCP leases. The name is the device's MAC address. A UniFi device (the
+# UPS Tower, a switch, an access point) can't have one: UniFi refuses it, and
+# its static IP is set on the device.
+---
+# NAS
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: KnownClient
+metadata:
+  name: 90:09:d0:2f:8f:97
+spec:
+  use_fixedip: true
+  fixed_ip: 192.168.0.64
+---
+# isa: the NAS and Home Assistant read the UPS from this address
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: KnownClient
+metadata:
+  name: e0:73:e7:c0:d3:9e
+spec:
+  use_fixedip: true
+  fixed_ip: 192.168.0.118
+---
+# hass, Home Assistant
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: KnownClient
+metadata:
+  name: e4:5f:01:46:1a:57
+spec:
+  use_fixedip: true
+  fixed_ip: 192.168.0.62
+---
+# nuc
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: KnownClient
+metadata:
+  name: fc:aa:14:a2:51:a7
+spec:
+  use_fixedip: true
+  fixed_ip: 192.168.0.72
+---
+# Dehumidifier
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: KnownClient
+metadata:
+  name: 04:d6:f4:3b:d1:9c
+spec:
+  use_fixedip: true
+  fixed_ip: 192.168.0.222
+---
+# Unnamed in UniFi
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: KnownClient
+metadata:
+  name: 00:1d:63:cb:02:7f
+spec:
+  use_fixedip: true
+  fixed_ip: 192.168.0.77

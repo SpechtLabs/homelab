@@ -78,6 +78,7 @@ Declared in `buckle.yaml`, one file each in `/etc/buckle/secrets/`.
 |---|---|---|
 | `K3S_TOKEN` | `k3s-server`, `k3s-agent` | Changing it breaks node joins |
 | `NUT_ADMIN_PASSWORD`, `NUT_MONITOR_PASSWORD` | `nut-server`, `nut-client` | Both ends change in one rollout |
+| `UNIFI_API_KEY` | `nut-server`, `unifi` | UniFi Network API key; acts as the UniFi user who created it |
 | `ARGOCD_AGE_KEY` | `argocd-seed` | age key for k8s-deployment's SOPS secrets |
 | `JITSI_JVB_PASSWORD`, `JITSI_FOCUS_PASSWORD` | `jitsi` | Must match the `jvb` and `focus` Prosody accounts |
 | `JITSI_TURN_SECRET` | `jitsi` | coturn and Prosody |

@@ -1,0 +1,50 @@
+name: unifi
+description: The UniFi site's configuration as manifests (files/site), applied from isa with unifi-cli; the fixed DHCP leases and the local DNS records.
+when: 'host.groups contains "unifi"'
+# nut-server installs unifi-cli, maps unifi.local in /etc/hosts and writes the
+# console's certificate, unifi-cli's config and the API key (/etc/nut-wake).
+needs: [nut-server]
+tags: [network]
+# A manifest states only the fields it cares about: everything else, in the
+# same object or not, stays as it is in UniFi. What it does state is enforced:
+# the agent's drift pass undoes a change made in the UniFi app within 15
+# minutes. Nothing is ever deleted (no --prune): a manifest removed here leaves
+# its object in UniFi.
+#
+# Not here on purpose: networks, WiFi, firewall. A mistake there can cut isa
+# off from the console, and then nothing could put it right.
+#
+# The repo is public. Write the few fields a manifest needs by hand; don't
+# commit a `unifi export`, which lists every device that was ever on the LAN.
+tasks:
+  - file.directory: { path: /etc/unifi, mode: "0700", owner: root, group: root }
+  - file.directory: { path: /etc/unifi/site, mode: "0700", owner: root, group: root }
+  # unifi-cli's home: its cache and state.
+  - file.directory: { path: /var/lib/unifi-site, mode: "0700", owner: root, group: root }
+  - file.copy: { src: unifi-site.sh, dest: /usr/local/sbin/unifi-site, mode: "0755" }
+  - file.copy: { src: site/known-clients.yaml, dest: /etc/unifi/site/known-clients.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+  - file.copy: { src: site/dns.yaml, dest: /etc/unifi/site/dns.yaml, mode: "0600", owner: root, group: root }
+    notify: [apply]
+
+  # Drift: someone changed a managed field in UniFi. The guard runs at plan
+  # time, against the manifests already on the host, so a changed manifest is
+  # the handler's job. It's true only if the diff found differences; a console
+  # that doesn't answer isn't drift.
+  - command.run:
+      run: [/usr/local/sbin/unifi-site, apply]
+      only_if: [/usr/local/sbin/unifi-site, drifted]
+    id: undo-drift
+    removal: leave
+
+handlers:
+  apply: { command.run: { run: [/usr/local/sbin/unifi-site, apply] } }
+
+health:
+  # Informational: UniFi being away or edited by hand mustn't hold a rollout.
+  # A changed manifest that UniFi refuses does fail the run (the handler).
+  - name: in-sync
+    command:
+      run: [/usr/local/sbin/unifi-site, check]
+      expect: { exit: 0 }
+    required: false

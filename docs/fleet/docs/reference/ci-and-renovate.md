@@ -13,7 +13,7 @@ passed, and a merge to `main` is a fleet rollout.
 |---|---|---|
 | `k3s-one-minor` | `vars/versions.yaml` (PRs only) | `k3s_version` moves at most one minor from `main` |
 | `buckle` | anything but `docs/` and Markdown | `buckle validate --config .` with `--facts` for every `fixtures/facts/*.json` (dry plan per host); the same again with the pinned linux-amd64 binary under `qemu-x86_64 -cpu Nehalem` |
-| `scripts` | `modules/nut-server/`, `mise.toml` | `mise run test-nut-wake` |
+| `scripts` | `modules/nut-server/`, `modules/unifi/`, `mise.toml` | `mise run test-nut-wake`, `mise run test-unifi-site` |
 | `docs` | Markdown, `docs/`, the markdownlint and link-check configs, `mise.toml`, any deleted or renamed file | `mise run docs`: Markdown lint, links, every TechDocs site under `docs/` built strict |
 | `renovate-config` | `renovate.json` | `renovate-config-validator --strict` |
 | `tailscale-policy` | `tailscale/policy.hujson` | Tests the tailnet policy on PRs, applies it on `main` ([tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)) |

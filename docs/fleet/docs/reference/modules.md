@@ -1,6 +1,6 @@
 # Modules
 
-The 25 modules in [`modules/`](https://github.com/SpechtLabs/homelab/tree/main/modules), checked
+The 28 modules in [`modules/`](https://github.com/SpechtLabs/homelab/tree/main/modules), checked
 against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (groups are in
 [Groups](groups.md)); hosts are what that selects today. Health checks per module are in
 [Health checks](health-checks.md).
@@ -21,6 +21,7 @@ against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (
 | `pi-tools` | `pi5` | Pi 5s | rpi-clone |
 | `nut-client` | `nut-client` | Pis, nuc | upsmon + upssched against `svc:nut`; early or late (`nut-late`) shutdown |
 | `nut-server` | `nut-server` | isa | upsd proxying the UPS Tower to the Pis, the NUC, the NAS and Home Assistant, served as `svc:nut` |
+| `unifi` | `unifi` | isa | The UniFi site's fixed DHCP leases and local DNS records from manifests, applied with unifi-cli; never deletes ([Change the UniFi config](https://backstage.k8s.specht-labs.de/docs/default/system/elbschloss/how-to/change-the-unifi-config/)) |
 | `time-sync` | `ntp-client` | home LAN hosts but timepi | chrony from timepi; PTP with hardware timestamps where `ptp-client`, NTP elsewhere; public pool as fallback |
 | `ptp-server` | `ptp-grandmaster` | timepi | gpsd + PPS discipline ntpsec; ptp4l/phc2sys serve PTP; time metrics as textfiles |
 | `tsidp` | `tsidp` | isa | The tailnet's OIDC provider (`idp.sphinx-map.ts.net`) |
@@ -48,6 +49,7 @@ everything else from SpechtLabs/k8s-deployment.
 | `k3s-agent` | `needs: [base, 'group:k3s-server']` | Workers apply after the k3s servers, also within the `fleet` phase |
 | `k3s-server`, `k3s-agent` | `disrupts: node` | A change to them drains the node first (`labk3s` `maintenance`) |
 | `nas-backup`, `time-sync`, `ptp-server` | `needs: [alloy]` (and others) | The textfile directory their metrics go to exists first |
+| `unifi` | `needs: [nut-server]` | unifi-cli, its config and the API key exist first |
 | `pi-firmware` | `needs: [pi-facts]` | The PoE HAT task reads `host.facts.script.rpi` |
 
 ## Actions
