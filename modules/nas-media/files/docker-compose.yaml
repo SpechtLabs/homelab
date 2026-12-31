@@ -76,23 +76,6 @@ services:
     environment:
       TZ: Europe/Berlin
       ND_CONFIGFILE: /navidrome.toml
-      ND_BASEURL: https://needle.sphinx-map.ts.net
-      # Tailscale signs people in. The first one to open the page becomes the
-      # administrator, everybody after that a normal user.
-      ND_EXTAUTH_USERHEADER: Tailscale-User-Login
-      ND_EXTAUTH_TRUSTEDSOURCES: 172.28.45.1/32
-      # New music shows up by itself; this catches whatever was missed.
-      ND_SCANNER_SCHEDULE: "0 5 * * *"
-      ND_TRANSCODINGCACHESIZE: 10GB
-      ND_IMAGECACHESIZE: 1GB
-      ND_BACKUP_PATH: /data/backup
-      ND_BACKUP_SCHEDULE: "30 4 * * *"
-      ND_BACKUP_COUNT: "7"
-      ND_ENABLEINSIGHTSCOLLECTOR: "false"
-      # AudioMuse answers which songs sound alike; its plugin is
-      # navidrome/plugins/audiomuseai.ndp. It has to come first.
-      ND_PLUGINS_ENABLED: "true"
-      ND_AGENTS: audiomuseai,deezer,listenbrainz
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
