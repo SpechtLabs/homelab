@@ -2,6 +2,9 @@
 # Its secrets come from .env (env.j2).
 origins: [https://sleeve.sphinx-map.ts.net]
 
+# Audiobooks and radio plays go here, not into the music.
+books: /media/Books
+
 # sleeve signs people in through tsidp, which puts the group into the token
 # (tailscale/policy.hujson).
 oidc:
