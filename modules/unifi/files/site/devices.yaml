@@ -57,6 +57,7 @@ spec:
     "17": { name: Time }
     "18": { name: NUC }
     "19": { name: NAS }
+    "21": { name: isa }
     "22": { name: Uplink }
     "23": { name: UPS }
     "24": { name: Uplink }
