@@ -85,6 +85,10 @@ services:
       ND_BACKUP_SCHEDULE: "30 4 * * *"
       ND_BACKUP_COUNT: "7"
       ND_ENABLEINSIGHTSCOLLECTOR: "false"
+      # AudioMuse answers which songs sound alike; its plugin is
+      # navidrome/plugins/audiomuseai.ndp. It has to come first.
+      ND_PLUGINS_ENABLED: "true"
+      ND_AGENTS: audiomuseai,deezer,listenbrainz
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -106,9 +110,87 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # AudioMuse-AI listens to every song and finds others that sound like it.
+  # Navidrome's plugin asks it at http://audiomuse:8000. Its own page is only for
+  # setting it up. Only the NAS itself can open it, and the NAS forbids SSH tunnels,
+  # so set it up with its API from a shell there.
+  # It reads songs through Navidrome with an account of its own, and never
+  # touches the files.
+  audiomuse:
+    image: ghcr.io/neptunehub/audiomuse-ai:3.9.0@sha256:74f7865bccef118a128f89ae80d7beedf7ebb0e24db69646964f5f02cc1c07cf
+    container_name: audiomuse
+    restart: unless-stopped
+    user: "1027:100"
+    depends_on: [audiomuse-db]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /volume1/docker/media/audiomuse/web-temp:/app/temp_audio
+      - /volume1/docker/media/audiomuse/web-plugins:/app/plugin/installed
+      - /volume1/docker/media/audiomuse/web-cache:/cache
+    environment: &audiomuse
+      SERVICE_TYPE: flask
+      TZ: Europe/Berlin
+      HOME: /tmp
+      POSTGRES_HOST: audiomuse-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: audiomusedb
+      POSTGRES_USER: audiomuse
+      POSTGRES_PASSWORD: ${AUDIOMUSE_DB_PASSWORD:?missing in .env}
+      # By far the slowest part, and nobody here wants lyrics.
+      LYRICS_ENABLED: "false"
+      # Next to its models by default, where only root can write.
+      CLAP_OTHER_FEATURES_CACHE_DIR: /cache
+    # Empty at every start: a socket left over in it would keep it from starting.
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [navidrome, audiomuse]
+
+  # Does the listening. Everything else on the NAS goes first.
+  audiomuse-worker:
+    image: ghcr.io/neptunehub/audiomuse-ai:3.9.0@sha256:74f7865bccef118a128f89ae80d7beedf7ebb0e24db69646964f5f02cc1c07cf
+    container_name: audiomuse-worker
+    restart: unless-stopped
+    user: "1027:100"
+    depends_on: [audiomuse-db]
+    volumes:
+      - /volume1/docker/media/audiomuse/worker-temp:/app/temp_audio
+      - /volume1/docker/media/audiomuse/worker-plugins:/app/plugin/installed
+      - /volume1/docker/media/audiomuse/worker-cache:/cache
+    environment:
+      <<: *audiomuse
+      SERVICE_TYPE: worker
+    tmpfs: [/tmp]
+    cpu_shares: 128
+    mem_limit: 10g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [navidrome, audiomuse]
+
+  audiomuse-db:
+    image: postgres:15-alpine@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1
+    container_name: audiomuse-db
+    restart: unless-stopped
+    user: "1027:100"
+    volumes:
+      - /volume1/docker/media/audiomuse/db:/var/lib/postgresql/data
+    environment:
+      TZ: Europe/Berlin
+      POSTGRES_DB: audiomusedb
+      POSTGRES_USER: audiomuse
+      POSTGRES_PASSWORD: ${AUDIOMUSE_DB_PASSWORD:?missing in .env}
+    shm_size: 256m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [audiomuse]
+
 # Navidrome trusts the login that a request names if it comes from this
-# network's gateway, which is the NAS itself. No other container belongs here.
+# network's gateway, which is the NAS itself. AudioMuse has addresses of its own
+# here and signs in like anybody else.
 networks:
+  audiomuse:
+    internal: true
   navidrome:
     ipam:
       config:
