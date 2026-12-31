@@ -23,7 +23,7 @@ unifi_cli_version: 0.2.1
 # like drift, auto-corrected on every host within 15 minutes, outside any
 # rollout. Renovate proposes newer commits as PRs instead.
 # renovate: datasource=git-refs depName=https://github.com/cedi/dotfiles branch=main
-dotfiles_ref: 6748a3ffd4846cfabe68c3c7a07103ac11466096
+dotfiles_ref: 9558201d36abcc0dda0a59aa6ece31e0d2736efd
 # Hosts still on dotfiles_method: legacy stay at this commit, the newest one
 # every host installed with install_linux.sh (the dotfiles repo no longer has
 # it). Not Renovate's: it goes once no host is on legacy.
