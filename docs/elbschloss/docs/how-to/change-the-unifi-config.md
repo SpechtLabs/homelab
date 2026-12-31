@@ -22,6 +22,9 @@ yours to change in the app.
 | `guest-portal.yaml` | The guest WiFi's portal |
 | `security.yaml` | Intrusion detection, DNS filtering, encrypted DNS, UPnP |
 | `traffic-lists.yaml` | Port lists the firewall policies use |
+| `content-filter.yaml` | Ad blocking |
+| `qos.yaml` | Which app categories go first, and when |
+| `devices.yaml` | Port names, the UPS Tower's address, WiFi channels, the 5G modem |
 | `known-clients.yaml` | Fixed DHCP leases |
 | `dns.yaml` | Local DNS records |
 
@@ -81,8 +84,7 @@ Buckle.
 - Passphrases and the guest password: change them in the app.
 - Firewall policies, and the address list and group `Synology NAS`: they hold or use the NAS's
   public IPv6 address.
-- The address of a UniFi device, such as the UPS Tower: UniFi refuses a lease for it. Set it in the
-  app under UniFi Devices > the device > Settings > IP Settings.
+- PoE per port: nut-wake switches it to power-cycle a host.
 
 ## If it didn't
 

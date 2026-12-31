@@ -1,0 +1,18 @@
+# Content filters: what is blocked for which network.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: ContentFilter
+metadata:
+  name: Ad Blocking
+spec:
+  allow_list: []
+  block_list: []
+  categories:
+    - ADVERTISEMENT
+  client_macs: []
+  enabled: true
+  network_ids:
+    - f01c173c-9a75-4f45-8fbd-6fcbdfb7a323 # Guest Network
+  safe_search: []
+  schedule:
+    mode: ALWAYS
