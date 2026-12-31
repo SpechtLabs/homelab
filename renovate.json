@@ -70,6 +70,20 @@
       "minimumReleaseAge": "3 days"
     },
     {
+      "description": "The NAS's container images, merged like everything else, but third-party ones only once they are three days old. A merge restarts the container.",
+      "matchFileNames": [
+        "modules/nas-*/**"
+      ],
+      "matchPackageNames": [
+        "!ghcr.io/spechtlabs/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
       "description": "Own projects (released on purpose, wanted right away): no waiting.",
       "matchDepNames": [
         "compute-blade-community/compute-blade-agent",
@@ -92,7 +106,6 @@
     {
       "description": "The NAS's Postgres (AudioMuse's database): a new major can't read the old one's data directory, so it would never start again without a dump and restore by hand. #124 merged one by itself.",
       "matchFileNames": [
-        "nas/**",
         "modules/nas-*/**"
       ],
       "matchPackageNames": [
@@ -106,7 +119,6 @@
     {
       "description": "Jellyfin and CouchDB on the NAS convert their data at some minor versions and can't go back without a backup: anything but a patch waits for a tick on the Dependency Dashboard and is merged by hand.",
       "matchFileNames": [
-        "nas/**",
         "modules/nas-*/**"
       ],
       "matchPackageNames": [

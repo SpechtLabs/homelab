@@ -8,6 +8,8 @@ vars:
   # whichever host runs the server with a PROXY v2 header (the server's
   # agents.trusted_proxies), so the server moves without touching agents.
   buckle_server_url: 'http://buckle.{{ vars.tailnet }}:7700'
+  # Where `buckle up` put agent.yaml; the NAS keeps it on /volume1.
+  buckle_agent_config: /etc/buckle/agent.yaml
   buckle_units: '{{ "buckle-server.service buckle-agent.service" if "buckle-server" in host.groups else "buckle-agent.service" }}'
   # Restart the units into the binary on disk from a transient unit outside
   # the agent's cgroup, once: a timer already waiting means it's on its way.
@@ -16,6 +18,12 @@ vars:
     systemctl is-active --quiet "$u.timer" ||
     systemd-run --quiet --collect --on-active={{ vars.buckle_restart_delay }}
     --unit="$u" systemctl restart {{ vars.buckle_units }}
+  # The same for a changed agent.yaml. The NAS replaces both (buckle.yaml):
+  # DSM has no systemd-run.
+  buckle_restart_agent: >-
+    systemctl is-active --quiet buckle-agent-reconnect.timer ||
+    systemd-run --quiet --collect --on-active={{ vars.buckle_restart_delay }}
+    --unit=buckle-agent-reconnect systemctl restart buckle-agent.service
 tasks:
   # What the UI's "Upgrade agent" does, but phased like any other change:
   # `buckle update` fetches the release, verifies GitHub's SHA-256 digest and
@@ -38,7 +46,7 @@ tasks:
       run: '{{ vars.buckle_restart }}'
       only_if: >-
         for u in {{ vars.buckle_units }}; do
-        p=$(systemctl show -p MainPID --value "$u");
+        p=$(systemctl show -p MainPID "$u" | cut -d= -f2);
         [ "${p:-0}" -gt 0 ] && readlink "/proc/$p/exe" | grep -q ' (deleted)$' && exit 0;
         done; exit 1
     id: buckle-restart-stale
@@ -48,7 +56,7 @@ tasks:
   # only this line is Buckle's. The agent reads it at start, so restart it
   # (only it: the server on its host keeps running) after the run reports.
   - file.line:
-      path: /etc/buckle/agent.yaml
+      path: '{{ vars.buckle_agent_config }}'
       regex: '^server:'
       line: 'server: {{ vars.buckle_server_url }}'
     id: buckle-agent-server
@@ -60,7 +68,4 @@ handlers:
     command.run: { run: '{{ vars.buckle_restart }}' }
   restart-agent:
     command.run:
-      run: >-
-        systemctl is-active --quiet buckle-agent-reconnect.timer ||
-        systemd-run --quiet --collect --on-active={{ vars.buckle_restart_delay }}
-        --unit=buckle-agent-reconnect systemctl restart buckle-agent.service
+      run: '{{ vars.buckle_restart_agent }}'

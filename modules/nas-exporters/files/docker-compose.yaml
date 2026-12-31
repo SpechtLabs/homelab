@@ -2,7 +2,7 @@ version: "3.9"
 
 services:
   node-exporter:
-    image: prom/node-exporter:latest
+    image: prom/node-exporter:v1.9.0@sha256:c99d7ee4d12a38661788f60d9eca493f08584e2e544bbd3b3fca64749f86b848
     command:
       - --collector.disable-defaults
       - --collector.stat
@@ -28,7 +28,7 @@ services:
     restart: unless-stopped
 
   snmp-exporter:
-    image: prom/snmp-exporter:latest
+    image: prom/snmp-exporter:v0.28.0@sha256:1f1ac27efc418a464073b53496d7ad1112012f45670447f061156722308fe9c2
     command:
       - "--config.file=/etc/snmp_exporter/snmp.yml"
     container_name: SNMPExporter
@@ -49,7 +49,7 @@ services:
     restart: unless-stopped
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
+    image: gcr.io/cadvisor/cadvisor:v0.49.1@sha256:3cde6faf0791ebf7b41d6f8ae7145466fed712ea6f252c935294d2608b1af388
     command:
       - "--docker_only=true"
       - "--port=8123"
@@ -72,18 +72,3 @@ services:
       - /sys:/sys:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
-
-  # alloy:
-  #   image: grafana/alloy:latest
-  #   container_name: alloy
-  #   restart: unless-stopped
-  #   network_mode: host
-  #   command:
-  #     - "run"
-  #     - "--server.http.listen-addr=0.0.0.0:12345"
-  #     - "--storage.path=/var/lib/alloy/data"
-  #     - "/etc/alloy/config.alloy"
-  #   ports:
-  #     - "12345:12345"
-  #   volumes:
-  #     - /volume1/docker/o11y/alloy/config.alloy:/etc/alloy/config.alloy

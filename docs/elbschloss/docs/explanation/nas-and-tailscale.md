@@ -1,14 +1,29 @@
 # The NAS and Tailscale
 
-## Why the NAS sits outside Buckle
+## Buckle on DSM
 
-DSM has no apt, and Buckle only pulls container images; it doesn't run them. So the Synology is
-configured in DSM by hand, and what can be versioned is: the compose projects in
-[nas/](https://github.com/SpechtLabs/homelab/tree/main/nas), deployed through Container Manager.
-Nothing stops the NAS and the repo from drifting apart, and they did: by 2026-11 the NAS ran
-two projects the repo didn't have (`obsidian`, `backup`) and lacked Nginx Proxy Manager, which
-the repo still listed. Both are in step again; a diff before each deploy keeps them there. The
-projects' secrets can't be versioned, so they stay on the NAS next to their compose files.
+Until the end of 2026 the NAS was configured by hand, and it drifted from the repo more than once:
+projects the repo didn't have, older images, a compose file nobody had applied. Now Buckle owns the
+compose projects, their secrets and the Tailscale serve config, and puts back what changes.
+
+DSM itself stays by hand: shared folders, NFS rules, SSO, users, packages, Hyper Backup. DSM has no
+supported way to declare those.
+
+DSM isn't Debian, so a few things differ from the other hosts:
+
+- Its systemd is 219. `buckle up` can't install its service there, and there is no `systemd-run`,
+  so a static timer does the delayed agent restart (`modules/nas-agent`).
+- DSM updates own the system partition. The agent, its state and its units live in
+  `/volume1/@buckle`; a boot-up task copies the units back if an update removed them.
+- Buckle has no task for containers. `nas-compose` asks Compose what it would change, with a dry
+  run, and applies it only if there is something.
+- `nas-serve` compares the serve config handler by handler and adds or repairs what is missing. It
+  doesn't use `tailscale serve set-config`, whose file format has no paths: with `--all` it would
+  drop the five of `svc:needle` that go to Navidrome. It never removes a handler either, only
+  reports one the repo doesn't have.
+
+The NAS is the last rollout phase, so a container that doesn't come up holds back nothing else.
+Anybody who can merge to `main` is root on the NAS, which also holds the Buckle server's backups.
 
 ## Only Services, no device
 

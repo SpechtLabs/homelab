@@ -4,9 +4,14 @@ Use this after the Tailscale package on the NAS was uninstalled and reinstalled,
 `nas.sphinx-map.ts.net`, `stream.`, `node-exporter.` or `nfs.` stops answering while the NAS
 itself is fine on the LAN.
 
+Buckle does this by itself within 15 minutes (`modules/nas-serve`), from
+[serve.json](https://github.com/SpechtLabs/homelab/blob/main/modules/nas-serve/files/serve.json).
+To do it right away: `sudo /volume1/@buckle/bin/nas-serve apply /volume1/@buckle/serve.json`. The
+steps below are for when the agent isn't there, as after an uninstall that lost the device's tags.
+
 **Before you start:** `ssh -J cedi@nyx king@nas.local`. The device must be called
 `nas-elbschloss` on the tailnet and carry `tag:nas` (to serve the six Services) and
-`tag:tsidp-client` (for DSM's SSO). A reinstall makes a new device; rename and tag it in the
+`tag:tsidp-client` (for DSM's SSO), and `tag:buckle-agent` for Buckle. A reinstall makes a new device; rename and tag it in the
 admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)).
 
 1. Look at what's served now:

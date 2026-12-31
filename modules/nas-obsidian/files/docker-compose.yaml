@@ -1,10 +1,10 @@
 version: "3.9"
 
-# CouchDB for the Obsidian Self-hosted LiveSync plugin. COUCHDB_PASSWORD (the
-# obsidian_admin account's) is in .env next to this file on the NAS, never in
-# git; .env.example shows the shape. The image only uses it to create the admin
-# on first start: after that the accounts live in data/etc/local.d/docker.ini
-# (with the cookie secret), which also stays on the NAS.
+# CouchDB for the Obsidian Self-hosted LiveSync plugin. Its admin accounts and
+# cookie secret live in data/etc/local.d/docker.ini on the NAS, written by
+# CouchDB. Don't set COUCHDB_USER and COUCHDB_PASSWORD: unless that user is the
+# first one under [admins], the image appends it again at every new container,
+# which resets its password. Only an empty data directory needs them, once.
 services:
   couchdb-obsidian-livesync:
     container_name: obsidian-livesync
@@ -13,12 +13,10 @@ services:
     image: couchdb:3.3.3@sha256:307a3f5276f64c0db28f226b7b5c180b8f2c851afa681cfb4fbb1b1fe7fd5587
     restart: unless-stopped
     network_mode: host
-    env_file: [.env]
     environment:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Berlin
-      - COUCHDB_USER=obsidian_admin
     volumes:
       # "coubdb" is the directory's real name on the NAS; don't fix the typo
       # without moving the data.

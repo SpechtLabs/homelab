@@ -1,0 +1,76 @@
+#!/bin/sh
+# Managed by Buckle (modules/nas-serve). Keeps the Tailscale Services the NAS
+# hosts at what serve.json says (the format of `tailscale serve status --json`).
+#
+#   nas-serve check  FILE   exit 1 if a handler or an advertisement is missing or differs
+#   nas-serve extras FILE   exit 1 if the NAS serves something FILE doesn't have
+#   nas-serve apply  FILE   add or repair what `check` finds
+#
+# It only ever adds or replaces single handlers. Not `serve set-config`: that
+# file format has no paths, and --all would drop svc:needle's /rest, /api,
+# /auth, /app and /share. And it never clears anything: what FILE no longer has
+# is reported by `extras` and removed by hand.
+set -eu
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
+cmd=${1:?usage: nas-serve check|extras|apply FILE}
+file=${2:?usage: nas-serve check|extras|apply FILE}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# One line per handler: service, flag, port, path, target.
+flatten() {
+    jq -r '
+      .Services // {} | to_entries[] | .key as $svc | .value as $s
+      | $s.TCP // {} | to_entries[] | .key as $port | .value as $h
+      | if $h.TCPForward then
+          [$svc, (if $h.TerminateTLS then "tls-terminated-tcp" else "tcp" end), $port, "/", "tcp://" + $h.TCPForward]
+        else
+          ($s.Web // {} | to_entries[] | select(.key | endswith(":" + $port))
+           | .value.Handlers // {} | to_entries[]
+           | [$svc, (if $h.HTTPS then "https" else "http" end), $port, .key, (.value.Proxy // "other")])
+        end
+      | join(" ")' | LC_ALL=C sort
+}
+
+compare() {
+    tailscale serve status --json > "$tmp/status"
+    flatten < "$tmp/status" > "$tmp/have"
+    tailscale debug prefs | jq -r '.AdvertiseServices // [] | .[]' | LC_ALL=C sort > "$tmp/have-adv"
+    LC_ALL=C comm -23 "$tmp/want" "$tmp/have" > "$tmp/missing"
+    LC_ALL=C comm -13 "$tmp/want" "$tmp/have" > "$tmp/extra"
+    LC_ALL=C comm -23 "$tmp/want-adv" "$tmp/have-adv" > "$tmp/missing-adv"
+}
+
+flatten < "$file" > "$tmp/want"
+cut -d' ' -f1 "$tmp/want" | LC_ALL=C sort -u > "$tmp/want-adv"
+[ -s "$tmp/want" ] || { echo "nas-serve: $file has no Services" >&2; exit 2; }
+compare
+
+report() {
+    sed 's/^/missing or different: /' "$tmp/missing"
+    sed 's/^/not advertised: /' "$tmp/missing-adv"
+    [ ! -s "$tmp/missing" ] && [ ! -s "$tmp/missing-adv" ]
+}
+
+case $cmd in
+check) report ;;
+extras)
+    sed 's/^/not in the repo: /' "$tmp/extra"
+    [ ! -s "$tmp/extra" ]
+    ;;
+apply)
+    while read -r svc flag port path target; do
+        echo "serving $svc $flag:$port $path -> $target"
+        if [ "$path" = / ]; then
+            tailscale serve --yes "--service=$svc" "--$flag=$port" "$target" </dev/null
+        else
+            tailscale serve --yes "--service=$svc" "--$flag=$port" "--set-path=$path" "$target" </dev/null
+        fi
+    done < "$tmp/missing"
+    compare    # serving also advertises
+    while read -r svc; do tailscale serve advertise "$svc" </dev/null; done < "$tmp/missing-adv"
+    compare
+    report
+    ;;
+*) echo "nas-serve: unknown command $cmd" >&2; exit 2 ;;
+esac

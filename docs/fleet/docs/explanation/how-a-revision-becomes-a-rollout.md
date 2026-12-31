@@ -41,7 +41,8 @@ pause supersedes everything queued before it.
 ## Phases and waves
 
 When a rollout starts, the server freezes its targets: each host goes into the first phase whose
-selector matches (`core` for isa, the NUC, timepi and jumphost, `fleet` for the rest), and every host is asked for its plan up front. A host with nothing to change goes
+selector matches (`core` for isa, the NUC, timepi and jumphost, `nas` for the NAS, `fleet` for the
+rest), and every host is asked for its plan up front. A host with nothing to change goes
 healthy in seconds, which is why a typical commit finishes in under two minutes.
 
 `core` goes first. It holds what everything leans on (the Buckle server itself, tsidp, the NUT
@@ -55,6 +56,9 @@ what may run together:
   `base` or `pi-firmware` still takes one Ceph host, one k3s server, or one worker, at a time.
   For the servers that's about etcd: three members keep quorum with one down, not two.
 - `k3s-agent` needs `group:k3s-server`: the workers wait for the k3s servers even inside the phase.
+
+The NAS has the last phase, `nas`, to itself: a container that doesn't come up there holds back
+nothing else.
 
 These limits replaced separate `k3s-server`, `k3s-agents` and `ceph` phases from the first design.
 One dense phase with module limits rolls Ceph and k3s side by side instead of one after the other.

@@ -1,0 +1,31 @@
+{{ buckle_managed }}
+# https://github.com/SierraSoftworks/github-backup has the options. The token is
+# the Buckle secret GITHUB_BACKUP_TOKEN, a PAT of cedi's.
+{% set credentials = "!UsernamePassword { username: cedi, password: " ~ secrets.GITHUB_BACKUP_TOKEN ~ " }" %}
+schedule: "0 * * * *"
+
+backups:
+  # With || this keeps every repository that isn't a fork, empty and a template
+  # all at once.
+  - kind: github/repo
+    from: users/cedi
+    to: /backups/
+    filter: '!repo.fork || !repo.empty || !repo.template'
+    credentials: {{ credentials }}
+
+  - kind: github/repo
+    from: users/cedi
+    to: /backups/
+    filter: 'repo.fork && repo.name in ["rpi_exporter"]'
+    credentials: {{ credentials }}
+
+  - kind: github/star
+    from: users/cedi
+    to: /backups/stars
+    credentials: {{ credentials }}
+{% for source in ["orgs/bio-routing", "orgs/fam-kienzler", "orgs/SpechtLabs", "repos/connorjaydunn/blog"] %}
+  - kind: github/repo
+    from: {{ source }}
+    to: /backups/
+    credentials: {{ credentials }}
+{% endfor %}

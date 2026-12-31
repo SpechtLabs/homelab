@@ -63,6 +63,10 @@ fleet:
     # NUC). Pis can't wake on LAN; isa wakes them over PoE instead.
     wake-on-lan: 'host.facts.hardware.arch == "x86_64" && host.facts.script.ptp.lan == true'
 
+    # The Synology (DSM: no apt, systemd 219). Its modules are nas-agent,
+    # nas-serve, nas-compose and one per compose project.
+    nas: 'host.facts.hardware.model like "synology_*"'
+
   # The k3s cluster as a Buckle target. The executor is the k3s server and
   # uses its own admin kubeconfig (/etc/rancher/k3s/k3s.yaml): identity local.
   # Buckle owns only the root Argo CD Application here (workloads/argocd-root);
@@ -107,6 +111,15 @@ vars:
       o11y_role_scrapes:
         - { job: etcd, port: 2381 }
 
+  # DSM: Buckle lives on /volume1, and a static timer stands in for the
+  # systemd-run it doesn't have (modules/nas-agent).
+  - when: 'host.groups contains "nas"'
+    values:
+      buckle_bin: /volume1/@buckle/bin/buckle
+      buckle_agent_config: /volume1/@buckle/agent.yaml
+      buckle_restart: systemctl restart buckle-agent-restart.timer
+      buckle_restart_agent: systemctl restart buckle-agent-restart.timer
+
   # host exceptions
   - when: 'host.id == "nuc"'
     file: vars/host-nuc.yaml
@@ -142,6 +155,17 @@ secrets:
   # the PoE port of an early host that stayed off after a short outage, and
   # modules/unifi applies the site's manifests.
   UNIFI_API_KEY:          { file: /etc/buckle/secrets/UNIFI_API_KEY }
+
+  # The NAS's compose projects (modules/nas-*). Only a node that Tailscale says
+  # is tag:nas ever gets them.
+  SLEEVE_ACOUSTID_KEY:       { file: /etc/buckle/secrets/SLEEVE_ACOUSTID_KEY, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  SLEEVE_ACOUSTID_USER_KEY:  { file: /etc/buckle/secrets/SLEEVE_ACOUSTID_USER_KEY, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  SLEEVE_JELLYFIN_KEY:       { file: /etc/buckle/secrets/SLEEVE_JELLYFIN_KEY, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  SLEEVE_OIDC_CLIENT_ID:     { file: /etc/buckle/secrets/SLEEVE_OIDC_CLIENT_ID, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  SLEEVE_OIDC_CLIENT_SECRET: { file: /etc/buckle/secrets/SLEEVE_OIDC_CLIENT_SECRET, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  AUDIOMUSE_DB_PASSWORD:     { file: /etc/buckle/secrets/AUDIOMUSE_DB_PASSWORD, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  # The PAT in every entry of github-backup's config.
+  GITHUB_BACKUP_TOKEN:       { file: /etc/buckle/secrets/GITHUB_BACKUP_TOKEN, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
 
 rollout:
   trigger: auto            # every valid revision on main starts a rollout
@@ -187,7 +211,15 @@ rollout:
     #    the drain holds the host's slot until the node is back.
     # 4 is what those limits leave room for: a k3s server, a worker, a Ceph
     # host and meet at once.
+    # The NAS is left out: it has the next phase to itself. labk3s has no
+    # host.groups, so it is named here.
     - name: fleet
-      select: 'true'
+      select: '!(host.groups contains "nas") || cluster.kind == "kubernetes"'
       parallel: 4
+      approval: auto
+    # Last, so a container that doesn't come up on the NAS holds back nothing
+    # else.
+    - name: nas
+      select: 'host.groups contains "nas"'
+      parallel: 1
       approval: auto

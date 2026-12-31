@@ -1,7 +1,6 @@
 # Backstage catalog entries for the Synology: the box (Resource), DSM and the
-# compose projects in this directory (Components). Referenced from the Location
-# in the repo-root catalog-info.yaml. Deployed through DSM, not Buckle
-# (README.md here).
+# compose projects it runs (Components). Referenced from the Location
+# in the repo-root catalog-info.yaml. Rolled out by Buckle (modules/nas-*).
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
@@ -22,8 +21,8 @@ metadata:
   name: synology-dsm
   title: Synology DSM
   description: >-
-    DSM on the NAS: web UI and Drive (sign-in through tsidp), Container
-    Manager for the projects here, and NFS exports.
+    DSM on the NAS: web UI and Drive (sign-in through tsidp), Docker for the
+    compose projects, and NFS exports.
   annotations:
     github.com/project-slug: SpechtLabs/homelab
   links:

@@ -1,0 +1,35 @@
+name: nas-media
+description: The NAS's compose project `media`, Jellyfin, sleeve, Navidrome, needle and AudioMuse.
+when: 'host.groups contains "nas"'
+needs: [nas-compose]
+tags: [nas, containers]
+# Never take the containers' files away with the module: the project would
+# keep running without them until the next reboot.
+removal: { policy: leave }
+tasks:
+  - file.template: { src: env.j2, dest: /volume1/docker/media/.env, mode: "0600" }
+  - file.copy: { src: navidrome.toml, dest: /volume1/docker/media/navidrome.toml, mode: "0644" }
+  - file.copy: { src: docker-compose.yaml, dest: /volume1/docker/media/docker-compose.yaml, mode: "0644" }
+  - command.run:
+      run: [/volume1/@buckle/bin/nas-compose, up, /volume1/docker/media, 'navidrome.toml:navidrome']
+      unless: /volume1/@buckle/bin/nas-compose check /volume1/docker/media navidrome.toml:navidrome
+      timeout: 20m      # AudioMuse's image is 4 GB
+    id: nas-media-up
+health:
+  - name: jellyfin
+    http: { url: 'http://127.0.0.1:8096/health', expect: { status: 200 } }
+  - name: sleeve
+    http: { url: 'http://127.0.0.1:8337/', expect: { status: 200 } }
+  - name: navidrome
+    http: { url: 'http://127.0.0.1:4533/ping', expect: { status: 200 } }
+  - name: needle
+    http: { url: 'http://127.0.0.1:4534/', expect: { status: 200 } }
+  # AudioMuse only suggests songs; playback doesn't need it.
+  - name: audiomuse
+    tcp: { address: '127.0.0.1:8000' }
+    required: false
+  - name: converged
+    command:
+      run: [/volume1/@buckle/bin/nas-compose, check, /volume1/docker/media, 'navidrome.toml:navidrome']
+      expect: { exit: 0 }
+    timeout: 60s

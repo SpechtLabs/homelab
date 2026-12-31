@@ -23,6 +23,25 @@ actionlint = "1.7.12"
 description = "Validate the config and dry-plan every host in fixtures/facts"
 run = "buckle validate --config . $(printf -- '--facts %s ' fixtures/facts/*.json)"
 
+[tasks.test-nas]
+description = "Test nas-serve and nas-compose against a fake tailscale and docker, and that Compose accepts the NAS's projects (needs jq and docker compose; touches nothing)"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+python3 -I modules/nas-serve/tests/test_nas_serve.py
+python3 -I modules/nas-compose/tests/test_nas_compose.py
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+for f in modules/nas-*/files/docker-compose.yaml; do
+  cp "$f" "$tmp/docker-compose.yaml"
+  # Stands in for what Buckle renders from env.j2.
+  echo AUDIOMUSE_DB_PASSWORD=x > "$tmp/.env"
+  docker compose -f "$tmp/docker-compose.yaml" config -q
+  # A moving tag would never be drift, and never be updated either.
+  if grep -E '^ +image:' "$f" | grep -v '@sha256:'; then echo "::error::$f: pin the image to a digest"; exit 1; fi
+  echo "ok: $f"
+done
+'''
+
 # The NUC (a Buckle agent) is an x86-64-v2 CPU without AVX; Buckle 2.14.0 was
 # built for newer CPUs and crashed there with SIGILL. Runs the pinned
 # linux-amd64 buckle under qemu's Nehalem model, so Renovate never automerges

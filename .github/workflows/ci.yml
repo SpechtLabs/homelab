@@ -44,6 +44,7 @@ jobs:
             scripts:
               - modules/nut-server/**
               - modules/unifi/**
+              - modules/nas-*/**
               - mise.toml
               - .github/workflows/ci.yml
             docs:
@@ -92,7 +93,8 @@ jobs:
         run: mise run validate-x86-64-v2
 
   # Scripts the hosts run, simulated: nut-wake's decisions through power cuts,
-  # and unifi-site writing only when there's a difference.
+  # unifi-site writing only when there's a difference, and the NAS's serve config
+  # and compose projects.
   scripts:
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
@@ -104,6 +106,8 @@ jobs:
         run: mise run test-nut-wake
       - name: mise run test-unifi-site
         run: mise run test-unifi-site
+      - name: mise run test-nas
+        run: mise run test-nas
 
   # The Markdown and the TechDocs sites under docs/: markdownlint, links, and
   # a strict mkdocs build of every site the way Backstage builds them.
