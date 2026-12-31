@@ -20,6 +20,7 @@ Task recipes. Each one says what you need first, the commands, and how to tell i
 
 - [Give a new client NFS access](give-a-new-client-nfs-access.md): grant, export rule, mount.
 - [Deploy a NAS compose project](deploy-a-nas-compose-project.md): copy from `nas/` and rebuild in Container Manager.
+- [Change the UniFi config](change-the-unifi-config.md): fixed DHCP leases and local DNS records, through the repo.
 - [Reach Home Assistant](reach-home-assistant.md): web UI, API, LAN and tailnet.
 - [Replace or rebuild isa](replace-or-rebuild-isa.md): move its four roles to a new box.
 - [Get the NUC off its end-of-life Ubuntu](get-the-nuc-off-its-eol-ubuntu.md): reinstall or retire it.

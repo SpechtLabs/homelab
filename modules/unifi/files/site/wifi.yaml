@@ -1,0 +1,38 @@
+# WiFi networks. The passphrase is set in the UniFi app only: a manifest that
+# doesn't state it keeps it. Never write it here.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: WifiBroadcast
+metadata:
+  name: Elbschloss
+spec:
+  enabled: true
+  hideName: false
+  broadcastingFrequenciesGHz: [5, 2.4, 6]
+  clientIsolationEnabled: false
+  bandSteeringEnabled: false
+  bssTransitionEnabled: true
+  securityConfiguration:
+    type: WPA2_WPA3_PERSONAL
+    pmfMode: OPTIONAL
+    fastRoamingEnabled: false
+---
+# Open, behind the guest portal (guest-portal.yaml)
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: WifiBroadcast
+metadata:
+  name: Elbschloss Guest
+spec:
+  enabled: true
+  hideName: false
+  broadcastingFrequenciesGHz: [5, 2.4]
+  clientIsolationEnabled: true
+  bandSteeringEnabled: false
+  bssTransitionEnabled: true
+  network:
+    type: SPECIFIC
+    networkId: e4f4e553-d2e0-4242-b962-e7021dd142e6 # Guest Network
+  hotspotConfiguration:
+    type: CAPTIVE_PORTAL
+  securityConfiguration:
+    type: OPEN

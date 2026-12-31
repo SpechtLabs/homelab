@@ -1,0 +1,37 @@
+# Local DNS records, answered by the gateway to the LAN.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: DNSPolicy
+metadata:
+  name: '*.elbschloss.xyz'
+spec:
+  type: A_RECORD
+  enabled: true
+  ipv4Address: 192.168.0.64
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: DNSPolicy
+metadata:
+  name: manager.local
+spec:
+  type: A_RECORD
+  enabled: true
+  ipv4Address: 192.168.0.64
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: DNSPolicy
+metadata:
+  name: hole.elbschloss.xyz
+spec:
+  type: A_RECORD
+  enabled: true
+  ipv4Address: 142.132.188.241
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: DNSPolicy
+metadata:
+  name: hole.elbschloss.xyz
+spec:
+  type: AAAA_RECORD
+  enabled: true
+  ipv6Address: 2a01:4f8:c010:21c1::1

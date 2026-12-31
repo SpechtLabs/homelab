@@ -43,6 +43,7 @@ jobs:
               - .github/workflows/ci.yml
             scripts:
               - modules/nut-server/**
+              - modules/unifi/**
               - mise.toml
               - .github/workflows/ci.yml
             docs:
@@ -90,7 +91,8 @@ jobs:
       - name: buckle validate on the NUC's CPU (x86-64-v2, no AVX)
         run: mise run validate-x86-64-v2
 
-  # Scripts the hosts run, simulated: nut-wake's decisions through power cuts.
+  # Scripts the hosts run, simulated: nut-wake's decisions through power cuts,
+  # and unifi-site writing only when there's a difference.
   scripts:
     needs: changes
     if: needs.changes.outputs.scripts == 'true'
@@ -100,6 +102,8 @@ jobs:
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5
       - name: mise run test-nut-wake
         run: mise run test-nut-wake
+      - name: mise run test-unifi-site
+        run: mise run test-unifi-site
 
   # The Markdown and the TechDocs sites under docs/: markdownlint, links, and
   # a strict mkdocs build of every site the way Backstage builds them.

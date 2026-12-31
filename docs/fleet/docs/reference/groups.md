@@ -42,6 +42,7 @@ one rollout. These stay by id.
 | `o11y-collector` | `host.id == "isa"` | isa |
 | `tsidp` | `host.id == "isa"` | isa |
 | `nut-server` | `host.id == "isa"` | isa |
+| `unifi` | `host.id == "isa"` | isa; always the `nut-server` host |
 | `nut-late` | `host.id in ["jumphost", "timepi"]` | jumphost, timepi (shut down last on power loss) |
 | `spechtlabs` | `host.id == "meet"` | meet (spechtlabs o11y endpoints, `admin_user: root`) |
 | `jitsi` | `host.id == "meet"` | meet |

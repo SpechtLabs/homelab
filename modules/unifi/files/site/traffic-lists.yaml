@@ -1,0 +1,21 @@
+# Port lists the firewall policies match on. The list Synology NAS isn't here: it holds
+# the NAS's public IPv6 address.
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: TrafficMatchingList
+metadata:
+  name: Reverse Proxy
+spec:
+  type: PORTS
+  items:
+    - { type: PORT_NUMBER, value: 80 }
+    - { type: PORT_NUMBER, value: 443 }
+---
+apiVersion: network.unifi.specht-labs.de/v1alpha1
+kind: TrafficMatchingList
+metadata:
+  name: Synology DSM
+spec:
+  type: PORTS
+  items:
+    - { type: PORT_NUMBER, value: 6690 }

@@ -32,6 +32,10 @@ run = "buckle validate --config . $(printf -- '--facts %s ' fixtures/facts/*.jso
 description = "Simulate nut-wake's state machine through power cuts (fake UPS, UniFi and ping; touches nothing)"
 run = "python3 -I modules/nut-server/tests/test_nut_wake.py"
 
+[tasks.test-unifi-site]
+description = "Check that unifi-site writes to UniFi only when the diff found differences (fake unifi; touches nothing)"
+run = "python3 -I modules/unifi/tests/test_unifi_site.py"
+
 [tasks.validate-x86-64-v2]
 description = "The same validate with the linux-amd64 buckle on an emulated Nehalem CPU (the NUC's level; needs qemu-user, Linux only)"
 run = "qemu-x86_64 -cpu Nehalem \"$(mise which buckle)\" validate --config . $(printf -- '--facts %s ' fixtures/facts/*.json)"

@@ -31,6 +31,7 @@ Run them on a host: `sudo buckle health`. Names in the UI and API are `<module>/
 | `ceph/cluster` | yes | `ceph-buckle-health` prints `ok`: every OSD and mon back, no degraded or unavailable data; other warnings pass, `HEALTH_ERR` fails |
 | `nut-server/upsd`, `proxied-ups` | yes | upsd running; `upsc ups@localhost ups.status` answers |
 | `nut-server/svc-nut` | no | the same through `nut.sphinx-map.ts.net` |
+| `unifi/in-sync` | no | `unifi-site check`: UniFi matches the manifests; also fails when the console doesn't answer |
 | `ptp-server/gpsd`, `ntpsec`, `ntp-synced`, `ptp4l-master`, `phc2sys` | yes | timepi's time chain |
 | `ptp-server/gps-pps-selected`, `metrics` | no | ntpsec on GPS/PPS, time metrics written |
 | `tsidp/unit` | yes | `tsidp` active, up 30 s |
