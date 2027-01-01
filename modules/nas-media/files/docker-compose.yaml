@@ -81,7 +81,7 @@ services:
   # container needs no way to reach it. It hands out the files, and passes
   # descriptions of playlists on to the AI Gateway.
   needle:
-    image: ghcr.io/spechtlabs/needle-web-player:v0.1.14@sha256:5d1cfb0d87289e1f9b1caf8dfc34866a03b539aef9e02b4c48c4902bf72b448b
+    image: ghcr.io/spechtlabs/needle-web-player:v0.1.16@sha256:43c9ea8ec2679e0d9cd3fb132b580f28fba4e4e21bf4c2c10aafa6f3e5eba8d9
     container_name: needle
     restart: unless-stopped
     ports:
