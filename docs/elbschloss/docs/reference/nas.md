@@ -126,6 +126,14 @@ container starts, or Docker makes an empty directory in its place. If it's lost,
 half, under the issuer `needle` in k8s-deployment. While the gateway doesn't answer, needle plays
 music as usual and leaves the feature out.
 
+`needle` also lets people share playlists. It remembers who shares what in
+`/volume1/docker/media/needle/shares` (owner 65532, mode 0700), where it writes the file `plugin-token` on
+its first start. Navidrome's plugin `/volume1/docker/media/navidrome/plugins/needle.ndp`, from the
+[release](https://github.com/SpechtLabs/needle-web-player/releases) needle runs, reads and changes the shared
+playlists. An admin sets it up by hand in Navidrome: the address `http://needle:8080`, the token, and the people it may
+act for. Buckle manages neither the folder nor the plugin. Put both back after a restore. A new plugin file stays off
+until an admin switches it on again.
+
 `github-backup` copies, with every branch and tag but no pull requests, issues or releases:
 
 - cedi's own repositories, private ones included, and those of SierraSoftworks and SpechtLabs, all

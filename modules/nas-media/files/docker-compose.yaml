@@ -74,7 +74,7 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    networks: [navidrome]
+    networks: [navidrome, sharing]
 
   # The page at https://needle.sphinx-map.ts.net. The browser asks
   # Navidrome itself, on the same address (see the paths above), so this
@@ -94,12 +94,17 @@ services:
       AI_KEY_FILE: /run/needle/gateway-key.pem
       AI_KEY_ID: needle-nas-2027-01
       AI_MODEL: claude-sonnet-5-6
+      # Who shares which playlist with whom. Navidrome's plugin needle.ndp reads and
+      # changes those playlists, with the token that needle writes in here.
+      SHARE_DIR: /shares
     volumes:
       # Made on the NAS and readable for needle's user only. Not in git or on isa.
       - /volume1/docker/media/needle/gateway-key.pem:/run/needle/gateway-key.pem:ro
+      - /volume1/docker/media/needle/shares:/shares # belongs to 65532
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    networks: [default, sharing]
 
   # AudioMuse-AI listens to every song and finds others that sound like it.
   # Navidrome's plugin asks it at http://audiomuse:8000. Its own page is only for
@@ -182,6 +187,10 @@ services:
 # network's gateway, which is the NAS itself. AudioMuse has addresses of its own
 # here and signs in like anybody else.
 networks:
+  # Only for Navidrome's plugin, which calls needle at http://needle:8080. It's
+  # internal, so Navidrome's port stays on its own network and people still sign in.
+  sharing:
+    internal: true
   audiomuse:
     internal: true
   navidrome:
