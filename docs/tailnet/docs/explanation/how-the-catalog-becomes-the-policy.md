@@ -70,7 +70,7 @@ they're only in the plugin's `/api/tailscale/overview` output (and
 
 ## Publishing
 
-Once an hour the plugin renders the file and compares it with `main`. If
+Every 5 minutes the plugin renders the file and compares it with `main`. If
 they differ, it builds one commit on top of `main` with the new file and
 points `backstage/tailnet-policy` at it in a single ref update (resetting the
 branch first would leave the pull request empty for a moment, and GitHub

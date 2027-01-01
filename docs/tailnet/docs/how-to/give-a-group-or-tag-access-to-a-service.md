@@ -69,7 +69,7 @@ or [Expose a Kubernetes service on the tailnet](expose-a-kubernetes-service-on-t
 ## Apply it
 
 1. Backstage picks up catalog changes within minutes and publishes the
-   policy once an hour. The pull request from `backstage/tailnet-policy`
+   policy every 5 minutes. The pull request from `backstage/tailnet-policy`
    then contains your grant:
 
    ```sh
@@ -99,7 +99,7 @@ that tag (`nc -vz <name>.sphinx-map.ts.net <port>`, or the steps in
   jq '.policies[0].catalog | {invalid, missingSource}' /tmp/overview.json
   ```
 
-- Roll back by reverting your catalog commit; the next hourly run updates the
+- Roll back by reverting your catalog commit; the next run updates the
   pull request (or opens a new one) without the grant.
 - Annotations can't carry capabilities (`app`), break-glass grants or exit
   node access: [Change a grant annotations can't express](change-a-grant-annotations-cant-express.md).
