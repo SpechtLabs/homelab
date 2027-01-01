@@ -15,6 +15,10 @@ jellyfin:
   url: http://host.docker.internal:8096
   path: /data/media/Music
 
+# sleeve asks AudioMuse to listen to new music.
+audiomuse:
+  url: http://audiomuse:8000
+
 # Looks up genre, tempo and mood, and offers them on the Library page.
 details: true
 

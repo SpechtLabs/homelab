@@ -163,6 +163,7 @@ secrets:
   SLEEVE_JELLYFIN_KEY:       { file: /etc/buckle/secrets/SLEEVE_JELLYFIN_KEY, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
   SLEEVE_OIDC_CLIENT_ID:     { file: /etc/buckle/secrets/SLEEVE_OIDC_CLIENT_ID, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
   SLEEVE_OIDC_CLIENT_SECRET: { file: /etc/buckle/secrets/SLEEVE_OIDC_CLIENT_SECRET, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
+  SLEEVE_AUDIOMUSE_TOKEN:    { file: /etc/buckle/secrets/SLEEVE_AUDIOMUSE_TOKEN, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
   AUDIOMUSE_DB_PASSWORD:     { file: /etc/buckle/secrets/AUDIOMUSE_DB_PASSWORD, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }
   # The PAT in every entry of github-backup's config.
   GITHUB_BACKUP_TOKEN:       { file: /etc/buckle/secrets/GITHUB_BACKUP_TOKEN, hosts: 'host.facts.tailscale.tags contains "tag:nas"' }

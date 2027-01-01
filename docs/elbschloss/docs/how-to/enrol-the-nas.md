@@ -9,8 +9,10 @@ recent backup of `/volume1/docker`.
 
 1. Put the secrets on isa, one file each in `/etc/buckle/secrets/` (root, mode 0600):
    `SLEEVE_ACOUSTID_KEY`, `SLEEVE_ACOUSTID_USER_KEY`, `SLEEVE_JELLYFIN_KEY`,
-   `SLEEVE_OIDC_CLIENT_ID`, `SLEEVE_OIDC_CLIENT_SECRET`, `AUDIOMUSE_DB_PASSWORD` and
-   `GITHUB_BACKUP_TOKEN`. `AUDIOMUSE_DB_PASSWORD` has to be the one the database was created with.
+   `SLEEVE_OIDC_CLIENT_ID`, `SLEEVE_OIDC_CLIENT_SECRET`, `SLEEVE_AUDIOMUSE_TOKEN`,
+   `AUDIOMUSE_DB_PASSWORD` and `GITHUB_BACKUP_TOKEN`. The values are in the `.env` files and
+   github-backup's config on the NAS. `AUDIOMUSE_DB_PASSWORD` has to be the one the database was
+   created with.
 2. In the Tailscale admin console, give `nas-elbschloss` the tag `tag:buckle-agent`. Keep `tag:nas`
    (its Services) and `tag:tsidp-client` (DSM sign-in).
 3. Install the agent:

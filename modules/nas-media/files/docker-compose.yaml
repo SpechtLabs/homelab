@@ -26,7 +26,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.13@sha256:810390fc880ead66827f0caedffad2fc2880c00c5aa3f9895ff8425aa7cda3c0
+    image: ghcr.io/spechtlabs/sleeve:v0.1.14@sha256:7ac506821c3b7785a48198b38149ccc825ab91ca1ed66c3d0eceb1653a165988
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
@@ -49,6 +49,8 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    # default reaches MusicBrainz and the others, audiomuse only AudioMuse.
+    networks: [default, audiomuse]
 
   navidrome:
     image: ghcr.io/navidrome/navidrome:0.66.0@sha256:3df0fca81d2b81d3ccff31ab654dff091f87925aaf88ff1724fc4a6baed2e04f

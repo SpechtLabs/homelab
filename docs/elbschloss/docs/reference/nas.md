@@ -143,7 +143,7 @@ Buckle secrets, sent only to a node with `tag:nas`:
 
 | File on the NAS | Holds |
 |---|---|
-| `/volume1/docker/media/.env` | sleeve's AcoustID and Jellyfin keys and its tsidp client, AudioMuse's database password |
+| `/volume1/docker/media/.env` | sleeve's AcoustID and Jellyfin keys, its AudioMuse token and its tsidp client, AudioMuse's database password |
 | `/volume1/docker/backup/github-backup/config.yaml` | the GitHub token (`GITHUB_BACKUP_TOKEN`) in every entry |
 
 CouchDB's accounts and cookie secret are
