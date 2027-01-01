@@ -103,7 +103,7 @@ services:
   # browser asks Navidrome itself, on the same address (see the paths above),
   # so this container needs no way to reach it.
   needle:
-    image: ghcr.io/spechtlabs/needle-web-player:v0.1.3@sha256:e5c04dda1d0384828e8e2c3997899484ce2e8373989c91dbecc8853aa81bb0d1
+    image: ghcr.io/spechtlabs/needle-web-player:v0.1.4@sha256:6b104b75baa35e002c8db782ff54c37645bfb86de036e1d8301749777163b673
     container_name: needle
     restart: unless-stopped
     ports:
