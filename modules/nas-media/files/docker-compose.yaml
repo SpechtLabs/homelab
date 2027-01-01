@@ -76,17 +76,26 @@ services:
     security_opt: ["no-new-privileges:true"]
     networks: [navidrome]
 
-  # The page at https://needle.sphinx-map.ts.net. It only hands out files: the
-  # browser asks Navidrome itself, on the same address (see the paths above),
-  # so this container needs no way to reach it.
+  # The page at https://needle.sphinx-map.ts.net. The browser asks
+  # Navidrome itself, on the same address (see the paths above), so this
+  # container needs no way to reach it. It hands out the files, and passes
+  # descriptions of playlists on to the AI Gateway.
   needle:
-    image: ghcr.io/spechtlabs/needle-web-player:v0.1.3@sha256:e5c04dda1d0384828e8e2c3997899484ce2e8373989c91dbecc8853aa81bb0d1
+    image: ghcr.io/spechtlabs/needle-web-player:v0.1.4@sha256:6b104b75baa35e002c8db782ff54c37645bfb86de036e1d8301749777163b673
     container_name: needle
     restart: unless-stopped
     ports:
       - "127.0.0.1:4534:8080"
     environment:
       USER_HEADER: Tailscale-User-Login
+      # Playlists from a description: needle signs in to the AI Gateway with its
+      # own key. While the gateway doesn't answer, needle doesn't offer them.
+      AI_GATEWAY_URL: https://aigw.k8s.specht-labs.de
+      AI_KEY_FILE: /run/needle/gateway-key.pem
+      AI_KEY_ID: needle-nas-2027-01
+    volumes:
+      # Made on the NAS, readable for needle's user only, and nowhere else.
+      - /volume1/docker/media/needle/gateway-key.pem:/run/needle/gateway-key.pem:ro
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

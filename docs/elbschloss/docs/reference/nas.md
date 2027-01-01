@@ -119,6 +119,12 @@ Rolled out by Buckle, one module each. The versions are in the compose files.
 | `obsidian` | [nas-obsidian](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (CouchDB, host network) | 5984 |
 | `backup` | [nas-github-backup](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-github-backup) | `/volume1/docker/backup` | `github-backup` (host network), hourly into `/volume1/backup/github-backup` | |
 
+`needle` writes playlists from a description through the AI Gateway. It signs in with its own Ed25519
+key, `/volume1/docker/media/needle/gateway-key.pem` (owner 65532, mode 0400). That key exists only
+on the NAS and Buckle doesn't manage it. If it's lost, make a new one and give the gateway its public
+half, under the issuer `needle` in k8s-deployment. While the gateway doesn't answer, needle plays
+music as usual and leaves the feature out.
+
 `github-backup` copies, with every branch and tag but no pull requests, issues or releases:
 
 - cedi's own repositories, private ones included, and those of SierraSoftworks and SpechtLabs, all
