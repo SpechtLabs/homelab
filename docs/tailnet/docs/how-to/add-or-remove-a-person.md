@@ -46,7 +46,7 @@ in `policy.hujson`.
    Change those tests in the same go, or the rendered policy has an error
    ("is not a User in the catalog").
 5. Commit and push to backstage_resources. The catalog picks it up within a
-   few minutes; Backstage's hourly run then updates the pull request from
+   few minutes; Backstage's next run, every 5 minutes, then updates the pull request from
    `backstage/tailnet-policy` in SpechtLabs/homelab.
 6. [Review and merge the pull request](review-and-merge-the-policy-pull-request.md).
    The diff should touch only the `groups` section (and tests you changed).

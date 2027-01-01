@@ -14,7 +14,7 @@ against the tailnet and applies the policy once it's merged.
 ```mermaid
 flowchart LR
   cat["Catalog: tailscale/policy/*.yaml,<br/>API and Component annotations,<br/>Users and Groups (backstage_resources)"]
-  bs["Backstage tailnet plugin<br/>renders the policy (hourly)"]
+  bs["Backstage tailnet plugin<br/>renders the policy (every 5 minutes)"]
   pr["PR from backstage/tailnet-policy<br/>(tailscale/policy.hujson)"]
   wf["tailscale-policy CI job"]
   ts["Tailnet sphinx-map.ts.net"]
