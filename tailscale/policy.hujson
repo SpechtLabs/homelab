@@ -490,9 +490,9 @@
 			},
 		},
 		// From the catalog: ai-gateway
-		// Used by group:admins (tailnet-allow).
+		// Used by group:admins, tag:nas (tailnet-allow).
 		{
-			"src": ["group:admins"],
+			"src": ["group:admins", "tag:nas"],
 			"dst": ["svc:aigw"],
 			"ip":  ["tcp:443"],
 		},
