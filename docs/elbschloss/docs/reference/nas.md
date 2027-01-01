@@ -120,8 +120,9 @@ Rolled out by Buckle, one module each. The versions are in the compose files.
 | `backup` | [nas-github-backup](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-github-backup) | `/volume1/docker/backup` | `github-backup` (host network), hourly into `/volume1/backup/github-backup` | |
 
 `needle` writes playlists from a description through the AI Gateway. It signs in with its own Ed25519
-key, `/volume1/docker/media/needle/gateway-key.pem` (owner 65532, mode 0400). That key exists only
-on the NAS and Buckle doesn't manage it. If it's lost, make a new one and give the gateway its public
+key, `/volume1/docker/media/needle/gateway-key.pem` (owner 65532, mode 0400). That key is
+on the NAS and in its Hyper Backup; Buckle doesn't manage it. After a restore, put it back before the
+container starts, or Docker makes an empty directory in its place. If it's lost, make a new one and give the gateway its public
 half, under the issuer `needle` in k8s-deployment. While the gateway doesn't answer, needle plays
 music as usual and leaves the feature out.
 

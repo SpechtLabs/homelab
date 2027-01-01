@@ -94,7 +94,7 @@ services:
       AI_KEY_FILE: /run/needle/gateway-key.pem
       AI_KEY_ID: needle-nas-2027-01
     volumes:
-      # Made on the NAS, readable for needle's user only, and nowhere else.
+      # Made on the NAS and readable for needle's user only. Not in git or on isa.
       - /volume1/docker/media/needle/gateway-key.pem:/run/needle/gateway-key.pem:ro
     read_only: true
     cap_drop: [ALL]
