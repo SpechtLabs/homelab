@@ -93,6 +93,7 @@ services:
       AI_GATEWAY_URL: https://aigw.k8s.specht-labs.de
       AI_KEY_FILE: /run/needle/gateway-key.pem
       AI_KEY_ID: needle-nas-2027-01
+      AI_MODEL: claude-sonnet-5-6
     volumes:
       # Made on the NAS and readable for needle's user only. Not in git or on isa.
       - /volume1/docker/media/needle/gateway-key.pem:/run/needle/gateway-key.pem:ro
