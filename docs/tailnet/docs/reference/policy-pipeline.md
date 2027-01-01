@@ -62,6 +62,6 @@ the entity model and annotation names are in
 | Step | When |
 |---|---|
 | Catalog sees a change | Backstage's catalog refresh, a few minutes |
-| Backstage renders and publishes | hourly; it re-reads the catalog at each run |
+| Backstage renders and publishes | every 5 minutes (`tailscale.schedule` in k8s-deployment, `apps/backstage/cluster/specht-labs/app-config.cluster.yaml`); it re-reads the catalog at each run |
 | Pull request tested | on every push to `backstage/tailnet-policy` (about 45 s) |
 | Policy applied | on merge to `main` (about 40 s) |

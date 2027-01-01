@@ -67,7 +67,7 @@ a minute. A grant you remove stops traffic right away.
 The admin console's [Access controls](https://login.tailscale.com/admin/acls/file)
 show the new file. For the change you made, run the check from its how-to
 (Preview access in Backstage, or a connection from a client). On Backstage's
-next hourly run the policy on `main` equals the rendered one and no new pull
+next run the policy on `main` equals the rendered one and no new pull
 request opens.
 
 ## If it didn't

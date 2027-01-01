@@ -1,4 +1,4 @@
-// Homelab tailnet (sphinx-map.ts.net). Rendered by Backstage from 67 Tailscale
+// Homelab tailnet (sphinx-map.ts.net). Rendered by Backstage from 68 Tailscale
 // entities and the catalog's users and groups; change those, not this file.
 // https://backstage.k8s.specht-labs.de/catalog/default/tailscale/sphinx-map
 {
@@ -105,8 +105,8 @@
 		// The Home Assistant boxes: tighter access than other hosts.
 		"tag:smarthome": ["group:admins"],
 		// specht-labs tailnet ingress
-		// The tailnet-ingress ProxyGroup on specht-labs: hosts svc:lgtm, svc:argocd and
-		// svc:backstage.
+		// The tailnet-ingress ProxyGroup on specht-labs: hosts svc:lgtm, svc:argocd,
+		// svc:backstage and svc:aigw.
 		"tag:specht-labs-ingress": ["group:admins", "tag:k8s-operator"],
 		// tailscale-k8s-auth
 		// TKA's services: cluster sign-in through the tailnet.
@@ -176,11 +176,13 @@
 			// isa serves svc:nut
 			// upsd (modules/nut-server), the UPS for every Pi and the NUC.
 			"svc:nut": ["tag:nut-server"],
-			// The specht-labs tailnet Gateway serves LGTM, Argo CD and Backstage
+			// The specht-labs tailnet Gateway serves LGTM, Argo CD, Backstage and the AI
+			// gateway
 			// k8s-deployment apps/envoy-gateway/cluster/specht-labs/tailnet-services.yaml.
 			"svc:lgtm": ["tag:specht-labs-ingress"],
 			"svc:argocd": ["tag:specht-labs-ingress"],
 			"svc:backstage": ["tag:specht-labs-ingress"],
+			"svc:aigw": ["tag:specht-labs-ingress"],
 		},
 	},
 
@@ -294,6 +296,27 @@
 						"allow_dcr": true,
 						"extraClaims": {
 							"groups": ["buckle-admins"],
+						},
+						"includeInUserInfo": true,
+					},
+				],
+			},
+		},
+		// Admins administer the AI gateway
+		// group:admins get groups ["aigw-admins"] in their tsidp tokens, which the AI
+		// gateway's auth.adminGroups names (k8s-deployment
+		// apps/ai-gateway/cluster/specht-labs/aigw.yaml): they see everyone's usage and
+		// change grants, blocks and limits. Everybody else who signs in is a user with a
+		// budget.
+		{
+			"src": ["group:admins"],
+			"dst": ["tag:tsidp"],
+			"ip": ["tcp:443"],
+			"app": {
+				"tailscale.com/cap/tsidp": [
+					{
+						"extraClaims": {
+							"groups": ["aigw-admins"],
 						},
 						"includeInUserInfo": true,
 					},
@@ -466,6 +489,13 @@
 				],
 			},
 		},
+		// From the catalog: ai-gateway
+		// Used by group:admins, tag:nas (tailnet-allow).
+		{
+			"src": ["group:admins", "tag:nas"],
+			"dst": ["svc:aigw"],
+			"ip":  ["tcp:443"],
+		},
 		// From the catalog: argocd-api
 		// Used by group:admins, group:sre (tailnet-allow).
 		{
@@ -618,8 +648,8 @@
 			"ip":  ["tcp:2379", "tcp:2380"],
 		},
 		// From the catalog: tsidp-oidc
-		// Consumed by argocd, argocd-labk3s, backstage, buckle-server, synology-dsm.
-		// Used by autogroup:member (tailnet-allow).
+		// Consumed by ai-gateway, argocd, argocd-labk3s, backstage, buckle-server,
+		// synology-dsm. Used by autogroup:member (tailnet-allow).
 		{
 			"src": ["autogroup:member", "tag:tsidp-client"],
 			"dst": ["tag:tsidp"],

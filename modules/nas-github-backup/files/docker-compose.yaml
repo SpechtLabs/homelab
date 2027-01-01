@@ -5,7 +5,7 @@ version: "3.9"
 # (config.yaml.j2) with the GitHub token from its secrets.
 services:
   github-backup:
-    image: ghcr.io/sierrasoftworks/github-backup:v3.4.14@sha256:b97c50411bd61dc8f4fd6a1443c7113ef37f4f9a431ecce79568d78fc6e42b85
+    image: ghcr.io/sierrasoftworks/github-backup:v3.4.15@sha256:e474bcbb70fc7f86f841f97ac6032a6b992090ca9e88c2a7544b38f2d5bc9107
     command:
       - --config
       - /config.yaml
