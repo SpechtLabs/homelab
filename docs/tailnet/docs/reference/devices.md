@@ -20,7 +20,7 @@ not listed here.
 | storagepi-ceph1..3 | 100.105.212.35, 100.107.71.68, 100.118.224.54 | buckle-agent, ceph | Ceph |
 | blade-pi1, blade-pi2 | 100.127.89.27, 100.105.166.24 | buckle-agent, ceph-client, compute-blade, k3s-node, k3s-server | compute blades; labk3s servers and etcd members, serve `svc:labk3s` |
 | blade-pi3, blade-pi4 | 100.123.23.104, 100.97.100.127 | buckle-agent, ceph-client, compute-blade, k3s-node | compute blades; labk3s agents |
-| nas-elbschloss | 100.71.201.45 | nas, tsidp-client | the Synology; serves six Services; offers itself as an exit node |
+| nas-elbschloss | 100.71.201.45 | nas, tsidp-client | the Synology; serves seven Services; offers itself as an exit node |
 | hass-elbschloss | 100.75.135.70 | hass-server, smarthome | Home Assistant at home, serves `svc:hass`; tags from the add-on's `advertise_tags` |
 | hass-schiltach | 100.89.41.43 | smarthome | Home Assistant in Schiltach |
 | tka | 100.82.255.26 | tka | TKA on specht-labs |

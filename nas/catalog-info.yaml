@@ -303,6 +303,53 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  name: lathe
+  description: >-
+    Downloads music and videos from YouTube and hands the music to sleeve
+    (compose project `media`), on the tailnet as https://lathe.sphinx-map.ts.net
+    (Tailscale Service svc:lathe).
+  annotations:
+    github.com/project-slug: SpechtLabs/lathe
+  links:
+    - url: https://lathe.sphinx-map.ts.net
+      title: lathe
+spec:
+  type: website
+  owner: group:spechtlabs
+  system: elbschloss
+  lifecycle: experimental
+  providesApis:
+    - api:lathe-web
+  dependsOn:
+    - component:sleeve
+    - resource:nas
+    - resource:tailnet
+    - component:synology-dsm
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: lathe-web
+  title: lathe web
+  description: lathe's web page and HTTP API, behind the Tailscale Service svc:lathe.
+  annotations:
+    # The same people as sleeve, where the music goes. lathe has no sign-in:
+    # this grant is the only thing that decides who can use it.
+    specht-labs.de/tailnet-dst: svc:lathe
+    specht-labs.de/tailnet-ports: tcp:443
+    specht-labs.de/tailnet-allow: group:synology-users
+spec:
+  type: http
+  owner: group:spechtlabs
+  system: elbschloss
+  lifecycle: experimental
+  definition: |
+    Base URL: https://lathe.sphinx-map.ts.net (svc:lathe, tcp:443)
+    The container listens on 127.0.0.1:8338 of the NAS only.
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
   name: obsidian-livesync
   title: Obsidian LiveSync (CouchDB)
   description: >-

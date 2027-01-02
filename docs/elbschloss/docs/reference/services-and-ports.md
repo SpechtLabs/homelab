@@ -13,13 +13,14 @@ in the Tailscale admin console.
 | `svc:stream` | `https://stream.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://localhost:8096` (Jellyfin) | `group:synology-users`, `tag:o11y-collector` (443) |
 | `svc:sleeve` | `https://sleeve.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://127.0.0.1:8337` (sleeve) | `group:synology-users` (443); sleeve signs people in through tsidp and checks the `sleeve-users` claim |
 | `svc:needle` | `https://needle.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://127.0.0.1:4534` (needle's page); `/rest`, `/api`, `/auth`, `/app` and `/share` go to `http://127.0.0.1:4533` (Navidrome) | `group:synology-users` (443); Navidrome signs people in by their Tailscale login |
+| `svc:lathe` | `https://lathe.sphinx-map.ts.net` | nas-elbschloss | tcp:443: `http://127.0.0.1:8338` (lathe) | `group:synology-users` (443); lathe has no sign-in |
 | `svc:node-exporter` | `http://node-exporter.sphinx-map.ts.net:9100` | nas-elbschloss | tcp:9100: `tcp://localhost:9100` | `tag:o11y-collector` |
 | `svc:nfs` | `nfs.sphinx-map.ts.net:/volume1/...` | nas-elbschloss | tcp:2049: `tcp://127.0.0.1:2049` (NFS v4.1) | `tag:buckle-server` |
 | `svc:nut` | `nut.sphinx-map.ts.net:3493` | isa | tcp:3493: `tcp://localhost:3493` (upsd) | `tag:buckle-agent` |
 | `svc:hass` | `https://hass.sphinx-map.ts.net`, `http://hass.sphinx-map.ts.net:8123` | hass-elbschloss (Home Assistant's Tailscale add-on, `services:` option) | tcp:443 and tcp:8123: `127.0.0.1:8123` | `group:hass-users`, `tag:o11y-collector` (443, 8123) |
 
 `group:admins` has a `*` grant and reaches all of them. Each Service has one admin-owned host
-tag as its auto-approver: `tag:nas` for the six NAS Services, `tag:nut-server` for `svc:nut`,
+tag as its auto-approver: `tag:nas` for the seven NAS Services, `tag:nut-server` for `svc:nut`,
 `tag:smarthome` for `svc:hass`.
 
 isa also hosts `svc:buckle` (tcp:443, tcp:7700) and runs the `idp` node; those belong to the
