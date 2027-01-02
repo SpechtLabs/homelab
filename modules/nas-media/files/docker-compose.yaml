@@ -26,7 +26,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.17@sha256:79e4e79252043f201e20d179def404b6ab10612b6afa947e276c07ad02fb7204
+    image: ghcr.io/spechtlabs/sleeve:v0.1.18@sha256:db95aba1bd9e1a98dcf6dc5b4f0f39734cfb74b5df91114a06ab995ab72b22d2
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
@@ -111,7 +111,7 @@ services:
   # connect: it has no sign-in, and the tailnet policy decides who gets to
   # https://lathe.sphinx-map.ts.net (svc:lathe).
   lathe:
-    image: ghcr.io/spechtlabs/lathe:v0.1.2@sha256:1c2838d527905d04ac0e77e44923d6b52c35487510524eff293f42065b3309a4
+    image: ghcr.io/spechtlabs/lathe:v0.1.4@sha256:3bc6888005c94e1b33e1f4b4fec22c62ab30a32f215d49ebf691f3395c071bf0
     container_name: lathe
     restart: unless-stopped
     user: "1027:100"
