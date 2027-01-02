@@ -22,5 +22,8 @@ audiomuse:
 # Looks up genre, tempo and mood, and offers them on the Library page.
 details: true
 
+# Apple's German catalog helps when MusicBrainz is down.
+itunes: de
+
 # Navidrome knows songs by this ID, see navidrome.toml.
 song_ids: true
