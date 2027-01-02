@@ -1,5 +1,21 @@
 {
   "Services": {
+    "svc:lathe": {
+      "TCP": {
+        "443": {
+          "HTTPS": true
+        }
+      },
+      "Web": {
+        "lathe.sphinx-map.ts.net:443": {
+          "Handlers": {
+            "/": {
+              "Proxy": "http://127.0.0.1:8338"
+            }
+          }
+        }
+      }
+    },
     "svc:nas": {
       "TCP": {
         "443": {

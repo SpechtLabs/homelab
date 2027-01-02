@@ -4,7 +4,7 @@ Buckle rolls out what runs on the NAS, like on every other host:
 
 | Module | What |
 |---|---|
-| [`nas-media`](../modules/nas-media) | Jellyfin, sleeve, Navidrome, needle, AudioMuse |
+| [`nas-media`](../modules/nas-media) | Jellyfin, sleeve, Navidrome, needle, lathe, AudioMuse |
 | [`nas-exporters`](../modules/nas-exporters) | node-exporter, snmp-exporter, cAdvisor |
 | [`nas-obsidian`](../modules/nas-obsidian) | CouchDB for Obsidian LiveSync |
 | [`nas-github-backup`](../modules/nas-github-backup) | github-backup |

@@ -35,6 +35,11 @@ As `sudo /var/packages/Tailscale/target/bin/tailscale serve get-config --all` pr
         "tcp:6690": "tcp://localhost:6690"
       }
     },
+    "svc:lathe": {
+      "endpoints": {
+        "tcp:443": "http://127.0.0.1:8338"
+      }
+    },
     "svc:nfs": {
       "endpoints": {
         "tcp:2049": "tcp://127.0.0.1:2049"
@@ -71,7 +76,7 @@ The node itself serves nothing (`tailscale serve status`: "No serve config"). ta
 this in its state file: it survives reboots and package updates, not an uninstall.
 
 The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6690;
-`svc:stream` tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
+`svc:stream` tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:lathe` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
 
 ## Shared folders that matter here
 
@@ -82,7 +87,7 @@ The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6
 | `/volume1/backup/github-backup` | GitHub repositories and stars | `github-backup`, hourly |
 | `/volume1/backup/hass` | Home Assistant's `Automatic_backup_<HA version>_<date>_01.00_<n>.tar` and `_meta.json` | Home Assistant at 01:00, DSM user `hass`, over the LAN |
 | `/volume1/docker/<project>` | compose projects | Buckle; the apps' data by the apps |
-| `/volume1/Media` | Jellyfin's library (`/data/media` in the container); `Music/` is also Navidrome's, `.sleeve/` is sleeve's inbox and attic | sleeve (`Music/`), you |
+| `/volume1/Media` | Jellyfin's library (`/data/media` in the container); `Music/` is also Navidrome's, `.sleeve/` is sleeve's inbox and attic, `YouTube/` holds what lathe keeps | sleeve (`Music/`), lathe (`YouTube/`), you |
 
 ## NFS
 
@@ -114,7 +119,7 @@ Rolled out by Buckle, one module each. The versions are in the compose files.
 
 | Project | Module | NAS directory | Containers | Ports |
 |---|---|---|---|---|
-| `media` | [nas-media](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-media) | `/volume1/docker/media` | `jellyfin` (host network), `sleeve`, `navidrome`, `needle`, `audiomuse`, `audiomuse-worker`, `audiomuse-db` | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome), 4534 (needle), 8000 (AudioMuse) |
+| `media` | [nas-media](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-media) | `/volume1/docker/media` | `jellyfin` (host network), `sleeve`, `navidrome`, `needle`, `lathe`, `audiomuse`, `audiomuse-worker`, `audiomuse-db` | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome), 4534 (needle), 8338 (lathe), 8000 (AudioMuse) |
 | `o11y` | [nas-exporters](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-exporters) | `/volume1/docker/o11y` | `NodeExporter`, `SNMPExporter`, `cAdvisor`, all host network | 9100, 9116, 8123 |
 | `obsidian` | [nas-obsidian](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (CouchDB, host network) | 5984 |
 | `backup` | [nas-github-backup](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-github-backup) | `/volume1/docker/backup` | `github-backup` (host network), hourly into `/volume1/backup/github-backup` | |
@@ -125,6 +130,11 @@ on the NAS and in its Hyper Backup; Buckle doesn't manage it. After a restore, p
 container starts, or Docker makes an empty directory in its place. If it's lost, make a new one and give the gateway its public
 half, under the issuer `needle` in k8s-deployment. While the gateway doesn't answer, needle plays
 music as usual and leaves the feature out.
+
+`lathe` downloads from YouTube. Its queue is in `/volume1/docker/media/lathe`, and what sleeve doesn't get
+stays in `/volume1/Media/YouTube`. Both folders belong to 1027:100; after a restore, check that before the
+container starts, or Docker makes them for root and lathe can't write. Losing the queue only loses the
+list of what's already downloaded.
 
 `needle` also lets people share playlists. It remembers who shares what in
 `/volume1/docker/media/needle/shares` (owner 65532, mode 0700), where it writes the file `plugin-token` on

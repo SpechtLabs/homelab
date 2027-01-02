@@ -1,5 +1,5 @@
 name: nas-serve
-description: The Tailscale Services the NAS hosts (DSM, Jellyfin, sleeve, needle, node-exporter, NFS), added or repaired handler by handler, never cleared.
+description: The Tailscale Services the NAS hosts (DSM, Jellyfin, sleeve, needle, lathe, node-exporter, NFS), added or repaired handler by handler, never cleared.
 when: 'host.groups contains "nas"'
 tags: [nas, network]
 # DSM's Tailscale package keeps the serve config in its state file. Removing

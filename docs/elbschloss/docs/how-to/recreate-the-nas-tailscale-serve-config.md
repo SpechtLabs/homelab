@@ -10,7 +10,7 @@ To do it right away: `sudo /volume1/@buckle/bin/nas-serve apply /volume1/@buckle
 steps below are for when the agent isn't there, as after an uninstall that lost the device's tags.
 
 **Before you start:** `ssh -J cedi@nyx king@nas.local`. The device must be called
-`nas-elbschloss` on the tailnet and carry `tag:nas` (to serve the six Services) and
+`nas-elbschloss` on the tailnet and carry `tag:nas` (to serve the seven Services) and
 `tag:tsidp-client` (for DSM's SSO), and `tag:buckle-agent` for Buckle. A reinstall makes a new device; rename and tag it in the
 admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)).
 
@@ -37,6 +37,7 @@ admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/de
       sudo $ts serve --service=svc:needle --https=443 --set-path=/$path http://127.0.0.1:4533/$path
     done
     sudo $ts serve --service=svc:needle --https=443 http://127.0.0.1:4534
+    sudo $ts serve --service=svc:lathe --https=443 http://127.0.0.1:8338
     sudo $ts serve --service=svc:node-exporter --tcp=9100 tcp://localhost:9100
     sudo $ts serve --service=svc:nfs --tcp=2049 tcp://127.0.0.1:2049
     ```
@@ -54,7 +55,7 @@ admin console first ([Tailnet docs](https://backstage.k8s.specht-labs.de/docs/de
     `get-config` leaves paths out, so only `status --json` shows the five of `svc:needle` that
     go to Navidrome.
 
-    Six Services, eight endpoints, as in the reference.
+    Seven Services, nine endpoints, as in the reference.
 
 The policy's `autoApprovers` approve the NAS's advertisements for `tag:nas`; there's nothing
 to approve by hand. tailscaled keeps this config across reboots and package updates.
@@ -82,6 +83,6 @@ hasn't reached the NAS for 26 h.
 
 - `svc:nas` still empty after serving: the Service definition in the admin console may list a
   port the NAS doesn't serve. The definitions are `svc:nas` tcp:443, 5001, 6690; `svc:stream`
-  tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
+  tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:lathe` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
 - `http://nas.sphinx-map.ts.net` gets nothing by design: `svc:nas` has no port 80.
 - Background: [The NAS and Tailscale](../explanation/nas-and-tailscale.md).

@@ -2,7 +2,7 @@ version: "3.9"
 
 # Everything that works on /volume1/Media: Jellyfin plays it, sleeve sorts new
 # music into /volume1/Media/Music, Navidrome streams that folder and needle plays
-# it in the browser. sleeve's keys are in .env next to this file on the NAS,
+# it in the browser. lathe downloads more of it. sleeve's keys are in .env next to this file on the NAS,
 # which Buckle writes from its secrets (env.j2).
 #
 # Nginx Proxy Manager (80/81/443) used to be here too; it was
@@ -105,6 +105,30 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     networks: [default, sharing]
+
+  # lathe downloads music and videos from YouTube. Songs go to sleeve's watched
+  # folder, the rest stays in /volume1/Media/YouTube. Only the NAS itself can
+  # connect: it has no sign-in, and the tailnet policy decides who gets to
+  # https://lathe.sphinx-map.ts.net (svc:lathe).
+  lathe:
+    image: ghcr.io/spechtlabs/lathe:v0.1.0@sha256:19346043dc5e61a8348feec4f60dcc58ad7fe1be7c2088e409c9672916f1c8da
+    container_name: lathe
+    restart: unless-stopped
+    user: "1027:100"
+    ports:
+      - "127.0.0.1:8338:8338"
+    volumes:
+      - /volume1/docker/media/lathe:/data
+      - /volume1/Media/YouTube:/archive
+      - /volume1/Media/.sleeve/drop:/sleeve
+    environment:
+      TZ: Europe/Berlin
+      LATHE_SLEEVE: /sleeve
+      LATHE_SLEEVE_URL: https://sleeve.sphinx-map.ts.net
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
   # AudioMuse-AI listens to every song and finds others that sound like it.
   # Navidrome's plugin asks it at http://audiomuse:8000. Its own page is only for

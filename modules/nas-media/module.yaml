@@ -1,5 +1,5 @@
 name: nas-media
-description: The NAS's compose project `media`, Jellyfin, sleeve, Navidrome, needle and AudioMuse.
+description: The NAS's compose project `media`, Jellyfin, sleeve, Navidrome, needle, lathe and AudioMuse.
 when: 'host.groups contains "nas"'
 needs: [nas-compose]
 tags: [nas, containers]
@@ -25,6 +25,8 @@ health:
     http: { url: 'http://127.0.0.1:4533/ping', expect: { status: 200 } }
   - name: needle
     http: { url: 'http://127.0.0.1:4534/', expect: { status: 200 } }
+  - name: lathe
+    http: { url: 'http://127.0.0.1:8338/healthz', expect: { status: 200 } }
   # AudioMuse only suggests songs; playback doesn't need it.
   - name: audiomuse
     tcp: { address: '127.0.0.1:8000' }
