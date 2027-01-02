@@ -31,6 +31,11 @@ As `sudo /var/packages/Tailscale/target/bin/tailscale serve get-config --all` pr
         "tcp:6690": "tcp://localhost:6690"
       }
     },
+    "svc:lathe": {
+      "endpoints": {
+        "tcp:443": "http://127.0.0.1:8338"
+      }
+    },
     "svc:nfs": {
       "endpoints": {
         "tcp:2049": "tcp://127.0.0.1:2049"
@@ -67,7 +72,7 @@ The node itself serves nothing (`tailscale serve status`: "No serve config"). ta
 this in its state file: it survives reboots and package updates, not an uninstall.
 
 The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6690;
-`svc:stream` tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
+`svc:stream` tcp:443; `svc:sleeve` tcp:443; `svc:needle` tcp:443; `svc:lathe` tcp:443; `svc:node-exporter` tcp:9100; `svc:nfs` tcp:2049.
 
 ## Shared folders that matter here
 
@@ -78,7 +83,7 @@ The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6
 | `/volume1/backup/github-backup` | GitHub repositories and stars | `github-backup`, hourly |
 | `/volume1/backup/hass` | Home Assistant's `Automatic_backup_<HA version>_<date>_01.00_<n>.tar` and `_meta.json` | Home Assistant at 01:00, DSM user `hass`, over the LAN |
 | `/volume1/docker/<project>` | compose projects | you, by hand |
-| `/volume1/Media` | Jellyfin's library (`/data/media` in the container); `Music/` is also Navidrome's, `.sleeve/` is sleeve's inbox and attic | sleeve (`Music/`), you |
+| `/volume1/Media` | Jellyfin's library (`/data/media` in the container); `Music/` is also Navidrome's, `.sleeve/` is sleeve's inbox and attic, `YouTube/` holds what lathe keeps | sleeve (`Music/`), lathe (`YouTube/`), you |
 
 ## NFS
 

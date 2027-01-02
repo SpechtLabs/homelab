@@ -45,6 +45,7 @@ The annotations Backstage's tailnet plugin reads
 | `jellyfin-web` | `svc:stream` | tcp:443 | group:synology-users | same |
 | `sleeve-web` | `svc:sleeve` | tcp:443 | group:synology-users | same |
 | `navidrome-web` | `svc:needle` | tcp:443 | group:synology-users | same |
+| `lathe-web` | `svc:lathe` | tcp:443 | group:synology-users | same |
 | `nas-nfs` | `svc:nfs` | tcp:2049 | | same |
 | `nas-node-exporter` | `svc:node-exporter` | tcp:9100 | | same |
 | `home-assistant-api` | `svc:hass` | tcp:443, tcp:8123 | group:hass-users | homelab `catalog/home-assistant.yaml` |
