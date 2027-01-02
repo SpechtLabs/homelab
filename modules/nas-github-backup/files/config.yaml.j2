@@ -1,0 +1,53 @@
+{{ buckle_managed }}
+# https://github.com/SierraSoftworks/github-backup has the options. The token is
+# the Buckle secret GITHUB_BACKUP_TOKEN, a PAT of cedi's.
+#
+# "!repo.empty": a repository cloned before its first commit leaves a copy that
+# never updates again. GitHub also calls a repository of under 1 KB empty, so
+# cedi's two of those are named.
+{% set credentials = "!UsernamePassword { username: cedi, password: " ~ secrets.GITHUB_BACKUP_TOKEN ~ " }" %}
+schedule: "0 * * * *"
+
+backups:
+  # "user" is whoever owns the token, private repositories included; users/cedi
+  # only lists the public ones.
+  - kind: github/repo
+    from: user
+    to: /backups/
+    filter: '!repo.fork && (!repo.empty || repo.name in ["OneTimePad", "XMasTree"])'
+    credentials: {{ credentials }}
+    properties:
+      query: affiliation=owner
+{% for org in ["SierraSoftworks", "SpechtLabs"] %}
+
+  - kind: github/repo
+    from: orgs/{{ org }}
+    to: /backups/
+    filter: '!repo.fork && !repo.empty'
+    credentials: {{ credentials }}
+{% endfor %}
+{% for org in ["bio-routing", "compute-blade-community", "fam-kienzler"] %}
+
+  - kind: github/repo
+    from: orgs/{{ org }}
+    to: /backups/
+    filter: '!repo.empty'
+    credentials: {{ credentials }}
+{% endfor %}
+
+  - kind: github/repo
+    from: repos/connorjaydunn/blog
+    to: /backups/
+    credentials: {{ credentials }}
+
+  # Everything cedi starred. When a copy can't be updated any more it is cloned
+  # again: each failed fetch keeps what it downloaded, and microsoft/vscode grew
+  # to 480 GB that way. Only here, because a new clone loses the branches that
+  # were deleted on GitHub.
+  - kind: github/repo
+    from: starred
+    to: /backups/stars
+    filter: '!repo.empty'
+    credentials: {{ credentials }}
+    properties:
+      recovery: destructive

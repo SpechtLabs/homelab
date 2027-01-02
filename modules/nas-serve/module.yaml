@@ -1,0 +1,27 @@
+name: nas-serve
+description: The Tailscale Services the NAS hosts (DSM, Jellyfin, sleeve, needle, lathe, node-exporter, NFS), added or repaired handler by handler, never cleared.
+when: 'host.groups contains "nas"'
+tags: [nas, network]
+# DSM's Tailscale package keeps the serve config in its state file. Removing
+# this module must not take the Services offline.
+removal: { policy: leave }
+tasks:
+  - file.copy: { src: nas-serve, dest: /volume1/@buckle/bin/nas-serve, mode: "0755" }
+  # `tailscale serve status --json` of the NAS, sorted with jq -S.
+  - file.copy: { src: serve.json, dest: /volume1/@buckle/serve.json, mode: "0644" }
+  - command.run:
+      run: [/volume1/@buckle/bin/nas-serve, apply, /volume1/@buckle/serve.json]
+      unless: /volume1/@buckle/bin/nas-serve check /volume1/@buckle/serve.json
+      timeout: 2m
+    id: nas-serve-apply
+  - command.run:
+      run: [tailscale, set, --advertise-exit-node]
+      unless: "tailscale debug prefs | grep -q '0.0.0.0/0'"
+    id: nas-exit-node
+health:
+  - name: services
+    command: { run: [/volume1/@buckle/bin/nas-serve, check, /volume1/@buckle/serve.json], expect: { exit: 0 } }
+  # Something served by hand: worth knowing, no reason to stop a rollout.
+  - name: nothing-extra
+    command: { run: [/volume1/@buckle/bin/nas-serve, extras, /volume1/@buckle/serve.json], expect: { exit: 0 } }
+    required: false

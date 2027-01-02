@@ -1,0 +1,10 @@
+# Managed by Buckle (modules/nas-agent). DSM has no systemd-run, so the delayed
+# restart that modules/buckle asks for is this timer: `systemctl restart
+# buckle-agent-restart.timer` restarts the agent 90 s later, outside its own
+# cgroup and after the current run has reported.
+[Unit]
+Description=Restart the Buckle agent in 90 seconds
+
+[Timer]
+OnActiveSec=90
+AccuracySec=1

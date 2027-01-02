@@ -1,0 +1,21 @@
+name: nas-exporters
+description: The NAS's compose project `o11y`, node-exporter, snmp-exporter and cAdvisor.
+when: 'host.groups contains "nas"'
+needs: [nas-compose]
+tags: [nas, containers, o11y]
+removal: { policy: leave }
+tasks:
+  - file.copy: { src: snmp.yaml, dest: /volume1/docker/o11y/snmp-exporter/snmp.yaml, mode: "0644" }
+  - file.copy: { src: docker-compose.yaml, dest: /volume1/docker/o11y/docker-compose.yaml, mode: "0644" }
+  - command.run:
+      run: [/volume1/@buckle/bin/nas-compose, up, /volume1/docker/o11y, 'snmp-exporter/snmp.yaml:snmp-exporter']
+      unless: /volume1/@buckle/bin/nas-compose check /volume1/docker/o11y snmp-exporter/snmp.yaml:snmp-exporter
+      timeout: 10m
+    id: nas-exporters-up
+health:
+  - name: node-exporter
+    http: { url: 'http://127.0.0.1:9100/', expect: { status: 200 } }
+  - name: snmp-exporter
+    http: { url: 'http://127.0.0.1:9116/', expect: { status: 200 } }
+  - name: cadvisor
+    http: { url: 'http://127.0.0.1:8123/healthz', expect: { status: 200 } }

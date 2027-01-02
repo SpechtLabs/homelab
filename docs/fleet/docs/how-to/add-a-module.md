@@ -58,7 +58,7 @@ module reference: <https://buckle.sierrasoftworks.com>.
     `buckle plan` changes nothing. It resolves secrets itself from `/etc/buckle/secrets`, which
     exists only on isa, so a module that uses secrets can't be planned on another host this way.
 
-6. PR, merge. `core` goes first (isa, the NUC, timepi, jumphost), then `fleet`; there's no canary
+6. PR, merge. `core` goes first (isa, the NUC, timepi, jumphost), then `fleet`, then `nas`; there's no canary
    phase since 2026-11-29. Watch the first host that runs the module closely.
 
 !!! warning "Unverified"

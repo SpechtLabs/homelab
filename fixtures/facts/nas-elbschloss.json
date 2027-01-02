@@ -1,0 +1,48 @@
+{
+  "os": {
+    "codename": null,
+    "family": "unknown",
+    "id": null,
+    "kernel": "4.4.302+",
+    "pretty_name": null,
+    "version": null
+  },
+  "hardware": {
+    "arch": "x86_64",
+    "cpus": 4,
+    "mem": {
+      "total_mb": 32072
+    },
+    "model": "synology_r1000_923+",
+    "raspberry_pi": null,
+    "swap": {
+      "total_mb": 21291
+    },
+    "vendor": null
+  },
+  "net": {
+    "hostname": "nas",
+    "fqdn": "nas"
+  },
+  "tailscale": {
+    "hostname": "nas-elbschloss.sphinx-map.ts.net",
+    "tags": [
+      "tag:nas",
+      "tag:tsidp-client",
+      "tag:buckle-agent"
+    ],
+    "ips": [
+      "100.71.201.45",
+      "fd7a:115c:a1e0::c447:c92d"
+    ],
+    "online": true,
+    "backend_state": "Running",
+    "tailnet": "cedi.github"
+  },
+  "script": {},
+  "cloud": null,
+  "docker": {
+    "running": true,
+    "version": "24.0.2"
+  }
+}

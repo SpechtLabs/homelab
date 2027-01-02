@@ -1,0 +1,21 @@
+name: nas-agent
+description: Buckle's own files on the Synology, kept on /volume1 because DSM updates own the system partition.
+when: 'host.groups contains "nas"'
+tags: [buckle, nas]
+# The agent stops reaching the server if these go, so removing the module
+# leaves them; docs/elbschloss "Enrol the NAS" has the way out.
+removal: { policy: leave }
+tasks:
+  - file.directory: { path: /volume1/@buckle, mode: "0700", owner: root, group: root }
+  - file.copy: { src: buckle-agent.service, dest: /volume1/@buckle/systemd/buckle-agent.service, mode: "0644" }
+  - file.copy: { src: buckle-agent-restart.service, dest: /volume1/@buckle/systemd/buckle-agent-restart.service, mode: "0644" }
+  - file.copy: { src: buckle-agent-restart.timer, dest: /volume1/@buckle/systemd/buckle-agent-restart.timer, mode: "0644" }
+  - file.copy: { src: install-units, dest: /volume1/@buckle/bin/install-units, mode: "0755" }
+  # A changed agent unit takes effect at the agent's next restart.
+  - command.run:
+      run: [/volume1/@buckle/bin/install-units]
+      unless: /volume1/@buckle/bin/install-units check
+    id: nas-agent-units
+health:
+  - name: units
+    command: { run: [/volume1/@buckle/bin/install-units, check], expect: { exit: 0 } }

@@ -1,7 +1,8 @@
 # Synology NAS
 
-Sources: [nas/](https://github.com/SpechtLabs/homelab/tree/main/nas) and
-[nas/catalog-info.yaml](https://github.com/SpechtLabs/homelab/blob/main/nas/catalog-info.yaml);
+Sources: the `nas-*` modules in
+[modules/](https://github.com/SpechtLabs/homelab/tree/main/modules) (but `nas-backup`, which runs on
+other hosts) and [nas/catalog-info.yaml](https://github.com/SpechtLabs/homelab/blob/main/nas/catalog-info.yaml);
 everything else is DSM's own configuration and isn't in git. Live values read on 2026-11-26.
 
 ## Device
@@ -11,12 +12,15 @@ everything else is DSM's own configuration and isn't in git. Live values read on
 | Model | Synology DS923+ |
 | DSM | 7.4.1 (build 90080) |
 | LAN | 192.168.0.64 (`bond0`), `nas.local` |
-| Tailnet | `nas-elbschloss`, 100.71.201.45, tags `tag:nas`, `tag:tsidp-client` |
+| Tailnet | `nas-elbschloss`, 100.71.201.45, tags `tag:nas`, `tag:tsidp-client`, `tag:buckle-agent` |
+| Buckle | host `nas-elbschloss`, group `nas`, phase `nas`; everything in `/volume1/@buckle` |
 | Tailscale | DSM package, 1.98.4. Binary `/var/packages/Tailscale/target/bin/tailscale`, LocalAPI socket `/var/packages/Tailscale/var/tailscaled.sock` |
 | SSH | `ssh -J cedi@nyx king@nas.local`; `sudo` works for `king` |
 | Docker | `/usr/local/bin/docker` (not on `sudo`'s PATH), Compose v2.20.1 |
 
 ## Serve config
+
+Buckle keeps it (`modules/nas-serve`, from `serve.json`).
 
 As `sudo /var/packages/Tailscale/target/bin/tailscale serve get-config --all` prints it:
 
@@ -82,7 +86,7 @@ The Service definitions in the admin console: `svc:nas` tcp:443, tcp:5001, tcp:6
 | `/volume1/homelab/<name>` | the nightly NAS backups, 14 days each: `buckle` (`buckle-nightly-<date>.db`), `buckle-secrets` and `tsidp` (`.tar.gz`) from isa, `k3s` from clusterpi-leader | `modules/nas-backup` at 02:00 Europe/Berlin, through `svc:nfs` ([vars/backups.yaml](https://github.com/SpechtLabs/homelab/blob/main/vars/backups.yaml)) |
 | `/volume1/backup/github-backup` | GitHub repositories and stars | `github-backup`, hourly |
 | `/volume1/backup/hass` | Home Assistant's `Automatic_backup_<HA version>_<date>_01.00_<n>.tar` and `_meta.json` | Home Assistant at 01:00, DSM user `hass`, over the LAN |
-| `/volume1/docker/<project>` | compose projects | you, by hand |
+| `/volume1/docker/<project>` | compose projects | Buckle; the apps' data by the apps |
 | `/volume1/Media` | Jellyfin's library (`/data/media` in the container); `Music/` is also Navidrome's, `.sleeve/` is sleeve's inbox and attic, `YouTube/` holds what lathe keeps | sleeve (`Music/`), lathe (`YouTube/`), you |
 
 ## NFS
@@ -111,35 +115,69 @@ Clients:
 
 ## Compose projects
 
-Deployed through DSM's Container Manager, one Project per directory. Containers seen with
-`docker ps` on 2026-11-26:
+Rolled out by Buckle, one module each. The versions are in the compose files.
 
-| Project | Repo | NAS directory | Containers running | Ports |
+| Project | Module | NAS directory | Containers | Ports |
 |---|---|---|---|---|
-| `media` | [nas/media](https://github.com/SpechtLabs/homelab/tree/main/nas/media) | `/volume1/docker/media` | `jellyfin` (`jellyfin/jellyfin:10.10.7`, host network), `sleeve` and `navidrome` (pinned, networks of their own; since 2026-12) | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome) |
-| `o11y` | [nas/o11y](https://github.com/SpechtLabs/homelab/tree/main/nas/o11y) | `/volume1/docker/o11y` | `NodeExporter` (`prom/node-exporter:latest`), `SNMPExporter` (`prom/snmp-exporter:latest`), `cAdvisor` (`gcr.io/cadvisor/cadvisor:latest`), all host network | 9100, 9116, 8123 |
-| `obsidian` | [nas/obsidian](https://github.com/SpechtLabs/homelab/tree/main/nas/obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (`couchdb:3.3.3`, host network) | 5984 |
-| `backup` | [nas/backup](https://github.com/SpechtLabs/homelab/tree/main/nas/backup) | `/volume1/docker/backup` | `github-backup` (`ghcr.io/sierrasoftworks/github-backup:v3.3.5`, host network), hourly into `/volume1/backup/github-backup` | |
+| `media` | [nas-media](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-media) | `/volume1/docker/media` | `jellyfin` (host network), `sleeve`, `navidrome`, `needle`, `lathe`, `audiomuse`, `audiomuse-worker`, `audiomuse-db` | 8096; 1900, 7359 discovery; on 127.0.0.1 only: 8337 (sleeve), 4533 (Navidrome), 4534 (needle), 8338 (lathe), 8000 (AudioMuse) |
+| `o11y` | [nas-exporters](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-exporters) | `/volume1/docker/o11y` | `NodeExporter`, `SNMPExporter`, `cAdvisor`, all host network | 9100, 9116, 8123 |
+| `obsidian` | [nas-obsidian](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-obsidian) | `/volume1/docker/obsidian` | `obsidian-livesync` (CouchDB, host network) | 5984 |
+| `backup` | [nas-github-backup](https://github.com/SpechtLabs/homelab/tree/main/modules/nas-github-backup) | `/volume1/docker/backup` | `github-backup` (host network), hourly into `/volume1/backup/github-backup` | |
 
-Nginx Proxy Manager (80, 81, 443) used to be part of `media`. It's gone from the NAS and, since
-2026-11, from the repo; its old data is still in `/volume1/docker/media/nginx-proxy/`. The repo's
-`o11y` has a commented-out `alloy` service that the NAS's copy doesn't; it does nothing.
+`needle` writes playlists from a description through the AI Gateway. It signs in with its own Ed25519
+key, `/volume1/docker/media/needle/gateway-key.pem` (owner 65532, mode 0400). That key is
+on the NAS and in its Hyper Backup; Buckle doesn't manage it. After a restore, put it back before the
+container starts, or Docker makes an empty directory in its place. If it's lost, make a new one and give the gateway its public
+half, under the issuer `needle` in k8s-deployment. While the gateway doesn't answer, needle plays
+music as usual and leaves the feature out.
 
-### Secrets that stay on the NAS
+`lathe` downloads from YouTube. Its queue is in `/volume1/docker/media/lathe`, and what sleeve doesn't get
+stays in `/volume1/Media/YouTube`. Both folders belong to 1027:100; after a restore, check that before the
+container starts, or Docker makes them for root and lathe can't write. Losing the queue only loses the
+list of what's already downloaded.
 
-Not in git (`.gitignore`), only next to the compose file on the NAS. The `*.example` files in the
-repo show their shape.
+`needle` also lets people share playlists. It remembers who shares what in
+`/volume1/docker/media/needle/shares` (owner 65532, mode 0700), where it writes the file `plugin-token` on
+its first start. Navidrome's plugin `/volume1/docker/media/navidrome/plugins/needle.ndp`, from the
+[release](https://github.com/SpechtLabs/needle-web-player/releases) needle runs, reads and changes the shared
+playlists. An admin sets it up by hand in Navidrome: the address `http://needle:8080`, the token, and the people it may
+act for. Buckle manages neither the folder nor the plugin. Put both back after a restore. A new plugin file stays off
+until an admin switches it on again.
 
-| File on the NAS | Holds | Example in the repo |
-|---|---|---|
-| `/volume1/docker/media/.env` | sleeve's AcoustID and Jellyfin API keys, and its tsidp client ID and secret | [nas/media/.env.example](https://github.com/SpechtLabs/homelab/blob/main/nas/media/.env.example) |
-| `/volume1/docker/obsidian/.env` | `COUCHDB_PASSWORD`, the `obsidian_admin` password CouchDB creates on first start | [nas/obsidian/.env.example](https://github.com/SpechtLabs/homelab/blob/main/nas/obsidian/.env.example) |
-| `/volume1/docker/obsidian/data/etc/local.d/docker.ini` | CouchDB's accounts (`obsidian_admin`, `obsidian_user`) and cookie secret, written by CouchDB | none: CouchDB's data |
-| `/volume1/docker/backup/github-backup/config.yaml` | github-backup's entries, each with a GitHub username and token (`!UsernamePassword`) | [nas/backup/github-backup/config.example.yaml](https://github.com/SpechtLabs/homelab/blob/main/nas/backup/github-backup/config.example.yaml) |
+`github-backup` copies, with every branch and tag but no pull requests, issues or releases:
+
+- cedi's own repositories, private ones included, and those of SierraSoftworks and SpechtLabs, all
+  without forks
+- everything in bio-routing, compute-blade-community and fam-kienzler, and `connorjaydunn/blog`
+- everything cedi starred, in `stars/`
+
+To restore one, clone it from `/volume1/backup/github-backup/<owner>/<repo>` and use its
+`refs/remotes/origin/*`: only those are updated. The copy's own `main` stays where it was when it was
+first cloned.
+
+Nginx Proxy Manager (80, 81, 443) used to be part of `media`; its old data is still in
+`/volume1/docker/media/nginx-proxy/`.
+
+Renovate merges image updates, except: Postgres majors (off, they can't read the old data) and
+Jellyfin and CouchDB minors and majors (they convert their data, so they wait for a tick on the
+Dependency Dashboard).
+
+### Secrets
+
+Buckle secrets, sent only to a node with `tag:nas`:
+
+| File on the NAS | Holds |
+|---|---|
+| `/volume1/docker/media/.env` | sleeve's AcoustID and Jellyfin keys, its AudioMuse token and its tsidp client, AudioMuse's database password |
+| `/volume1/docker/backup/github-backup/config.yaml` | the GitHub token (`GITHUB_BACKUP_TOKEN`) in every entry |
+
+CouchDB's accounts and cookie secret are
+in `/volume1/docker/obsidian/data/etc/local.d/docker.ini`, which CouchDB writes and Buckle leaves
+alone.
 
 node-exporter runs with `--collector.disable-defaults` plus `stat`, `time`, `cpu`, `loadavg`,
 `hwmon`, `meminfo` and `diskstats`. snmp-exporter reads
-`/volume1/docker/o11y/snmp-exporter/snmp.yaml` (identical to the repo's), which comes from
+`/volume1/docker/o11y/snmp-exporter/snmp.yaml`, which comes from
 [wozniakpawel/synology-grafana-prometheus-overly-comprehensive-dashboard](https://github.com/wozniakpawel/synology-grafana-prometheus-overly-comprehensive-dashboard).
 
 ## DSM settings outside the repo

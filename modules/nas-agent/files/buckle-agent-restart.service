@@ -1,0 +1,7 @@
+# Managed by Buckle (modules/nas-agent). Started by its timer only.
+[Unit]
+Description=Restart the Buckle agent into the binary or config on disk
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart buckle-agent.service

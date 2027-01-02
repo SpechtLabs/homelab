@@ -1,17 +1,17 @@
 # Modules
 
-The 28 modules in [`modules/`](https://github.com/SpechtLabs/homelab/tree/main/modules), checked
+The 35 modules in [`modules/`](https://github.com/SpechtLabs/homelab/tree/main/modules), checked
 against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (groups are in
 [Groups](groups.md)); hosts are what that selects today. Health checks per module are in
 [Health checks](health-checks.md).
 
 | Module | Selected by | Hosts | Does |
 |---|---|---|---|
-| `base` | `debian` | all | Hostname = host id, locale, `git curl sudo locales cloud-guest-utils`, masks PackageKit, repairs a half-configured dpkg first, grows an ext4 root partition over free space behind it (`grow-root`; not on hosts with `ceph-disk`) |
-| `dotfiles` | `debian` | all | cedi/dotfiles at `dotfiles_ref` for the login account (`admin_user`), fish as its login shell |
-| `tailscale` | `debian` | all | Keeps tailscaled installed and current, `--ssh`, an exit node where `tailscale_exit_node` is set; never touches tags |
-| `alloy` | `debian` | all | Grafana Alloy: own exporters and logs to Loki/Mimir/Tempo (homelab, or spechtlabs on meet), local scrapes from `o11y_local_scrapes` plus `o11y_role_scrapes` (etcd on the k3s servers); OTLP receiver and remote scrapes on the collector |
-| `ptp-facts` | `debian` | all | Script fact `host.facts.script.ptp`: is timepi on this host's LAN, does that NIC timestamp PTP in hardware |
+| `base` | `debian` | all but the NAS | Hostname = host id, locale, `git curl sudo locales cloud-guest-utils`, masks PackageKit, repairs a half-configured dpkg first, grows an ext4 root partition over free space behind it (`grow-root`; not on hosts with `ceph-disk`) |
+| `dotfiles` | `debian` | all but the NAS | cedi/dotfiles at `dotfiles_ref` for the login account (`admin_user`), fish as its login shell |
+| `tailscale` | `debian` | all but the NAS | Keeps tailscaled installed and current, `--ssh`, an exit node where `tailscale_exit_node` is set; never touches tags |
+| `alloy` | `debian` | all but the NAS | Grafana Alloy: own exporters and logs to Loki/Mimir/Tempo (homelab, or spechtlabs on meet), local scrapes from `o11y_local_scrapes` plus `o11y_role_scrapes` (etcd on the k3s servers); OTLP receiver and remote scrapes on the collector |
+| `ptp-facts` | `debian` | all but the NAS | Script fact `host.facts.script.ptp`: is timepi on this host's LAN, does that NIC timestamp PTP in hardware |
 | `buckle` | (no `when`) | all | Buckle at `buckle_version`; owns the `server:` line of `agent.yaml`; restarts the agent (and the server on isa) 90 s after the run |
 | `pi-facts` | `pi` | Pis | Script fact `host.facts.script.rpi`: HAT EEPROM, NVMe, GPIO PPS input |
 | `pi-firmware` | `pi` | Pis | `config.txt` `[all]` (PoE+ HAT fan, Pi 5 cooling/PCIe, GPS/PPS), cgroups in `cmdline.txt`, WiFi off, hardware watchdog; reboots on change |
@@ -27,6 +27,10 @@ against each `module.yaml` on 2026-11-29. "Selected by" is the module's `when` (
 | `tsidp` | `tsidp` | isa | The tailnet's OIDC provider (`idp.sphinx-map.ts.net`) |
 | `buckle-server` | `buckle-server` | isa | Keeps `/etc/buckle/secrets` root-only (0700); the rest of the server's config is installed by hand |
 | `nas-backup` | `buckle-server`, `tsidp` or `k3s-init` | isa, clusterpi-leader | Nightly backups from `vars/backups.yaml` to the NAS (NFS v4.1 via `svc:nfs`), kept locally too, with a metric per backup |
+| `nas-agent` | `nas` | nas-elbschloss | The Buckle agent's units on DSM, kept in `/volume1/@buckle` |
+| `nas-serve` | `nas` | nas-elbschloss | The Tailscale Services the NAS hosts, added or repaired from `serve.json`, never cleared; its exit node |
+| `nas-compose` | `nas` | nas-elbschloss | The script the compose projects are rolled out with |
+| `nas-media`, `nas-exporters`, `nas-obsidian`, `nas-github-backup` | `nas` | nas-elbschloss | One compose project each: `media`, `o11y`, `obsidian`, `backup` |
 | `k3s-server` | `k3s-server` | clusterpi-leader, blade-pi1, blade-pi2 | k3s control plane: three servers with embedded etcd, each a host of `svc:labk3s` while its API is ready (`k3s-svc`); `cluster-init` only in `k3s-init`, the others join through `svc:labk3s` |
 | `k3s-agent` | `k3s-agent` | clusterpi-worker1..4, blade-pi3, blade-pi4 | k3s workers, joined through `svc:labk3s` |
 | `argocd-seed` | `k3s-init` | clusterpi-leader | Installs Argo CD from k8s-deployment, only on a cluster that has none; once per cluster |

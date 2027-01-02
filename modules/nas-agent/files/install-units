@@ -1,0 +1,30 @@
+#!/bin/sh
+# Managed by Buckle (modules/nas-agent). Puts the units kept in
+# /volume1/@buckle/systemd into /etc/systemd/system, which is on DSM's system
+# partition and may be reset by a DSM update. Buckle runs it when they differ,
+# DSM's boot-up task runs it at every boot (docs: Enrol the NAS). Never
+# restarts a running agent: it may be what is running this.
+#
+#   install-units check   exit 1 unless the units are in place and enabled
+#   install-units         put them in place, enable and start the agent
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+src=/volume1/@buckle/systemd
+dest=/etc/systemd/system
+
+current() {
+    for u in "$src"/*; do cmp -s "$u" "$dest/${u##*/}" || return 1; done
+    systemctl is-enabled buckle-agent.service >/dev/null 2>&1
+}
+
+if [ "${1:-}" = check ]; then current; exit; fi
+if ! current; then
+    for u in "$src"/*; do
+        cp "$u" "$dest/.${u##*/}.new"
+        chmod 0644 "$dest/.${u##*/}.new"
+        mv "$dest/.${u##*/}.new" "$dest/${u##*/}"
+    done
+    systemctl daemon-reload
+    systemctl enable buckle-agent.service
+fi
+systemctl start buckle-agent.service

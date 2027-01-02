@@ -1,0 +1,29 @@
+# sleeve's settings: https://sleeve.specht-labs.de/reference/settings/
+# Its secrets come from .env (env.j2).
+origins: [https://sleeve.sphinx-map.ts.net]
+
+# Audiobooks and radio plays go here, not into the music.
+books: /media/Books
+
+# sleeve signs people in through tsidp, which puts the group into the token
+# (tailscale/policy.hujson).
+oidc:
+  issuer: https://idp.sphinx-map.ts.net
+  groups: [sleeve-users]
+
+jellyfin:
+  url: http://host.docker.internal:8096
+  path: /data/media/Music
+
+# sleeve asks AudioMuse to listen to new music.
+audiomuse:
+  url: http://audiomuse:8000
+
+# Looks up genre, tempo and mood, and offers them on the Library page.
+details: true
+
+# Apple's German catalog helps when MusicBrainz is down.
+itunes: de
+
+# Navidrome knows songs by this ID, see navidrome.toml.
+song_ids: true

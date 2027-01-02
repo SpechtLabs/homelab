@@ -1,0 +1,17 @@
+name: nas-obsidian
+description: The NAS's compose project `obsidian`, CouchDB for Obsidian LiveSync.
+when: 'host.groups contains "nas"'
+needs: [nas-compose]
+tags: [nas, containers]
+removal: { policy: leave }
+tasks:
+  - file.copy: { src: docker-compose.yaml, dest: /volume1/docker/obsidian/docker-compose.yaml, mode: "0644" }
+  - command.run:
+      run: [/volume1/@buckle/bin/nas-compose, up, /volume1/docker/obsidian]
+      unless: /volume1/@buckle/bin/nas-compose check /volume1/docker/obsidian
+      timeout: 10m
+    id: nas-obsidian-up
+health:
+  # 401 without a login is CouchDB answering.
+  - name: couchdb
+    http: { url: 'http://127.0.0.1:5984/_up', expect: { status: 401 } }

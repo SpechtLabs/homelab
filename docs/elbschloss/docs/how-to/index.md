@@ -19,7 +19,8 @@ Task recipes. Each one says what you need first, the commands, and how to tell i
 **Changes**
 
 - [Give a new client NFS access](give-a-new-client-nfs-access.md): grant, export rule, mount.
-- [Deploy a NAS compose project](deploy-a-nas-compose-project.md): copy from `nas/` and rebuild in Container Manager.
+- [Change a NAS compose project](deploy-a-nas-compose-project.md): edit the module, merge, and what to know before changing something on the NAS.
+- [Enrol the NAS in Buckle](enrol-the-nas.md): secrets, tag, agent, boot-up task.
 - [Change the UniFi config](change-the-unifi-config.md): fixed DHCP leases and local DNS records, through the repo.
 - [Reach Home Assistant](reach-home-assistant.md): web UI, API, LAN and tailnet.
 - [Replace or rebuild isa](replace-or-rebuild-isa.md): move its four roles to a new box.

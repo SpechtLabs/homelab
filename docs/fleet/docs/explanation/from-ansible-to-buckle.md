@@ -27,8 +27,9 @@ this page keeps what still explains today's setup.
   hard-coded IP, and Buckle templates can't read other hosts' data. Each host now runs Alloy,
   scrapes itself and ships directly; Alloy's embedded node_exporter replaced the standalone one,
   keeping `job="node_exporter"` and `instance="<host>:9100"` so dashboards didn't notice.
-- **The NAS stays out.** DSM isn't Debian and Buckle has no container lifecycle; its compose files
-  live in `nas/` and deploy through DSM.
+- **The NAS stays out**, at first. DSM isn't Debian and Buckle has no container lifecycle. That
+  lasted until the end of 2026: the hand-deployed projects kept drifting, so the `nas-*` modules
+  roll them out now.
 - **k3s reset isn't ported.** A `command.run` with `remove:` runs whenever its rendered command
   changes, so a refactor could wipe the cluster. Resetting k3s is a manual job.
 - **Lists can't be templated.** Buckle coerces rendered strings to scalars, so `pi-firmware` uses

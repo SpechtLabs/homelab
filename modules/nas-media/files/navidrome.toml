@@ -1,0 +1,33 @@
+# Navidrome's settings: https://www.navidrome.org/docs/usage/configuration/options/
+# A variable (ND_...) in docker-compose.yaml would beat a line in here.
+BaseURL = "https://needle.sphinx-map.ts.net"
+
+# Tailscale signs people in. The first one to open the page becomes the
+# administrator, everybody after that a normal user.
+ExtAuth.UserHeader = "Tailscale-User-Login"
+ExtAuth.TrustedSources = "172.28.45.1/32"
+
+# New music shows up by itself; this catches whatever was missed.
+Scanner.Schedule = "0 5 * * *"
+
+TranscodingCacheSize = "10GB"
+ImageCacheSize = "1GB"
+
+Backup.Path = "/data/backup"
+Backup.Schedule = "30 4 * * *"
+Backup.Count = 7
+
+EnableInsightsCollector = false
+
+# AudioMuse answers which songs sound alike; its plugin is
+# navidrome/plugins/audiomuseai.ndp. It has to come first.
+Plugins.Enabled = true
+Agents = "audiomuseai,deezer,listenbrainz"
+
+# Lets Navidrome recognize a song by the ID that sleeve writes, so playlists,
+# stars and play counts survive new names. https://sleeve.specht-labs.de/guides/navidrome/
+# has the steps. The rest of PID.Track is Navidrome's own default.
+PID.Track = "sleeve_id|musicbrainz_trackid|albumid,discnumber,tracknumber,title"
+
+[Tags.sleeve_id]
+Aliases = ["sleeve_id", "txxx:sleeve_id", "----:com.apple.itunes:sleeve_id"]

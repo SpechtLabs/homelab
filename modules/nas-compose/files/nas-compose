@@ -1,0 +1,51 @@
+#!/bin/sh
+# Managed by Buckle (modules/nas-compose). Brings one compose project on the
+# NAS to what its files say, for the nas-* modules.
+#
+#   nas-compose check DIR [FILE:SERVICE...]   exit 1 if `up` would change anything
+#   nas-compose up    DIR [FILE:SERVICE...]   change it, and wait until it runs
+#
+# `check` asks Compose itself, with a dry run: a changed setting, a stopped or
+# missing container and one that left the file all count. Compose doesn't look
+# inside mounted files, so FILE:SERVICE names those: a FILE newer than
+# SERVICE's start means it still runs with the old content (Buckle replaces
+# files by renaming, and a mount keeps the file it started with).
+set -eu
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH
+cmd=${1:?usage: nas-compose check|up DIR [FILE:SERVICE...]}
+cd "${2:?usage: nas-compose check|up DIR [FILE:SERVICE...]}"
+shift 2
+
+stale() {  # prints the services whose mounted files changed since they started
+    for pair in "$@"; do
+        id=$(docker compose ps -q "${pair##*:}") || return 1
+        [ -n "$id" ] || continue
+        started=$(docker inspect -f '{{.State.StartedAt}}' "$id" | cut -c1-19 | tr T ' ')
+        newer=$(find "${pair%:*}" -newermt "$started UTC") || return 1
+        [ -z "$newer" ] || echo "${pair##*:}"
+    done
+}
+
+case $cmd in
+check)
+    out=$(docker compose --dry-run up -d --remove-orphans 2>&1) || { echo "$out"; exit 1; }
+    pending=$(echo "$out" | tr '\r' '\n' | grep 'DRY-RUN' | grep -vE ' Running *$' || true)
+    old=$(stale "$@")
+    [ -z "$pending$old" ] && exit 0
+    [ -z "$pending" ] || echo "$pending"
+    [ -z "$old" ] || echo "runs with an old mounted file: $old"
+    exit 1
+    ;;
+up)
+    docker compose config -q
+    old=$(stale "$@")
+    # Images are pulled before anything stops. Data is in bind mounts, which
+    # Compose never touches.
+    docker compose up -d --remove-orphans --wait --wait-timeout 300
+    if [ -n "$old" ]; then
+        # shellcheck disable=SC2086  # one word per service
+        docker compose up -d --no-deps --force-recreate --wait --wait-timeout 300 $old
+    fi
+    ;;
+*) echo "nas-compose: unknown command $cmd" >&2; exit 2 ;;
+esac

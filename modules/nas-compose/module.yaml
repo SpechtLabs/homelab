@@ -1,0 +1,9 @@
+name: nas-compose
+description: The script the NAS's compose projects are rolled out with, and Docker answering at all.
+when: 'host.groups contains "nas"'
+tags: [nas, containers]
+tasks:
+  - file.copy: { src: nas-compose, dest: /volume1/@buckle/bin/nas-compose, mode: "0755" }
+health:
+  - name: docker
+    command: { run: [docker, version], expect: { exit: 0 } }

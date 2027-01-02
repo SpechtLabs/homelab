@@ -2,8 +2,8 @@ version: "3.9"
 
 # Everything that works on /volume1/Media: Jellyfin plays it, sleeve sorts new
 # music into /volume1/Media/Music, Navidrome streams that folder and needle plays
-# it in the browser. sleeve's keys are in .env next to this file on the NAS,
-# never in git; .env.example shows the shape.
+# it in the browser. lathe downloads more of it. sleeve's keys are in .env next to this file on the NAS,
+# which Buckle writes from its secrets (env.j2).
 #
 # Nginx Proxy Manager (80/81/443) used to be here too; it was
 # gone from the NAS by 2026-11 and Home Assistant is reached through svc:hass,
@@ -26,7 +26,7 @@ services:
       - /volume1/Media:/data/media
 
   sleeve:
-    image: ghcr.io/spechtlabs/sleeve:v0.1.18@sha256:db95aba1bd9e1a98dcf6dc5b4f0f39734cfb74b5df91114a06ab995ab72b22d2
+    image: ghcr.io/spechtlabs/sleeve:v0.1.19@sha256:180dc48131913b9864f2ec8440e403c4b7491d83561d9f4c39d347ed64990bb1
     container_name: sleeve
     restart: unless-stopped
     user: "1027:100" # the owner of the music
@@ -41,22 +41,16 @@ services:
       # can't cross mounts, and sleeve refuses to start if it has to.
       - /volume1/Media:/media
       - /volume1/docker/media/sleeve:/data
+      - /volume1/docker/media/sleeve.yaml:/etc/sleeve/sleeve.yaml:ro
     env_file: [.env]
     environment:
       TZ: Europe/Berlin
-      SLEEVE_ORIGINS: https://sleeve.sphinx-map.ts.net
-      SLEEVE_OIDC_ISSUER: https://idp.sphinx-map.ts.net
-      SLEEVE_OIDC_GROUPS: sleeve-users
-      SLEEVE_JELLYFIN_URL: http://host.docker.internal:8096
-      SLEEVE_JELLYFIN_PATH: /data/media/Music
-      # Navidrome knows songs by this ID, see navidrome.toml.
-      SLEEVE_SONG_IDS: "true"
-      # Looks up genre, tempo and mood, and offers them on the Library page.
-      SLEEVE_DETAILS: "true"
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    # default reaches MusicBrainz and the others, audiomuse only AudioMuse.
+    networks: [default, audiomuse]
 
   navidrome:
     image: ghcr.io/navidrome/navidrome:0.66.0@sha256:3df0fca81d2b81d3ccff31ab654dff091f87925aaf88ff1724fc4a6baed2e04f
@@ -76,32 +70,16 @@ services:
     environment:
       TZ: Europe/Berlin
       ND_CONFIGFILE: /navidrome.toml
-      ND_BASEURL: https://needle.sphinx-map.ts.net
-      # Tailscale signs people in. The first one to open the page becomes the
-      # administrator, everybody after that a normal user.
-      ND_EXTAUTH_USERHEADER: Tailscale-User-Login
-      ND_EXTAUTH_TRUSTEDSOURCES: 172.28.45.1/32
-      # New music shows up by itself; this catches whatever was missed.
-      ND_SCANNER_SCHEDULE: "0 5 * * *"
-      ND_TRANSCODINGCACHESIZE: 10GB
-      ND_IMAGECACHESIZE: 1GB
-      ND_BACKUP_PATH: /data/backup
-      ND_BACKUP_SCHEDULE: "30 4 * * *"
-      ND_BACKUP_COUNT: "7"
-      ND_ENABLEINSIGHTSCOLLECTOR: "false"
-      # AudioMuse answers which songs sound alike; its plugin is
-      # navidrome/plugins/audiomuseai.ndp. It has to come first.
-      ND_PLUGINS_ENABLED: "true"
-      ND_AGENTS: audiomuseai,deezer,listenbrainz
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    networks: [navidrome]
+    networks: [navidrome, sharing]
 
-  # The page at https://needle.sphinx-map.ts.net. It only hands out files: the
-  # browser asks Navidrome itself, on the same address (see the paths above),
-  # so this container needs no way to reach it.
+  # The page at https://needle.sphinx-map.ts.net. The browser asks
+  # Navidrome itself, on the same address (see the paths above), so this
+  # container needs no way to reach it. It hands out the files, and passes
+  # descriptions of playlists on to the AI Gateway.
   needle:
     image: ghcr.io/spechtlabs/needle-web-player:v0.1.18@sha256:14425288fa68bc67e648deb8f4ffc4174d299cc8b00a8079aa0bf9650f8087c7
     container_name: needle
@@ -110,7 +88,45 @@ services:
       - "127.0.0.1:4534:8080"
     environment:
       USER_HEADER: Tailscale-User-Login
+      # Playlists from a description: needle signs in to the AI Gateway with its
+      # own key. While the gateway doesn't answer, needle doesn't offer them.
+      AI_GATEWAY_URL: https://aigw.k8s.specht-labs.de
+      AI_KEY_FILE: /run/needle/gateway-key.pem
+      AI_KEY_ID: needle-nas-2027-01
+      AI_MODEL: claude-sonnet-5-6
+      # Who shares which playlist with whom. Navidrome's plugin needle.ndp reads and
+      # changes those playlists, with the token that needle writes in here.
+      SHARE_DIR: /shares
+    volumes:
+      # Made on the NAS and readable for needle's user only. Not in git or on isa.
+      - /volume1/docker/media/needle/gateway-key.pem:/run/needle/gateway-key.pem:ro
+      - /volume1/docker/media/needle/shares:/shares # belongs to 65532
     read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [default, sharing]
+
+  # lathe downloads music and videos from YouTube. Songs go to sleeve's watched
+  # folder, the rest stays in /volume1/Media/YouTube. Only the NAS itself can
+  # connect: it has no sign-in, and the tailnet policy decides who gets to
+  # https://lathe.sphinx-map.ts.net (svc:lathe).
+  lathe:
+    image: ghcr.io/spechtlabs/lathe:v0.1.4@sha256:3bc6888005c94e1b33e1f4b4fec22c62ab30a32f215d49ebf691f3395c071bf0
+    container_name: lathe
+    restart: unless-stopped
+    user: "1027:100"
+    ports:
+      - "127.0.0.1:8338:8338"
+    volumes:
+      - /volume1/docker/media/lathe:/data
+      - /volume1/Media/YouTube:/archive
+      - /volume1/Media/.sleeve/drop:/sleeve
+    environment:
+      TZ: Europe/Berlin
+      LATHE_SLEEVE: /sleeve
+      LATHE_SLEEVE_URL: https://sleeve.sphinx-map.ts.net
+    read_only: true
+    tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
@@ -195,6 +211,10 @@ services:
 # network's gateway, which is the NAS itself. AudioMuse has addresses of its own
 # here and signs in like anybody else.
 networks:
+  # Only for Navidrome's plugin, which calls needle at http://needle:8080. It's
+  # internal, so Navidrome's port stays on its own network and people still sign in.
+  sharing:
+    internal: true
   audiomuse:
     internal: true
   navidrome:

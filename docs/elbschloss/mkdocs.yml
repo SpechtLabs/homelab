@@ -14,7 +14,8 @@ nav:
       - Re-create the NAS's Tailscale serve config: how-to/recreate-the-nas-tailscale-serve-config.md
       - Give a new client NFS access: how-to/give-a-new-client-nfs-access.md
       - Fix DSM sign-in: how-to/fix-dsm-sign-in.md
-      - Deploy a NAS compose project: how-to/deploy-a-nas-compose-project.md
+      - Change a NAS compose project: how-to/deploy-a-nas-compose-project.md
+      - Enrol the NAS in Buckle: how-to/enrol-the-nas.md
       - Change the UniFi config: how-to/change-the-unifi-config.md
       - Reach Home Assistant: how-to/reach-home-assistant.md
       - Check Home Assistant's backups: how-to/check-home-assistant-backups.md

@@ -13,7 +13,7 @@ CI or Backstage.
 | `schedules/` | Actions on a cron schedule ([Schedules](schedules.md)) |
 | `fixtures/facts/` | One trimmed facts file per host; CI dry-plans each host against its file |
 | `bootstrap/` | The server's config and units, installed by hand on isa; first-time setup notes |
-| `nas/` | Compose projects for the Synology, deployed through DSM, not Buckle |
+| `nas/` | The Synology's README and Backstage entries; what runs there is in `modules/nas-*` |
 | `tailscale/` | The tailnet policy and its tests ([tailnet docs](https://backstage.k8s.specht-labs.de/docs/default/system/tailnet/)) |
 | `catalog-info.yaml`, `catalog/` | Backstage: the `homelab` Domain, its Systems, hosts as Resources; Buckle ignores them |
 | `docs/` | TechDocs, one site per System (`mise run docs` checks them) |

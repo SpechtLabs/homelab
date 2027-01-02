@@ -1,0 +1,19 @@
+name: nas-github-backup
+description: The NAS's compose project `backup`, github-backup cloning repositories and stars every hour.
+when: 'host.groups contains "nas"'
+needs: [nas-compose]
+tags: [nas, containers, backup]
+removal: { policy: leave }
+tasks:
+  - file.template: { src: config.yaml.j2, dest: /volume1/docker/backup/github-backup/config.yaml, mode: "0600" }
+  - file.copy: { src: docker-compose.yaml, dest: /volume1/docker/backup/docker-compose.yaml, mode: "0644" }
+  - command.run:
+      run: [/volume1/@buckle/bin/nas-compose, up, /volume1/docker/backup, 'github-backup/config.yaml:github-backup']
+      unless: /volume1/@buckle/bin/nas-compose check /volume1/docker/backup github-backup/config.yaml:github-backup
+      timeout: 10m
+    id: nas-github-backup-up
+health:
+  - name: running
+    command:
+      run: "docker inspect github-backup | jq -e '.[0].State.Running and (.[0].State.Restarting | not)'"
+      expect: { exit: 0 }

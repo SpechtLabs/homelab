@@ -1,0 +1,18 @@
+# Managed by Buckle (modules/nas-agent). DSM's systemd is 219, so this differs
+# from the unit `buckle up` writes: everything lives on /volume1, and docker
+# and tailscale are only on the PATH given here.
+[Unit]
+Description=Buckle agent
+After=pkg-volume.target pkgctl-Tailscale.service pkgctl-ContainerManager.service
+
+[Service]
+Type=simple
+Environment=PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin:/usr/syno/bin:/usr/syno/sbin
+ExecStart=/volume1/@buckle/bin/buckle agent --config /volume1/@buckle/agent.yaml
+Restart=always
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=90
+
+[Install]
+WantedBy=syno-bootup-done.target

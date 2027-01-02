@@ -1,13 +1,11 @@
 version: "3.9"
 
 # SierraSoftworks/github-backup: clones the repositories and stars its config
-# lists every hour into /volume1/backup/github-backup. The config carries a
-# GitHub token per entry, so it stays on the NAS
-# (/volume1/docker/backup/github-backup/config.yaml, not in git);
-# github-backup/config.example.yaml shows the shape.
+# lists every hour into /volume1/backup/github-backup. Buckle writes the config
+# (config.yaml.j2) with the GitHub token from its secrets.
 services:
   github-backup:
-    image: ghcr.io/sierrasoftworks/github-backup:v3.4.16
+    image: ghcr.io/sierrasoftworks/github-backup:v3.4.16@sha256:c144e04b1cec46afb4c47590b86b6e6560a7523cf852e35c1e3ecb4aaf1b69f6
     command:
       - --config
       - /config.yaml

@@ -67,8 +67,8 @@ grant.
      removal: leave
    ```
 
-   By hand (the NAS, which Buckle doesn't manage) it's one command per port,
-   as in [`nas/README.md`](https://github.com/SpechtLabs/homelab/blob/main/nas/README.md):
+   On the NAS, add it to `modules/nas-serve/files/serve.json` and merge. By hand it's one command per port,
+   for example:
 
    ```sh
    sudo tailscale serve --service=svc:nas --https=443 https+insecure://localhost:5001
