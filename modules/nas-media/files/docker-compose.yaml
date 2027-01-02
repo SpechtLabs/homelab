@@ -111,7 +111,7 @@ services:
   # connect: it has no sign-in, and the tailnet policy decides who gets to
   # https://lathe.sphinx-map.ts.net (svc:lathe).
   lathe:
-    image: ghcr.io/spechtlabs/lathe:v0.1.0@sha256:19346043dc5e61a8348feec4f60dcc58ad7fe1be7c2088e409c9672916f1c8da
+    image: ghcr.io/spechtlabs/lathe:v0.1.2@sha256:1c2838d527905d04ac0e77e44923d6b52c35487510524eff293f42065b3309a4
     container_name: lathe
     restart: unless-stopped
     user: "1027:100"
